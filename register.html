@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التسجيل المسبق — OBBO</title>
+<meta name="description" content="سجّل مسبقاً في OBBO كتاجر أو سائق بنفس بيانات التطبيق، ليكون حسابك جاهزاً عند الإطلاق.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">OBB<span>O</span></a>
+    <nav class="main-nav" aria-label="التنقل الرئيسي">
+      <a class="nav-link" href="index.html">الرئيسية</a>
+      <span class="settings-wrap" id="settingsWrap" hidden>
+        <button class="settings-btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">الإعدادات</button>
+        <span class="settings-menu" id="settingsMenu" role="menu">
+          <a href="delete-account.html" role="menuitem">حذف الحساب</a>
+        </span>
+      </span>
+      <a class="btn btn-orange btn-nav" href="register.html">سجل الآن</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+
+    <!-- الخطوة 1: اختيار نوع الحساب والدخول عبر Google -->
+    <section class="form-card" id="stepType">
+      <h1>التسجيل المسبق في OBBO</h1>
+      <p class="sub">اختر نوع الحساب، ثم تابع بحساب Google. إن كان لديك حساب OBBO أصلاً فستدخل به، وإن كنت جديداً سيُنشأ حسابك. بعدها أكمل بياناتك بنفس نموذج التطبيق تماماً، ويراجعها المشرفون من لوحة التحكم.</p>
+
+      <div class="type-cards" role="radiogroup" aria-label="نوع الحساب">
+        <button type="button" class="type-card" data-type="trader" role="radio" aria-checked="false">
+          <span class="icon" aria-hidden="true">🏪</span>
+          <span class="name">تاجر</span>
+          <span class="desc">أعرض طلبات شحن بضاعتي الكبيرة</span>
+        </button>
+        <button type="button" class="type-card" data-type="driver" role="radio" aria-checked="false">
+          <span class="icon" aria-hidden="true">🚛</span>
+          <span class="name">سائق</span>
+          <span class="desc">أقبل طلبات الشحن بشاحنتي</span>
+        </button>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" id="agreeCheck">
+        <span>أوافق على <a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a> و<a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a>.</span>
+      </label>
+
+      <div class="form-error" id="typeError" role="alert"></div>
+
+      <button type="button" class="google-btn" id="googleBtn">
+        <span class="google-g" aria-hidden="true">G</span>
+        <span id="googleBtnText">المتابعة باستخدام Google</span>
+      </button>
+      <p class="hint" style="text-align:center;color:var(--grey);font-size:13px">الدخول بحساب Google فقط كما في التطبيق. رقم الهاتف الذي ستكتبه لاحقاً بيانات تواصل في ملفك، لا وسيلة دخول. الحساب الواحد له دور واحد فقط: تاجر أو سائق.</p>
+
+      <div class="logout-row" id="typeLogoutRow" hidden>
+        <button type="button" class="link-btn" id="typeLogoutBtn">تسجيل الخروج</button>
+      </div>
+    </section>
+
+    <!-- الخطوة 2أ: إكمال بيانات السائق والشاحنة -->
+    <section class="form-card" id="stepDriver" hidden>
+      <h1>أكمل بياناتك كسائق</h1>
+      <p class="sub">نحتاج إلى هذه المعلومات حتى يصبح حسابك جاهزاً. كل الحقول مطلوبة، وهي نفس حقول التطبيق.</p>
+      <div class="account-line" id="driverAccountLine"></div>
+
+      <form id="driverForm" novalidate>
+        <div class="field" data-field="d_full_name">
+          <label for="d_full_name">الاسم الثلاثي</label>
+          <input type="text" id="d_full_name" autocomplete="name" placeholder="الاسم الثلاثي">
+          <div class="error"></div>
+        </div>
+
+        <div class="photo-field" data-photo="face">
+          <div class="photo-title">صورة الوجه</div>
+          <div class="photo-hint">صورة واضحة لوجهك من الأمام، بدون نظارة شمسية أو قبعة. بالكاميرا أو من المعرض.</div>
+          <div class="photo-box"></div>
+          <div class="error"></div>
+        </div>
+
+        <div class="field" data-field="d_birth_date">
+          <label for="d_birth_date">تاريخ الميلاد</label>
+          <input type="date" id="d_birth_date" class="ltr" min="1940-01-01">
+          <div class="error"></div>
+        </div>
+
+        <div class="tips">
+          <h3>إرشادات تصوير المستند</h3>
+          <ul>
+            <li>ضع المستند على سطح مستوٍ وواضح.</li>
+            <li>استخدم إضاءة طبيعية بلا ظلال أو انعكاس.</li>
+            <li>أظهر أطراف المستند الأربعة كاملة داخل الصورة.</li>
+            <li>تأكد أن النص والأرقام واضحة ومقروءة.</li>
+            <li>لا تقصّ الصورة ولا تغطِّ أي جزء من المستند.</li>
+          </ul>
+        </div>
+
+        <div class="photo-field" data-photo="driver_license">
+          <div class="photo-title">صورة رخصة القيادة</div>
+          <div class="photo-hint">صورة واضحة للرخصة (الوجه الأمامي). بالكاميرا أو من المعرض.</div>
+          <div class="photo-box"></div>
+          <div class="error"></div>
+        </div>
+
+        <div class="field" data-field="d_phone">
+          <label for="d_phone">رقم الهاتف</label>
+          <input type="tel" id="d_phone" class="ltr" autocomplete="tel" placeholder="+218 9X XXX XXXX">
+          <div class="hint">يُحفظ بصيغة ‎+218‎ كما في التطبيق، وهو بيانات تواصل لا وسيلة دخول.</div>
+          <div class="error"></div>
+        </div>
+
+        <h2>بيانات الشاحنة</h2>
+
+        <div class="field" data-field="t_name">
+          <label for="t_name">اسم الشاحنة (يميز شاحناتك)</label>
+          <input type="text" id="t_name" placeholder="اسم الشاحنة (يميز شاحناتك)">
+          <div class="error"></div>
+        </div>
+
+        <div class="field" data-field="t_trailer_type">
+          <label for="t_trailer_type">نوع المقطورة</label>
+          <select id="t_trailer_type">
+            <option value="">جارٍ تحميل أنواع المقطورات…</option>
+          </select>
+          <div class="error"></div>
+        </div>
+
+        <div class="field" data-field="t_trailer_other" id="trailerOtherWrap" hidden>
+          <label for="t_trailer_other">اكتب نوع المقطورة</label>
+          <input type="text" id="t_trailer_other" placeholder="اكتب نوع المقطورة">
+          <div class="error"></div>
+        </div>
+
+        <div class="field" data-field="t_plate">
+          <label for="t_plate">رقم اللوحة</label>
+          <input type="text" id="t_plate" placeholder="رقم اللوحة">
+          <div class="error"></div>
+        </div>
+
+        <p style="color:var(--grey);font-size:14px">صور الشاحنة: صوّر الشاحنة والمقطورة بحيث تكون اللوحة واضحة فيهما. بالكاميرا أو من المعرض.</p>
+
+        <div class="photo-field" data-photo="booklet">
+          <div class="photo-title">صورة الكتيب</div>
+          <div class="photo-box"></div>
+          <div class="error"></div>
+        </div>
+
+        <div class="photo-field" data-photo="truck">
+          <div class="photo-title">صورة الشاحنة (اللوحة واضحة)</div>
+          <div class="photo-box"></div>
+          <div class="error"></div>
+        </div>
+
+        <div class="photo-field" data-photo="trailer">
+          <div class="photo-title">صورة المقطورة (اللوحة واضحة)</div>
+          <div class="photo-box"></div>
+          <div class="error"></div>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="t_ownership">
+          <span>بإدراجك لبيانات هذه الشاحنة، فأنت تؤكد أنك تملك هذه الشاحنة أو تملك تفويضاً بالاستفادة منها</span>
+        </label>
+        <div class="field" data-field="t_ownership" style="margin-bottom:0"><div class="error"></div></div>
+
+        <div class="form-error" id="driverError" role="alert"></div>
+
+        <div class="submit-row">
+          <button type="submit" class="btn btn-orange" id="driverSubmit">حفظ ومتابعة</button>
+        </div>
+      </form>
+
+      <div class="logout-row">
+        <button type="button" class="link-btn" data-logout>تسجيل الخروج</button>
+      </div>
+    </section>
+
+    <!-- الخطوة 2ب: إكمال بيانات التاجر -->
+    <section class="form-card" id="stepTrader" hidden>
+      <h1>أكمل بيانات نشاطك</h1>
+      <p class="sub">نحتاج إلى هذه المعلومات حتى يصبح حسابك جاهزاً. كل الحقول مطلوبة عدا صورة السجل التجاري فهي اختيارية، وهي نفس حقول التطبيق.</p>
+      <div class="account-line" id="traderAccountLine"></div>
+
+      <form id="traderForm" novalidate>
+        <div class="field" data-field="tr_full_name">
+          <label for="tr_full_name">الاسم الرباعي</label>
+          <input type="text" id="tr_full_name" autocomplete="name" placeholder="الاسم الرباعي">
+          <div class="error"></div>
+        </div>
+
+        <div class="field" data-field="tr_business_name">
+          <label for="tr_business_name">اسم النشاط</label>
+          <input type="text" id="tr_business_name" placeholder="اسم النشاط">
+          <div class="error"></div>
+        </div>
+
+        <div class="field" data-field="tr_business_type">
+          <label for="tr_business_type">نوع النشاط</label>
+          <input type="text" id="tr_business_type" placeholder="نوع النشاط">
+          <div class="error"></div>
+        </div>
+
+        <div class="field" data-field="tr_business_location">
+          <label for="tr_business_location">مكان النشاط (المدينة)</label>
+          <input type="text" id="tr_business_location" placeholder="اختر مكان النشاط من الخريطة">
+          <div class="hint">اكتب اسم المدينة، ثم اضغط على الخريطة لتحديد نقطة النشاط كما في التطبيق.</div>
+          <div class="error"></div>
+        </div>
+
+        <div class="field" data-field="tr_business_point">
+          <div id="businessMap" aria-label="خريطة تحديد مكان النشاط"></div>
+          <div class="hint" id="pointHint">لم تُحدد نقطة النشاط بعد — اضغط على الخريطة في مكان نشاطك.</div>
+          <details style="margin-top:10px">
+            <summary style="cursor:pointer;color:var(--grey);font-size:14px">إدخال الإحداثيات يدوياً</summary>
+            <div class="coords-row" style="margin-top:12px">
+              <div>
+                <label for="tr_latitude" style="font-size:14px">خط العرض</label>
+                <input type="number" id="tr_latitude" class="ltr" step="any" min="-90" max="90" placeholder="32.8966">
+              </div>
+              <div>
+                <label for="tr_longitude" style="font-size:14px">خط الطول</label>
+                <input type="number" id="tr_longitude" class="ltr" step="any" min="-180" max="180" placeholder="13.1938">
+              </div>
+            </div>
+          </details>
+          <div class="error"></div>
+        </div>
+
+        <div class="field" data-field="tr_business_page_url">
+          <label for="tr_business_page_url">رابط صفحة النشاط (موقع أو فيسبوك)</label>
+          <input type="url" id="tr_business_page_url" class="ltr" placeholder="https://…">
+          <div class="error"></div>
+        </div>
+
+        <div class="field" data-field="tr_phone">
+          <label for="tr_phone">رقم الهاتف</label>
+          <input type="tel" id="tr_phone" class="ltr" autocomplete="tel" placeholder="+218 9X XXX XXXX">
+          <div class="hint">يُحفظ بصيغة ‎+218‎ كما في التطبيق، وهو بيانات تواصل لا وسيلة دخول.</div>
+          <div class="error"></div>
+        </div>
+
+        <div class="tips">
+          <h3>إرشادات تصوير المستند</h3>
+          <ul>
+            <li>ضع المستند على سطح مستوٍ وواضح.</li>
+            <li>استخدم إضاءة طبيعية بلا ظلال أو انعكاس.</li>
+            <li>أظهر أطراف المستند الأربعة كاملة داخل الصورة.</li>
+            <li>تأكد أن النص والأرقام واضحة ومقروءة.</li>
+            <li>لا تقصّ الصورة ولا تغطِّ أي جزء من المستند.</li>
+          </ul>
+        </div>
+
+        <div class="photo-field" data-photo="trader_license">
+          <div class="photo-title">صورة السجل التجاري (اختيارية)</div>
+          <div class="photo-hint">إن وُجدت. بالكاميرا أو من المعرض.</div>
+          <div class="photo-box"></div>
+          <div class="error"></div>
+        </div>
+
+        <div class="form-error" id="traderError" role="alert"></div>
+
+        <div class="submit-row">
+          <button type="submit" class="btn btn-orange" id="traderSubmit">حفظ ومتابعة</button>
+        </div>
+      </form>
+
+      <div class="logout-row">
+        <button type="button" class="link-btn" data-logout>تسجيل الخروج</button>
+      </div>
+    </section>
+
+    <!-- الخطوة 3: اكتمل التسجيل / حالة الحساب -->
+    <section class="form-card" id="stepDone" hidden>
+      <h1 id="doneTitle">تم استلام تسجيلك</h1>
+      <p class="sub" id="doneText"></p>
+      <p><span class="status-badge" id="doneStatus"></span></p>
+      <div class="account-line" id="doneAccountLine"></div>
+      <p>عند إطلاق التطبيق ستدخل بنفس حساب Google هذا، دون أي تحويل أو تسجيل جديد. إن احتجت حذف حسابك في أي وقت، تجده في زر «الإعدادات» في الأعلى، أو في <a href="delete-account.html">صفحة حذف الحساب</a>.</p>
+      <div class="logout-row">
+        <button type="button" class="link-btn" data-logout>تسجيل الخروج</button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">OBB<span>O</span></div>
+        <p>ربط التجار بأصحاب الشاحنات<br>لنقل البضائع الكبيرة داخل ليبيا.</p>
+      </div>
+      <nav class="footer-links" aria-label="روابط الموقع">
+        <a href="register.html">التسجيل المسبق</a>
+        <a href="privacy.html">سياسة الخصوصية</a>
+        <a href="terms.html">شروط الاستخدام</a>
+        <a href="delete-account.html">حذف الحساب</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">© OBBO — Artiatech Studio. جميع الحقوق محفوظة.</div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="assets/js/site.js"></script>
+<script type="module" src="assets/js/register.js"></script>
+</body>
+</html>
