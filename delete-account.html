@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حذف حساب OBBO</title>
+<meta name="description" content="كيفية حذف حسابك في تطبيق OBBO وبياناته، وما يُحتفظ به لأسباب مالية أو قانونية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="index.html">OBB<span>O</span></a>
+    <nav class="main-nav" aria-label="التنقل الرئيسي">
+      <a class="nav-link" href="index.html">الرئيسية</a>
+      <span class="settings-wrap" id="settingsWrap" hidden>
+        <button class="settings-btn" id="settingsBtn" type="button" aria-haspopup="true" aria-expanded="false">الإعدادات</button>
+        <span class="settings-menu" id="settingsMenu" role="menu">
+          <a href="delete-account.html" role="menuitem">حذف الحساب</a>
+        </span>
+      </span>
+      <a class="btn btn-orange btn-nav" href="register.html">سجل الآن</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <article class="doc">
+      <h1>حذف حساب OBBO</h1>
+      <p class="updated">تطبيق <strong>OBBO</strong> لنقل البضائع الكبيرة داخل ليبيا، من تطوير <strong>Artiatech Studio</strong>.</p>
+
+      <p>يمكنك حذف حسابك في OBBO من هذه الصفحة دون تنزيل التطبيق، أو من إعدادات التطبيق نفسه. الحذف نهائي ولا يمكن التراجع عنه.</p>
+
+      <h2>خطوات حذف الحساب</h2>
+      <ul>
+        <li>سجّل الدخول في الأسفل بحساب Google نفسه المرتبط بحسابك في OBBO.</li>
+        <li>اقرأ ما سيُحذف وما سيُحتفظ به، ثم أكّد فهمك واضغط «حذف حسابي نهائياً».</li>
+        <li>سيُطلب منك تأكيد حساب Google المرتبط بهذا الحساب مرة أخرى قبل إتمام الحذف، حمايةً لحسابك.</li>
+        <li>إن كانت لديك شحنة جارية (طلبية مقبولة أو في الشحن أو في الطريق) فلن يتم الحذف حتى تكملها أو تلغيها أولاً.</li>
+      </ul>
+
+      <h2>البيانات التي تُحذف</h2>
+      <ul>
+        <li>حساب الدخول نفسه المرتبط بحساب Google في OBBO.</li>
+        <li>ملفك الشخصي كاملاً: الاسم، رقم الهاتف، البريد الإلكتروني، تاريخ الميلاد للسائق، وحالة التوثيق.</li>
+        <li>روابط صورك ووثائقك في ملفك: صورة الوجه، صورة رخصة القيادة أو السجل التجاري.</li>
+        <li>بيانات نشاط التاجر: اسم النشاط ونوعه ومكانه ورابط صفحته.</li>
+        <li>شاحنات السائق المسجلة وبياناتها وصور الكتيب والشاحنة والمقطورة ورقم اللوحة.</li>
+        <li>رمز إشعارات جهازك المرتبط بالحساب.</li>
+      </ul>
+
+      <h2>البيانات التي يُحتفظ بها</h2>
+      <div class="warn">
+        <p style="margin:0">بعض السجلات لا تُحذف مع الحساب لأنها سجلات مالية وقانونية وتشغيلية تخص طرفين:</p>
+      </div>
+      <ul>
+        <li><strong>محفظة السائق وسجل حركاتها</strong> (التعبئة بكروت التعبئة، رسوم الرحلة، استرداد رسوم الرحلة، هدية التوثيق): تبقى سجلاً مالياً لدى الإدارة للمراجعة والمحاسبة، ولا تُحذف من التطبيق أو الموقع.</li>
+        <li><strong>سجلات الطلبيات والرحلات المكتملة</strong> وما يتصل بها من عروض وسجل مكالمات: تبقى لأغراض فض النزاعات والالتزامات القانونية، لأنها تخص التاجر والسائق معاً.</li>
+        <li>قد تبقى نسخ احتياطية تقنية لفترة محدودة ثم تُحذف، وقد تبقى الصور المرفوعة على خدمة استضافة الصور مدةً حتى تُحذف من الخدمة نفسها؛ طلب حذفها يكون عبر الدعم.</li>
+      </ul>
+      <p>بعد الحذف لن تستطيع الدخول إلى حسابك أو استرجاع بياناته، وإن أردت استعمال OBBO من جديد فستسجل حساباً جديداً من البداية وتخضع بياناتك لمراجعة المشرفين مرة أخرى.</p>
+
+      <h2>تنفيذ الحذف الآن</h2>
+      <div id="deleteBox">
+        <p id="deleteState">جارٍ التحقق من تسجيل الدخول…</p>
+        <div class="account-line" id="deleteAccountLine" hidden></div>
+        <button type="button" class="google-btn" id="deleteGoogleBtn" hidden>
+          <span class="google-g" aria-hidden="true">G</span>
+          <span>تسجيل الدخول باستخدام Google</span>
+        </button>
+        <label class="check-row" id="deleteConfirmRow" hidden>
+          <input type="checkbox" id="deleteConfirmCheck">
+          <span>أفهم أن حذف حسابي وبياناتي نهائي ولا يمكن التراجع عنه، وأن السجلات المالية وسجلات الرحلات المكتملة يُحتفظ بها كما هو موضح أعلاه.</span>
+        </label>
+        <div class="form-error" id="deleteError" role="alert"></div>
+        <div class="form-success" id="deleteSuccess" hidden></div>
+        <button type="button" class="btn btn-danger" id="deleteBtn" hidden style="width:100%">حذف حسابي نهائياً</button>
+        <div class="logout-row" id="deleteLogoutRow" hidden>
+          <button type="button" class="link-btn" id="deleteLogoutBtn">تسجيل الخروج دون حذف</button>
+        </div>
+      </div>
+
+      <h2>إن تعذّر عليك الحذف من هنا</h2>
+      <p>احذف حسابك من إعدادات تطبيق OBBO، أو تواصل مع الدعم الفني من داخل التطبيق، أو عبر البريد الإلكتروني <a href="mailto:obbolibya@gmail.com" dir="ltr">obbolibya@gmail.com</a> واطلب حذف الحساب، وسيتحقق الدعم من هويتك قبل التنفيذ. تفاصيل البيانات والاحتفاظ بها في <a href="privacy.html">سياسة الخصوصية</a>.</p>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">OBB<span>O</span></div>
+        <p>ربط التجار بأصحاب الشاحنات<br>لنقل البضائع الكبيرة داخل ليبيا.</p>
+      </div>
+      <nav class="footer-links" aria-label="روابط الموقع">
+        <a href="register.html">التسجيل المسبق</a>
+        <a href="privacy.html">سياسة الخصوصية</a>
+        <a href="terms.html">شروط الاستخدام</a>
+        <a href="delete-account.html">حذف الحساب</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">© OBBO — Artiatech Studio. جميع الحقوق محفوظة.</div>
+  </div>
+</footer>
+
+<script type="module" src="assets/js/site.js"></script>
+<script type="module" src="assets/js/delete-account.js"></script>
+</body>
+</html>
