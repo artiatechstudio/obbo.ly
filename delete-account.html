@@ -12,7 +12,7 @@
     :root{--navy:#0B1F3A;--orange:#FF7A00;--white:#fff;--grey:#F3F4F6;--text:#111827}
     *{box-sizing:border-box} body{margin:0;font-family:'Amiri',serif;background:var(--grey);color:var(--text);min-height:100vh}
     header{background:var(--orange);color:#fff}.header-inner{max-width:1100px;margin:auto;padding:14px 20px;display:flex;align-items:center}.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none}.brand img{width:46px;height:46px;border-radius:12px}.brand span{font-size:20px;font-weight:700}
-    main{max-width:760px;margin:55px auto
+    main{max-width:760px;margin:55px auto;padding:0 20px}.card{background:#fff;border-radius:18px;padding:30px;box-shadow:0 12px 35px rgba(11,31,58,.10)}h1{margin-top:0;font-size:38px;color:var(--navy)}.warning{border-right:5px solid var(--orange);background:#FFF7ED;padding:16px;line-height:1.9;margin:16px 0}label{display:flex;gap:10px;align-items:flex-start;margin:18px 0}label input{margin-top:5px}button{font-family:inherit;border:0;border-radius:10px;padding:12px 18px;font-size:18px;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:var(--orange);color:#fff}.secondary{background:#E5E7EB;color:var(--navy)}.danger{background:#B91C1C;color:#fff}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.message{margin-top:16px;padding:13px;border-radius:8px;line-height:1.8}.error{background:#FEE2E2;color:#991B1B}.success{background:#DCFCE7;color:#166534}.hidden{display:none}@media(max-width:640px){.card{padding:22px 16px}}
   </style>
 </head>
 <body>
@@ -39,7 +39,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig={apiKey:'AIzaSyC',authDomain:'obbo-6679c.firebaseapp.com',projectId:'obbo-667
+const firebaseConfig={apiKey:'AIzaSyBpAzoyBcDqKMw9Rj3GW1LST3sOtElN2rs',appId:'1:138414394669:web:8495731c9920dcb23517a4',messagingSenderId:'138414394669',projectId:'obbo-6679c',authDomain:'obbo-6679c.firebaseapp.com',databaseURL:'https://obbo-6679c-default-rtdb.asia-southeast1.firebasedatabase.app',storageBucket:'obbo-6679c.firebasestorage.app',measurementId:'G-BYRSJQ7VN1'};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore(), provider=new firebase.auth.GoogleAuthProvider();
 const message=document.getElementById('message'), authView=document.getElementById('authView'), deleteView=document.getElementById('deleteView');
