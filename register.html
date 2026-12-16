@@ -25,8 +25,8 @@
       <button class="role" type="button" data-role="trader">تاجر</button>
       <button class="role" type="button" data-role="driver">سائق</button>
     </div>
-    <label class="accept"><input id="acceptTerms" type="checkbox"><span>أوافق على <a href="privacy.html" target="_blank">سياسة الخصوصية</a> و<a href="terms.html" target="_blank">شروط الاستخدام</a>.</span></label>
-    <button id="googleBtn" class="primary" type="button" disabled>الدخول بحساب جوجل</button>
+    <label class="accept"><input id="acceptTerms" type="checkbox"><span>أوافق على <a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> و<a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a>.</span></label>
+    <button id="googleBtn" class="primary" type="button">الدخول بحساب جوجل</button>
   </div>
 
   <div id="accountView" class="hidden">
@@ -92,9 +92,9 @@ async function compressImage(file){if(!['image/jpeg','image/png','image/webp'].i
 async function uploadImage(file,kind){const compressed=await compressImage(file);const token=await auth.currentUser.getIdToken();const form=new FormData();form.append('file',compressed,compressed.name);form.append('kind',kind);const r=await fetch('https://admin.obbo.ly/.netlify/functions/uploadImage',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});const data=await r.json();if(!r.ok||!data.success||!data.url)throw new Error(data.message||'تعذر رفع الصورة. أعد المحاولة.');return data.url}
 function preview(fileInput,previewInput){fileInput.addEventListener('change',()=>{if(fileInput.files[0]){previewInput.src=URL.createObjectURL(fileInput.files[0]);previewInput.classList.remove('hidden')}})}
 
-document.querySelectorAll('.role').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.role').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');selectedRole=b.dataset.role;document.getElementById('googleBtn').disabled=!document.getElementById('acceptTerms').checked}));
-document.getElementById('acceptTerms').addEventListener('change',e=>document.getElementById('googleBtn').disabled=!selectedRole||!e.target.checked);
-document.getElementById('googleBtn').addEventListener('click',async()=>{try{await auth.signInWithPopup(provider)}catch(e){showMessage('تعذر تسجيل الدخول بحساب جوجل. راجع الاتصال ثم أعد المحاولة.')}});
+document.querySelectorAll('.role').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.role').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');selectedRole=b.dataset.role;message.className='message hidden'}));
+document.getElementById('acceptTerms').addEventListener('change',e=>{if(e.target.checked)message.className='message hidden'});
+document.getElementById('googleBtn').addEventListener('click',async()=>{if(!selectedRole){showMessage('اختر نوع الحساب أولاً: تاجر أو سائق.');return}if(!document.getElementById('acceptTerms').checked){showMessage('الموافقة على سياسة الخصوصية وشروط الاستخدام لازمة لإكمال التسجيل.');return}try{await auth.signInWithPopup(provider)}catch(e){console.error('Google sign-in error:',e.code,e.message);if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return;if(e.code==='auth/popup-blocked')showMessage('منع المتصفح نافذة تسجيل الدخول. اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.');else if(e.code==='auth/unauthorized-domain')showMessage('تسجيل الدخول غير متاح من هذا العنوان. افتح الموقع عبر obbo.ly ثم أعد المحاولة.');else showMessage('تعذر تسجيل الدخول بحساب جوجل. راجع الاتصال ثم أعد المحاولة.')}});
 document.getElementById('logoutBtn').addEventListener('click',async()=>{await auth.signOut();location.reload()});
 
 async function loadAccount(user){currentUser=user;roleView.classList.add('hidden');accountView.classList.remove('hidden');const ref=db.collection('users').doc(user.uid);const snap=await ref.get();currentData=snap.exists?snap.data():null;
