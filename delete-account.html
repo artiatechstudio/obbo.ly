@@ -38,6 +38,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
 const firebaseConfig={apiKey:'AIzaSyBpAzoyBcDqKMw9Rj3GW1LST3sOtElN2rs',appId:'1:138414394669:web:8495731c9920dcb23517a4',messagingSenderId:'138414394669',projectId:'obbo-6679c',authDomain:'obbo-6679c.firebaseapp.com',databaseURL:'https://obbo-6679c-default-rtdb.asia-southeast1.firebasedatabase.app',storageBucket:'obbo-6679c.firebasestorage.app',measurementId:'G-BYRSJQ7VN1'};
 firebase.initializeApp(firebaseConfig);
@@ -46,19 +47,17 @@ const message=document.getElementById('message'), authView=document.getElementBy
 function showMessage(text,type='error'){message.textContent=text;message.className='message '+(type==='success'?'success':'error');}
 
 async function hasActiveShipment(uid){
-  const active=new Set(['pending','accepted','in_progress','shipping','on_the_way','ongoing','active','inShipping','started']);
-  for(const name of ['orders','shipments','cargoOrders','cargos']){
-    try{
-      const [byTrader,byDriver]=await Promise.all([
-        db.collection(name).where('trader_id','==',uid).get().catch(()=>null),
-        db.collection(name).where('driver_id','==',uid).get().catch(()=>null)
-      ]);
-      for(const snap of [byTrader,byDriver]) if(snap) for(const doc of snap.docs){const d=doc.data();if(active.has(d.status)||d.is_active===true)return true;}
-    }catch(e){ }
+  const active=new Set(['accepted','shipping','on_road']);
+  const rtdb=firebase.database();
+  for(const field of ['trader_id','driver_id']){
+    const snap=await rtdb.ref('orders').orderByChild(field).equalTo(uid).once('value');
+    let found=false;
+    snap.forEach(child=>{if(active.has(child.val().status))found=true});
+    if(found)return true;
   }
   return false;
 }
-
+let accountData=null;
 document.getElementById('googleBtn').addEventListener('click',async()=>{
  try{await auth.signInWithPopup(provider);}
  catch(e){showMessage('تعذر تسجيل الدخول بحساب جوجل. راجع الاتصال ثم أعد المحاولة.', 'error');}
@@ -67,9 +66,22 @@ auth.onAuthStateChanged(async user=>{
  if(!user)return;
  try{
    await user.reload();
-   authView.classList.add('hidden'); deleteView.classList.remove('hidden');
    const ref=db.collection('users').doc(user.uid), snap=await ref.get();
-   if(snap.exists){const d=snap.data();if(d.deletion_requested_at && d.deletion_scheduled_at){document.getElementById('cancelDeleteBtn').classList.remove('hidden');}}
+   if(!snap.exists){showMessage('لا يوجد حساب عبو مرتبط بحساب جوجل هذا، فلا شيء لحذفه.','error');return}
+   accountData=snap.data();
+   authView.classList.add('hidden'); deleteView.classList.remove('hidden');
+   if(accountData.deletion_requested_at&&accountData.deletion_scheduled_at){
+     const scheduled=accountData.deletion_scheduled_at.toDate?accountData.deletion_scheduled_at.toDate():new Date(accountData.deletion_scheduled_at);
+     if(scheduled>new Date()){
+       const restored=accountData.deletion_previous_status||'pending';
+       await ref.set({status:restored,deletion_requested:false,deletion_cancelled_at:firebase.firestore.FieldValue.serverTimestamp(),deletion_requested_at:null,deletion_scheduled_at:null,deletion_previous_status:null},{merge:true});
+       accountData={...accountData,status:restored,deletion_requested_at:null,deletion_scheduled_at:null};
+       showMessage('أُلغي طلب حذف حسابك لأنك أعدت تسجيل الدخول خلال مهلة الانتظار، وعاد حسابك إلى حالته السابقة.','success');
+     }else{
+       document.getElementById('deleteBtn').disabled=true;document.getElementById('confirmDelete').disabled=true;
+       showMessage('انتهت مهلة الانتظار وحذف حسابك قيد التنفيذ، ولا يمكن إلغاؤه من هنا. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.','error');
+     }
+   }
  }catch(e){showMessage('تعذر التحقق من حسابك. أعد تسجيل الدخول ثم حاول مجدداً.','error');}
 });
 document.getElementById('confirmDelete').addEventListener('change',e=>document.getElementById('deleteBtn').disabled=!e.target.checked);
@@ -78,25 +90,24 @@ document.getElementById('deleteBtn').addEventListener('click',async()=>{
  const user=auth.currentUser;if(!user)return;
  document.getElementById('deleteBtn').disabled=true;
  try{
-  await auth.signOut();
-  await auth.signInWithPopup(provider);
+  await user.reauthenticateWithPopup(provider);
   const confirmed=auth.currentUser;
   if(!confirmed||confirmed.uid!==user.uid){showMessage('يجب إثبات الهوية بحساب جوجل نفسه المرتبط بالحساب.','error');document.getElementById('deleteBtn').disabled=false;return;}
-  if(await hasActiveShipment(confirmed.uid)){showMessage('لا يمكن بدء الحذف لوجود شحنة جارية. أكمل الشحنة أو ألْغها أولاً، ثم أعد المحاولة.','error');document.getElementById('deleteBtn').disabled=false;return;}
+  let activeShipment;try{activeShipment=await hasActiveShipment(confirmed.uid)}catch(_){showMessage('تعذر التحقق من وجود شحنة جارية. راجع الاتصال ثم أعد المحاولة.','error');document.getElementById('deleteBtn').disabled=false;return}if(activeShipment){showMessage('لا يمكن بدء الحذف لوجود شحنة جارية. أكمل الشحنة أو ألْغها أولاً، ثم أعد المحاولة.','error');document.getElementById('deleteBtn').disabled=false;return;}
   const now=new Date(), scheduled=new Date(now.getTime()+15*24*60*60*1000);
   await db.collection('users').doc(confirmed.uid).set({
-   status:'suspended', deletion_requested:true, deletion_requested_at:firebase.firestore.Timestamp.fromDate(now),
+   status:'suspended', deletion_previous_status:(accountData&&accountData.status!=='suspended')?accountData.status:'pending', deletion_requested:true, deletion_requested_at:firebase.firestore.Timestamp.fromDate(now),
    deletion_scheduled_at:firebase.firestore.Timestamp.fromDate(scheduled), deletion_cancelled_at:null,
    is_online:false
   },{merge:true});
-  showMessage('تم وقف الحساب وبدء انتظار الحذف لمدة 15 يوماً. بإعادة الدخول خلال هذه المدة يلغي النظام طلب الحذف تلقائياً.', 'success');
+  showMessage('تم وقف الحساب وبدء انتظار الحذف لمدة 15 يوماً. بإعادة تسجيل الدخول خلال هذه المدة يُلغى طلب الحذف ويعود حسابك إلى حالته السابقة.', 'success');
   document.getElementById('cancelDeleteBtn').classList.remove('hidden');
  }catch(e){showMessage('تعذر تنفيذ الطلب. تأكد من تسجيل الدخول بحساب جوجل نفسه واتصال الإنترنت، ثم أعد المحاولة.','error');document.getElementById('deleteBtn').disabled=false;}
 });
 
 document.getElementById('cancelDeleteBtn').addEventListener('click',async()=>{
  const user=auth.currentUser;if(!user)return;
- try{await db.collection('users').doc(user.uid).set({deletion_requested:false,deletion_cancelled_at:firebase.firestore.FieldValue.serverTimestamp(),deletion_requested_at:null,deletion_scheduled_at:null,status:'pending'}, {merge:true});showMessage('تم إلغاء طلب الحذف.', 'success');document.getElementById('cancelDeleteBtn').classList.add('hidden');}
+ try{await db.collection('users').doc(user.uid).set({deletion_requested:false,deletion_cancelled_at:firebase.firestore.FieldValue.serverTimestamp(),deletion_requested_at:null,deletion_scheduled_at:null,status:(accountData&&accountData.deletion_previous_status)||'pending',deletion_previous_status:null}, {merge:true});showMessage('تم إلغاء طلب الحذف وعاد حسابك إلى حالته السابقة.', 'success');document.getElementById('cancelDeleteBtn').classList.add('hidden');}
  catch(e){showMessage('تعذر إلغاء طلب الحذف. أعد المحاولة.','error');}
 });
 </script>
