@@ -77,7 +77,13 @@ auth.onAuthStateChanged(async user=>{
    if(!snap.exists){showMessage('لا يوجد حساب عبو مرتبط بحساب جوجل هذا، فلا شيء لحذفه.','error');return}
    accountData=snap.data();
    authView.classList.add('hidden'); deleteView.classList.remove('hidden');
-   if(accountData.deletion_status==='pending'){
+   // حذف اللوحة بمخططه المتداخل: الحساب موقوف فوراً، وإعادة
+   // الدخول لا تلغيه، ولا يُسجَّل فوقه طلب حذف ذاتي من الموقع
+   // فيجتمع مخططان؛ التراجع للسوبر مشرف فقط.
+   if(accountData.deletion&&accountData.deletion.status==='pending'){
+     document.getElementById('deleteBtn').disabled=true;document.getElementById('confirmDelete').disabled=true;
+     showMessage('حسابك مجدول للحذف من إدارة OBBO، ولا تلغي إعادة تسجيل الدخول هذا الحذف، والتراجع عنه للسوبر مشرف فقط. تواصل مع الإدارة عبر البريد الإلكتروني obbolibya@gmail.com.','error');
+   }else if(accountData.deletion_status==='pending'){
      if(accountData.deletion_source==='app'||accountData.deletion_source==='website'){
        const scheduled=accountData.deletion_scheduled_at&&accountData.deletion_scheduled_at.toDate?accountData.deletion_scheduled_at.toDate():null;
        if(!scheduled||scheduled>new Date()){
@@ -104,6 +110,7 @@ document.getElementById('confirmDelete').addEventListener('change',e=>document.g
 
 document.getElementById('deleteBtn').addEventListener('click',async()=>{
  const user=auth.currentUser;if(!user)return;
+ if(accountData&&accountData.deletion&&accountData.deletion.status==='pending'){showMessage('حسابك مجدول للحذف من إدارة OBBO، والتراجع عنه للسوبر مشرف فقط.','error');return;}
  document.getElementById('deleteBtn').disabled=true;
  try{
   await user.reauthenticateWithPopup(provider);
