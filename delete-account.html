@@ -20,15 +20,22 @@
 <main><div class="card">
   <h1>حذف الحساب</h1>
   <div id="authView">
+    <div class="warning">
+      طلب حذف الحساب من الموقع أو التطبيق لا يحذف حسابك فوراً: يُسجَّل الطلب وتبدأ مهلة انتظار مدتها 15 يوماً، وبعد انقضائها يحذف الخادم حسابك وبياناته نهائياً.
+      إذا أعدت تسجيل الدخول خلال مهلة الانتظار يُلغى طلب الحذف ولن يُحذف حسابك.
+      لا يمكن بدء الحذف مع وجود شحنة جارية، وإن بقي في محفظتك رصيد فسننبهك إلى مقداره قبل التأكيد لتقرر بنفسك المتابعة أو التراجع.
+      عند اكتمال الحذف تُحذف بيانات حسابك وشاحناتك وعروضك المعلقة، بينما تبقى السجلات المالية والقانونية اللازمة للإدارة والمراجعة وحل النزاعات للمدة التي يقتضيها القانون.
+    </div>
     <p>سجّل الدخول بحساب جوجل المرتبط بحسابك لمتابعة طلب حذف الحساب.</p>
     <button id="googleBtn" class="primary" type="button">الدخول بحساب جوجل وإثبات الهوية</button>
   </div>
 
   <div id="deleteView" class="hidden">
     <div class="warning">
-      بعد تأكيد الطلب يتوقف حسابك فوراً، وتبدأ مهلة مدتها 15 يوماً قبل الحذف النهائي. وإذا أعدت تسجيل الدخول خلال هذه المدة فسيُلغى طلب الحذف.
+      بعد تأكيد الطلب تبدأ مهلة انتظار مدتها 15 يوماً قبل الحذف النهائي لدى الخادم، ويُضبط حسابك غير متصل. وإذا أعدت تسجيل الدخول خلال هذه المدة فسيُلغى طلب الحذف ولن يُحذف حسابك.
       تُحذف شاحناتك وعروضك المعلقة ومعلومات حسابك عند اكتمال الحذف، بينما تبقى السجلات المالية والقانونية اللازمة للإدارة والمراجعة وحل النزاعات للمدة التي يقتضيها القانون.
     </div>
+    <div id="balanceWarning" class="warning hidden"></div>
     <label><input id="confirmDelete" type="checkbox"><span>أقر بأنني قرأت التحذير وأرغب في طلب حذف حسابي.</span></label>
     <div class="actions"><button id="deleteBtn" class="danger" type="button" disabled>تأكيد طلب حذف الحساب</button><button id="cancelDeleteBtn" class="secondary hidden" type="button">إلغاء طلب الحذف</button></div>
   </div>
@@ -70,18 +77,27 @@ auth.onAuthStateChanged(async user=>{
    if(!snap.exists){showMessage('لا يوجد حساب عبو مرتبط بحساب جوجل هذا، فلا شيء لحذفه.','error');return}
    accountData=snap.data();
    authView.classList.add('hidden'); deleteView.classList.remove('hidden');
-   if(accountData.deletion_requested_at&&accountData.deletion_scheduled_at){
-     const scheduled=accountData.deletion_scheduled_at.toDate?accountData.deletion_scheduled_at.toDate():new Date(accountData.deletion_scheduled_at);
-     if(scheduled>new Date()){
-       const restored=accountData.deletion_previous_status||'pending';
-       await ref.set({status:restored,deletion_requested:false,deletion_cancelled_at:firebase.firestore.FieldValue.serverTimestamp(),deletion_requested_at:null,deletion_scheduled_at:null,deletion_previous_status:null},{merge:true});
-       accountData={...accountData,status:restored,deletion_requested_at:null,deletion_scheduled_at:null};
-       showMessage('أُلغي طلب حذف حسابك لأنك أعدت تسجيل الدخول خلال مهلة الانتظار، وعاد حسابك إلى حالته السابقة.','success');
+   if(accountData.deletion_status==='pending'){
+     if(accountData.deletion_source==='app'||accountData.deletion_source==='website'){
+       const scheduled=accountData.deletion_scheduled_at&&accountData.deletion_scheduled_at.toDate?accountData.deletion_scheduled_at.toDate():null;
+       if(!scheduled||scheduled>new Date()){
+         await ref.update({deletion_status:firebase.firestore.FieldValue.delete(),deletion_source:firebase.firestore.FieldValue.delete(),deletion_requested_at:firebase.firestore.FieldValue.delete(),deletion_scheduled_at:firebase.firestore.FieldValue.delete()});
+         delete accountData.deletion_status;delete accountData.deletion_source;delete accountData.deletion_requested_at;delete accountData.deletion_scheduled_at;
+         showMessage('لقد طلبت حذف حسابك، وبإعادة تسجيل دخولك أُلغي طلب الحذف، ولن يُحذف حسابك.','success');
+       }else{
+         document.getElementById('deleteBtn').disabled=true;document.getElementById('confirmDelete').disabled=true;
+         showMessage('انتهت مهلة الانتظار وحذف حسابك قيد التنفيذ لدى الخادم، ولا يمكن إلغاؤه من هنا. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.','error');
+       }
      }else{
        document.getElementById('deleteBtn').disabled=true;document.getElementById('confirmDelete').disabled=true;
-       showMessage('انتهت مهلة الانتظار وحذف حسابك قيد التنفيذ، ولا يمكن إلغاؤه من هنا. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.','error');
+       showMessage('حسابك مجدول للحذف من إدارة OBBO، ولا تلغي إعادة تسجيل الدخول هذا الحذف. تواصل مع الإدارة عبر البريد الإلكتروني obbolibya@gmail.com.','error');
      }
    }
+   try{
+     const wallet=await db.collection('wallets').doc(user.uid).get();
+     const balance=wallet.exists?Number(wallet.data().balance||0):0;
+     if(balance>0){const bw=document.getElementById('balanceWarning');bw.textContent='تنبيه: لديك رصيد متبقٍ في محفظتك قدره '+balance+' دينار. إن تابعت طلب الحذف واكتمل الحذف النهائي فلن تتمكن من استعمال هذا الرصيد. القرار لك: تابع الطلب أو تراجع عنه.';bw.classList.remove('hidden');}
+   }catch(_){const bw=document.getElementById('balanceWarning');bw.textContent='تعذر التحقق من رصيد محفظتك الآن. إن كان لديك رصيد متبقٍ فلن تتمكن من استعماله بعد اكتمال الحذف النهائي.';bw.classList.remove('hidden');}
  }catch(e){showMessage('تعذر التحقق من حسابك. أعد تسجيل الدخول ثم حاول مجدداً.','error');}
 });
 document.getElementById('confirmDelete').addEventListener('change',e=>document.getElementById('deleteBtn').disabled=!e.target.checked);
@@ -93,21 +109,26 @@ document.getElementById('deleteBtn').addEventListener('click',async()=>{
   await user.reauthenticateWithPopup(provider);
   const confirmed=auth.currentUser;
   if(!confirmed||confirmed.uid!==user.uid){showMessage('يجب إثبات الهوية بحساب جوجل نفسه المرتبط بالحساب.','error');document.getElementById('deleteBtn').disabled=false;return;}
-  let activeShipment;try{activeShipment=await hasActiveShipment(confirmed.uid)}catch(_){showMessage('تعذر التحقق من وجود شحنة جارية. راجع الاتصال ثم أعد المحاولة.','error');document.getElementById('deleteBtn').disabled=false;return}if(activeShipment){showMessage('لا يمكن بدء الحذف لوجود شحنة جارية. أكمل الشحنة أو ألْغها أولاً، ثم أعد المحاولة.','error');document.getElementById('deleteBtn').disabled=false;return;}
+  let activeShipment;try{activeShipment=await hasActiveShipment(confirmed.uid)}catch(_){showMessage('تعذر التحقق من وجود شحنة جارية. راجع الاتصال ثم أعد المحاولة.','error');document.getElementById('deleteBtn').disabled=false;return}if(activeShipment){showMessage('لديك شحنة جارية الآن. أكملها أو ألغها أولاً ثم احذف حسابك.','error');document.getElementById('deleteBtn').disabled=false;return;}
   const now=new Date(), scheduled=new Date(now.getTime()+15*24*60*60*1000);
-  await db.collection('users').doc(confirmed.uid).set({
-   status:'suspended', deletion_previous_status:(accountData&&accountData.status!=='suspended')?accountData.status:'pending', deletion_requested:true, deletion_requested_at:firebase.firestore.Timestamp.fromDate(now),
-   deletion_scheduled_at:firebase.firestore.Timestamp.fromDate(scheduled), deletion_cancelled_at:null,
-   is_online:false
-  },{merge:true});
-  showMessage('تم وقف الحساب وبدء انتظار الحذف لمدة 15 يوماً. بإعادة تسجيل الدخول خلال هذه المدة يُلغى طلب الحذف ويعود حسابك إلى حالته السابقة.', 'success');
+  await db.collection('users').doc(confirmed.uid).update({
+   deletion_status:'pending', deletion_source:'website',
+   deletion_requested_at:firebase.firestore.Timestamp.fromDate(now),
+   deletion_scheduled_at:firebase.firestore.Timestamp.fromDate(scheduled),
+   is_online:false,
+   fcm_token:firebase.firestore.FieldValue.delete(),
+   fid:firebase.firestore.FieldValue.delete()
+  });
+  try{await db.collection('public_verification').doc(confirmed.uid).delete();}catch(_){}
+  try{await firebase.database().ref('driver_status').child(confirmed.uid).remove();}catch(_){}
+  showMessage('سُجّل طلب حذف حسابك وبدأت مهلة الانتظار لمدة 15 يوماً، وبعدها يحذف الخادم حسابك نهائياً. بإعادة تسجيل الدخول خلال هذه المدة يُلغى طلب الحذف ولن يُحذف حسابك.', 'success');
   document.getElementById('cancelDeleteBtn').classList.remove('hidden');
  }catch(e){showMessage('تعذر تنفيذ الطلب. تأكد من تسجيل الدخول بحساب جوجل نفسه واتصال الإنترنت، ثم أعد المحاولة.','error');document.getElementById('deleteBtn').disabled=false;}
 });
 
 document.getElementById('cancelDeleteBtn').addEventListener('click',async()=>{
  const user=auth.currentUser;if(!user)return;
- try{await db.collection('users').doc(user.uid).set({deletion_requested:false,deletion_cancelled_at:firebase.firestore.FieldValue.serverTimestamp(),deletion_requested_at:null,deletion_scheduled_at:null,status:(accountData&&accountData.deletion_previous_status)||'pending',deletion_previous_status:null}, {merge:true});showMessage('تم إلغاء طلب الحذف وعاد حسابك إلى حالته السابقة.', 'success');document.getElementById('cancelDeleteBtn').classList.add('hidden');}
+ try{await db.collection('users').doc(user.uid).update({deletion_status:firebase.firestore.FieldValue.delete(),deletion_source:firebase.firestore.FieldValue.delete(),deletion_requested_at:firebase.firestore.FieldValue.delete(),deletion_scheduled_at:firebase.firestore.FieldValue.delete()});showMessage('أُلغي طلب حذف حسابك، ولن يُحذف حسابك.', 'success');document.getElementById('cancelDeleteBtn').classList.add('hidden');document.getElementById('deleteBtn').disabled=!document.getElementById('confirmDelete').checked;}
  catch(e){showMessage('تعذر إلغاء طلب الحذف. أعد المحاولة.','error');}
 });
 </script>
