@@ -44,7 +44,6 @@
   <div id="accountView" class="hidden">
     <div class="top-actions"><h1 id="accountTitle">إكمال بيانات الحساب</h1><div class="actions"><a href="delete-account.html" style="text-decoration:none"><button class="secondary" type="button">حذف الحساب</button></a><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button></div></div>
     <div id="statusView" class="status hidden"></div>
-    <div class="actions"><button id="cancelDeletionBtn" class="secondary hidden" type="button">إلغاء طلب الحذف</button></div>
 
     <form id="driverForm" class="hidden" novalidate>
       <h2>أكمل بياناتك كسائق</h2>
@@ -134,7 +133,7 @@ const auth=firebase.auth(),db=firebase.firestore(),provider=new firebase.auth.Go
 let selectedRole='', currentUser=null, currentData=null;
 const message=document.getElementById('message'),consentView=document.getElementById('consentView'),loginView=document.getElementById('loginView'),roleView=document.getElementById('roleView'),accountView=document.getElementById('accountView');
 function showOnly(view){[consentView,loginView,roleView,accountView].forEach(v=>v.classList.toggle('hidden',v!==view))}
-const PRIVACY_ACCEPTED_VERSION=1;
+const PRIVACY_ACCEPTED_VERSION=2;
 function privacyAccepted(){try{return localStorage.getItem('obbo_privacy_accepted_version')===String(PRIVACY_ACCEPTED_VERSION)}catch(_){return false}}
 function showMessage(text,type='error'){message.textContent=text;message.className='message '+(type==='success'?'success':type==='info'?'info':'error')}
 // تطبيع رقم هاتف التواصل كما في التطبيق حرفياً: ليبي محلي أو
@@ -145,9 +144,10 @@ function nameParts(value,min){const name=String(value||'').trim();const parts=na
 function birthDateValid(value){const d=new Date(value+'T00:00:00');const now=new Date();const latest=new Date(now.getFullYear()-18,now.getMonth(),now.getDate());if(!value||isNaN(d)||d>latest||d<new Date('1940-01-01T00:00:00'))throw new Error('يجب أن يكون العمر 18 عاماً فأكثر، وأدخل تاريخ ميلاد صحيحاً.');return d}
 function normalizePlate(value){return String(value||'').trim().replace(/[\s-]/g,'').toUpperCase()}
 async function compressImage(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('الصورة يجب أن تكون بصيغة JPG أو PNG أو WebP.');if(file.size>10*1024*1024)throw new Error('حجم الصورة يجب ألا يتجاوز 10 ميجابايت.');const bitmap=await createImageBitmap(file);const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(new File([blob],file.name,{type:file.type==='image/png'?'image/png':file.type==='image/webp'?'image/webp':'image/jpeg'})):reject(new Error('تعذر ضغط الصورة. أعد المحاولة.')),file.type==='image/png'?'image/png':file.type==='image/webp'?'image/webp':'image/jpeg',.88))}
-async function uploadImage(file,kind){const compressed=await compressImage(file);const token=await auth.currentUser.getIdToken();const form=new FormData();form.append('file',compressed,compressed.name);form.append('kind',kind);const r=await fetch('https://obbo-admin-api.netlify.app/.netlify/functions/uploadImage',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});const data=await r.json();if(!r.ok||!data.success||!data.url)throw new Error(data.message||'تعذر رفع الصورة. أعد المحاولة.');return data.url}
-const ACCOUNT_DELETION_URL='https://obbo-admin-api.netlify.app/.netlify/functions/accountDeletionRequest';
-// طلب الحذف الذاتي وإلغاؤه والتحقق من الحظر كلها عند الخادم:
+async function uploadImage(file,kind){const compressed=await compressImage(file);const token=await auth.currentUser.getIdToken();const form=new FormData();form.append('file',compressed,compressed.name);form.append('kind',kind);const r=await fetch('https://artiatech-obbo-api.netlify.app/.netlify/functions/uploadImage',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});const data=await r.json();if(!r.ok||!data.success||!data.url)throw new Error(data.message||'تعذر رفع الصورة. أعد المحاولة.');return data.url}
+const ACCOUNT_DELETION_URL='https://artiatech-obbo-api.netlify.app/.netlify/functions/accountDeletionRequest';
+// طلب الحذف الذاتي وإلغاؤه بإعادة تسجيل الدخول والتحقق من
+// الحظر كلها عند الخادم:
 // العميل لا يكتب طوابع الحذف في قاعدة البيانات مباشرة،
 // والمهلة تُحسب بساعة الخادم.
 async function accountDeletionRequest(action){
@@ -156,7 +156,7 @@ async function accountDeletionRequest(action){
  const token=await user.getIdToken();
  let response;
  try{
-  response=await fetch(ACCOUNT_DELETION_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(action==='cancel'?{action:action,source:'website',explicit:true}:{action:action,source:'website'})});
+  response=await fetch(ACCOUNT_DELETION_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,source:'website'})});
  }catch(_){throw new Error('تعذر الاتصال بالخادم. راجع اتصال الإنترنت ثم أعد المحاولة.');}
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
@@ -166,7 +166,7 @@ async function accountDeletionRequest(action){
  return data||{};
 }
 
-const USER_ACCESS_URL='https://obbo-admin-api.netlify.app/.netlify/functions/userAccess';
+const USER_ACCESS_URL='https://artiatech-obbo-api.netlify.app/.netlify/functions/userAccess';
 // إنشاء ملف الحساب الجديد ومزامنة مرآة الصلاحيات عند الخادم:
 // هو يفحص سجل حظر الهوية قبل الكتابة فالمحظور يُنشأ موقوفاً،
 // وقواعد Firestore تمنع إنشاء مستند المستخدم من العميل أصلاً.
@@ -236,22 +236,49 @@ function restrictPendingDeletion(scheduled,expired){
  const dateText=deletionDateText(scheduled);
  statusView.textContent=expired
   ?'انتهت مهلة انتظار حذف حسابك، والحذف النهائي قيد التنفيذ لدى الخادم. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'
-  :('لديك طلب حذف حساب معلّق'+(dateText?'، وسيُحذف حسابك نهائياً بعد '+dateText+' بساعة الخادم':'، وسيُحذف حسابك نهائياً عند انقضاء مهلة الانتظار بساعة الخادم')+'. تسجيل دخولك لا يلغي طلب الحذف؛ إلغاؤه بزر «إلغاء طلب الحذف» الصريح فقط، ولا يمكنك تعديل ملفك حتى تلغي الطلب أو ينقضي موعده.'+((currentData&&currentData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''));
+  :('لديك طلب حذف حساب معلّق'+(dateText?'، وسيُحذف حسابك نهائياً بعد '+dateText+' بساعة الخادم':'، وسيُحذف حسابك نهائياً عند انقضاء مهلة الانتظار بساعة الخادم')+'. تعذّر إلغاؤه تلقائياً الآن، فلا يمكنك تعديل ملفك. سجّل الخروج ثم أعد تسجيل الدخول خلال مهلة الانتظار لإلغائه تلقائياً، أو تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'+((currentData&&currentData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''));
  document.getElementById('driverForm').classList.add('hidden');
  document.getElementById('traderForm').classList.add('hidden');
- document.getElementById('cancelDeletionBtn').classList.toggle('hidden',!!expired);
 }
-document.getElementById('cancelDeletionBtn').addEventListener('click',async()=>{
- if(!pendingDeletion)return;
- if(!confirm('هل تريد إلغاء طلب حذف حسابك؟ سيبقى حسابك ولن يُحذف.'))return;
- const btn=document.getElementById('cancelDeletionBtn');btn.disabled=true;
+function clearLocalDeletionFields(){
+ pendingDeletion=false;
+ if(currentData){delete currentData.deletion_status;delete currentData.deletion_source;delete currentData.deletion_requested_at;delete currentData.deletion_scheduled_at;}
+}
+// إعادة تسجيل الدخول خلال مهلة الحذف الذاتي تلغي الطلب
+// تلقائياً عند الخادم، بلا زر صريح وبلا علامة إضافية،
+// للموقوف وغيره، وإلغاء الحذف لا يرفع الإيقاف. يرجع true
+// إن بقي الحساب مقيّداً (مهلة منقضية أو تعذّر الإلغاء)،
+// وfalse إن لم يوجد طلب معلّق أو أُلغي الطلب فيكمل الدخول
+// عادياً إلى بقية الإجراءات.
+async function handlePendingDeletionOnLogin(check){
+ const pending=deletionPending(check)||(currentData&&currentData.deletion_status==='pending');
+ if(!pending)return false;
+ const scheduled=deletionScheduledAt(check)||deletionScheduledAt(currentData);
+ if(deletionExpired(check)||deletionExpired(currentData)){
+  showOnly(accountView);restrictPendingDeletion(scheduled,true);return true;
+ }
+ let actuallyCancelled=false;
  try{
   const result=await accountDeletionRequest('cancel');
-  if(result&&result.cancelled===false){showMessage('لم يُلغَ طلب الحذف، فقد تكون مهلته قد انقضت. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.','error');btn.disabled=false;return;}
-  showMessage('أُلغي طلب حذف حسابك، ولن يُحذف حسابك.','success');
-  setTimeout(()=>location.reload(),1200);
- }catch(e){showMessage(e.message||'تعذر إلغاء طلب الحذف. أعد المحاولة.','error');btn.disabled=false;}
-});
+  actuallyCancelled=!!(result&&result.cancelled===true);
+  if(result&&result.cancelled===false){
+   // قد يكون الطلب أُلغي أصلاً أو بقايا مخطط قديم لا يلغيه
+   // صاحبه: الحالة الحاسمة من فحص جديد عند الخادم.
+   let recheck=null;try{recheck=await accountDeletionRequest('check');}catch(_){}
+   if(deletionPending(recheck)){showOnly(accountView);restrictPendingDeletion(deletionScheduledAt(recheck)||scheduled,deletionExpired(recheck));return true;}
+  }
+ }catch(e){
+  showOnly(accountView);restrictPendingDeletion(scheduled,false);
+  showMessage(e.message||'تعذّر إلغاء طلب حذف حسابك تلقائياً. سجّل الخروج ثم أعد تسجيل الدخول، أو تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.');
+  return true;
+ }
+ clearLocalDeletionFields();
+ // إشعار واضح مرة واحدة عند الإلغاء الفعلي وحده: إن كان
+ // الطلب قد أُلغي من قبل (cancelled=false والفحص الجديد
+ // بلا طلب معلّق) يكمل الدخول بلا إشعار مكرر.
+ if(actuallyCancelled)showMessage('لقد تم إلغاء حذف حسابك. أعدت تسجيل الدخول خلال مهلة الانتظار، فأُلغي طلب حذف حسابك تلقائياً ولن يُحذف حسابك.'+((currentData&&currentData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''),'success');
+ return false;
+}
 // ترتيب الإجراءات كما في التطبيق: موافقة الخصوصية أولاً، ثم
 // الدخول بجوجل، ثم اختيار نوع الحساب للحساب الجديد، ثم إكمال
 // الملف. الدور لا يُختار قبل التسجيل أبداً.
@@ -266,10 +293,9 @@ async function loadAccount(user){
  const snap=await db.collection('users').doc(user.uid).get();
  currentData=snap.exists?snap.data():null;
  if(currentData&&currentData.deletion_status==='pending'){
-  showOnly(accountView);
   let check=null;try{check=await accountDeletionRequest('check');}catch(_){}
-  restrictPendingDeletion(deletionScheduledAt(check)||deletionScheduledAt(currentData),deletionExpired(check)||deletionExpired(currentData));
-  return;
+  if(await handlePendingDeletionOnLogin(check))return;
+  // أُلغي الطلب بإعادة تسجيل الدخول: يكمل التوجيه عادياً أسفل.
  }
  if(!currentData||!currentData.user_type){
   selectedRole='';
@@ -288,12 +314,8 @@ async function beginOnboarding(role){
  let banned=false;
  if(!currentData||currentData.status!=='suspended'){
   const check=await accountDeletionRequest('check');
-  if(deletionPending(check)){
-   showOnly(accountView);
-   restrictPendingDeletion(deletionScheduledAt(check),deletionExpired(check));
-   return;
-  }
   banned=!!(check&&check.banned===true);
+  if(await handlePendingDeletionOnLogin(check))return;
  }
  const created=await userAccessRequest('create_profile',{userType:role});
  banned=banned||created.status==='suspended';
@@ -303,7 +325,7 @@ async function beginOnboarding(role){
  if(banned||currentData.status==='suspended'){
   showOnly(accountView);
   const statusView=document.getElementById('statusView');statusView.classList.remove('hidden');
-  statusView.textContent=banned?'حُظر هذا الحساب من استخدام OBBO لمخالفة سابقة، ولا يمكنك إنشاء حساب جديد أو استعمال الخدمة بهذه الهوية. إن كنت ترى أن هذا خطأ، تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.':'حسابك موقوف. لا يمكنك تعديل الملف من الموقع، ويستطيع صاحب الحساب الموقوف أن يطلب حذف حسابه بنفسه من صفحة حذف الحساب.';
+  statusView.textContent=banned?'حُظر هذا الحساب من استخدام OBBO بسبب إيقاف سابق، ولا يمكنك إنشاء حساب جديد أو استعمال الخدمة بهذه الهوية ما دام الحظر قائماً. إن كنت ترى أن هذا خطأ، أو أردت الاستئناف، تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.':'حسابك موقوف من الإدارة، فلا يمكنك تعديل الملف من الموقع. أمامك 60 يوماً من تاريخ الإيقاف لمراجعة أسباب الإيقاف والاستئناف عبر البريد الإلكتروني obbolibya@gmail.com، وبعد انقضاء هذه المهلة تُحذف سجلاتك وتبقى بصمة هويتك محظورة. ويستطيع صاحب الحساب الموقوف أن يطلب حذف حسابه بنفسه من صفحة حذف الحساب.';
   document.getElementById('driverForm').classList.add('hidden');document.getElementById('traderForm').classList.add('hidden');
   return;
  }
@@ -315,22 +337,15 @@ async function proceedExistingAccount(user,isNewAccount){
  if(!isNewAccount){
   // مزامنة مرآة الصلاحيات بأفضل جهد عند دخول حساب قائم.
   try{await userAccessRequest('sync');}catch(_){}
-  // الدخول بجوجل وحده لا يلغي طلب حذف معلّقاً أبداً،
-  // للموقوف وغيره: الحالة تُعرض بموعدها ويقيَّد الحساب،
-  // والإلغاء بزر صريح فقط عند الخادم.
-  let checkFailed=false;
-  try{deletionCheck=await accountDeletionRequest('check');banned=!!(deletionCheck&&deletionCheck.banned===true);}catch(e){checkFailed=true;}
-  if(deletionPending(deletionCheck)||currentData.deletion_status==='pending'){
-   restrictPendingDeletion(deletionScheduledAt(deletionCheck)||deletionScheduledAt(currentData),deletionExpired(deletionCheck)||deletionExpired(currentData));
-   return;
-  }
-  if(checkFailed&&currentData.deletion_status==='pending'){
-   restrictPendingDeletion(deletionScheduledAt(currentData),deletionExpired(currentData));
-   return;
-  }
+  // إعادة تسجيل الدخول خلال مهلة الحذف الذاتي تلغي الطلب
+  // تلقائياً عند الخادم، للموقوف وغيره، ثم يكمل الحساب
+  // عادياً؛ ولا يبقى مقيّداً إلا إن انقضت المهلة أو تعذّر
+  // الإلغاء.
+  try{deletionCheck=await accountDeletionRequest('check');banned=!!(deletionCheck&&deletionCheck.banned===true);}catch(e){}
+  if(await handlePendingDeletionOnLogin(deletionCheck))return;
  }
  const role=currentData.user_type;const status=currentData.status||'pending';const statusView=document.getElementById('statusView');statusView.classList.remove('hidden');
- if(status==='suspended'){statusView.textContent=banned?'حُظر هذا الحساب من استخدام OBBO لمخالفة سابقة، ولا يمكنك إنشاء حساب جديد أو استعمال الخدمة بهذه الهوية. إن كنت ترى أن هذا خطأ، تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.':'حسابك موقوف. لا يمكنك تعديل الملف من الموقع، ويستطيع صاحب الحساب الموقوف أن يطلب حذف حسابه بنفسه من صفحة حذف الحساب.';document.getElementById('driverForm').classList.add('hidden');document.getElementById('traderForm').classList.add('hidden');return}
+ if(status==='suspended'){statusView.textContent=banned?'حُظر هذا الحساب من استخدام OBBO بسبب إيقاف سابق، ولا يمكنك إنشاء حساب جديد أو استعمال الخدمة بهذه الهوية ما دام الحظر قائماً. إن كنت ترى أن هذا خطأ، أو أردت الاستئناف، تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.':'حسابك موقوف من الإدارة، فلا يمكنك تعديل الملف من الموقع. أمامك 60 يوماً من تاريخ الإيقاف لمراجعة أسباب الإيقاف والاستئناف عبر البريد الإلكتروني obbolibya@gmail.com، وبعد انقضاء هذه المهلة تُحذف سجلاتك وتبقى بصمة هويتك محظورة. ويستطيع صاحب الحساب الموقوف أن يطلب حذف حسابه بنفسه من صفحة حذف الحساب.';document.getElementById('driverForm').classList.add('hidden');document.getElementById('traderForm').classList.add('hidden');return}
  if(status==='rejected')statusView.textContent='تم رفض حسابك: '+(currentData.rejection_reason||'لم يحدد سبب الرفض.')+' أصلح البيانات المطلوبة ثم أعد التقديم، ويمكنك استعمال التطبيق في هذه الأثناء فالتوثيق شارة ثقة لا تحجب العمل.';
  else if(status==='pending')statusView.textContent='حسابك قيد المراجعة. يمكنك تعديل بياناتك ومستنداتك حتى اكتمال التوثيق، ويمكنك استعمال التطبيق في هذه الأثناء.';
  else if(status==='verified')statusView.textContent='حسابك موثّق. يمكنك تعديل الهاتف دائماً دون مراجعة؛ وتحديث الوجه أو الرخصة للسائق وبيانات النشاط أو رخصته للتاجر يعيد الحساب للمراجعة.';
@@ -638,7 +653,7 @@ window.addEventListener('pagehide',stopLivenessCamera);
 
 document.getElementById('driverForm').addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('saveDriver');button.disabled=true;try{
  if(livenessState||!livenessEls.livenessBox.classList.contains('hidden'))throw new Error('أكمل تحدي الحيوية واقبل صورة وجهك أو ألغِ التحدي أولاً.');
- if(pendingDeletion||(currentData&&currentData.deletion_status==='pending'))throw new Error('لديك طلب حذف حساب معلّق، فلا يمكنك تعديل ملفك حتى تلغي الطلب بزر صريح.');
+ if(pendingDeletion||(currentData&&currentData.deletion_status==='pending'))throw new Error('لديك طلب حذف حساب معلّق، فلا يمكنك تعديل ملفك. سجّل الخروج ثم أعد تسجيل الدخول خلال مهلة الانتظار لإلغاء الطلب تلقائياً.');
  if(currentData&&currentData.status==='suspended')throw new Error('حسابك موقوف. لا يمكنك تعديل الملف من الموقع.');
  const verified=currentData.status==='verified';
  const name=verified?(currentData.full_name||''):nameParts(document.getElementById('driverName').value,3);
@@ -688,7 +703,7 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{e.prev
 }catch(e){showMessage(e.message||'تعذر حفظ البيانات. راجع الحقول وأعد المحاولة.','error')}finally{button.disabled=false}});
 
 document.getElementById('traderForm').addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('saveTrader');button.disabled=true;try{
- if(pendingDeletion||(currentData&&currentData.deletion_status==='pending'))throw new Error('لديك طلب حذف حساب معلّق، فلا يمكنك تعديل ملفك حتى تلغي الطلب بزر صريح.');
+ if(pendingDeletion||(currentData&&currentData.deletion_status==='pending'))throw new Error('لديك طلب حذف حساب معلّق، فلا يمكنك تعديل ملفك. سجّل الخروج ثم أعد تسجيل الدخول خلال مهلة الانتظار لإلغاء الطلب تلقائياً.');
  if(currentData&&currentData.status==='suspended')throw new Error('حسابك موقوف. لا يمكنك تعديل الملف من الموقع.');
  const name=nameParts(document.getElementById('traderName').value,4);
  const phone=normalizePhone(document.getElementById('traderPhone').value);

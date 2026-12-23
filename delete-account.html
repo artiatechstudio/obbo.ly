@@ -104,7 +104,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="warning">
       <div class="warn-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2.5 20h19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>تحذير: حذف نهائي لا رجعة فيه بعد انقضاء المهلة</div>
       <p>طلب حذف الحساب من الموقع أو التطبيق لا يحذف حسابك فوراً: يُسجَّل الطلب لدى الخادم وتبدأ مهلة انتظار مدتها 15 يوماً تُحسب بساعة الخادم لا بساعة جهازك، وبعد انقضائها يحذف الخادم حسابك وبياناته نهائياً.</p>
-      <p>تسجيل دخولك خلال مهلة الانتظار لا يلغي طلب الحذف؛ إلغاؤه بزر «إلغاء طلب الحذف» الصريح في هذه الصفحة فقط، ويسري هذا على الحساب الموقوف أيضاً كما يسري على غيره، ويستطيع صاحب الحساب الموقوف أن يطلب حذف حسابه بنفسه من هنا.</p>
+      <p>إذا أعدت تسجيل الدخول خلال هذه الفترة، فسوف يتم إلغاء حذف حسابك تلقائياً، ويسري هذا على الحساب الموقوف أيضاً كما يسري على غيره، ويستطيع صاحب الحساب الموقوف أن يطلب حذف حسابه بنفسه من هنا. أما الحساب الموقوف من الإدارة فتُعطى لصاحبه مهلة ستين يوماً من الإيقاف لمراجعة أسبابه والاستئناف، وبعد انقضائها تُحذف سجلاته وتبقى هويته محظورة.</p>
       <p>لا يمكن بدء الحذف مع وجود شحنة جارية، وإن بقي في محفظتك رصيد فسننبهك إلى مقداره قبل التأكيد لتقرر بنفسك المتابعة أو التراجع.</p>
       <p>عند اكتمال الحذف تُحذف بيانات حسابك وشاحناتك وعروضك المعلقة، بينما تبقى السجلات المالية والقانونية اللازمة للإدارة والمراجعة وحل النزاعات للمدة التي يقتضيها القانون.</p>
     </div>
@@ -117,7 +117,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   <div id="deleteView" class="hidden">
     <div class="warning">
       <div class="warn-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2.5 20h19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>تحذير قبل التأكيد</div>
-      <p>بعد تأكيد الطلب تبدأ مهلة انتظار مدتها 15 يوماً تُحسب بساعة الخادم قبل الحذف النهائي لدى الخادم، ويُضبط حسابك غير متصل وتُحذف عروضك المعلقة. تسجيل دخولك خلال هذه المدة لا يلغي طلب الحذف؛ إلغاؤه بزر «إلغاء طلب الحذف» الصريح فقط، ويسري هذا على الحساب الموقوف أيضاً كما يسري على غيره.</p>
+      <p>بعد تأكيد الطلب تبدأ مهلة انتظار مدتها 15 يوماً تُحسب بساعة الخادم قبل الحذف النهائي لدى الخادم، ويُضبط حسابك غير متصل وتُحذف عروضك المعلقة. إذا أعدت تسجيل الدخول خلال هذه الفترة، فسوف يتم إلغاء حذف حسابك تلقائياً، ويسري هذا على الحساب الموقوف أيضاً كما يسري على غيره.</p>
       <p>تُحذف شاحناتك وعروضك المعلقة ومعلومات حسابك عند اكتمال الحذف، بينما تبقى السجلات المالية والقانونية اللازمة للإدارة والمراجعة وحل النزاعات للمدة التي يقتضيها القانون.</p>
     </div>
     <div id="pendingView" class="warning hidden"></div>
@@ -126,7 +126,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <label id="confirmLabel" class="accept confirm-box"><input id="confirmDelete" type="checkbox"><span>أقر بأنني قرأت التحذير وأرغب في طلب حذف حسابي.</span></label>
     <div class="actions">
       <button id="deleteBtn" class="danger" type="button" disabled>تأكيد طلب حذف الحساب</button>
-      <button id="cancelDeleteBtn" class="secondary hidden" type="button">إلغاء طلب الحذف</button>
       <a class="btn-link" href="index.html">العودة إلى الصفحة الرئيسية دون حذف</a>
       <button id="logoutBtn" class="secondary hidden" type="button">تسجيل الخروج</button>
     </div>
@@ -159,7 +158,7 @@ async function hasActiveShipment(uid){
 }
 let accountData=null;
 let deletionHandledFor=null;
-const ACCOUNT_DELETION_URL='https://obbo-admin-api.netlify.app/.netlify/functions/accountDeletionRequest';
+const ACCOUNT_DELETION_URL='https://artiatech-obbo-api.netlify.app/.netlify/functions/accountDeletionRequest';
 // طلب الحذف الذاتي وإلغاؤه والتحقق من الحظر كلها عند الخادم:
 // العميل لا يكتب طوابع الحذف في قاعدة البيانات مباشرة،
 // والمهلة تُحسب بساعة الخادم.
@@ -169,7 +168,7 @@ async function accountDeletionRequest(action){
  const token=await user.getIdToken();
  let response;
  try{
-  response=await fetch(ACCOUNT_DELETION_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(action==='cancel'?{action:action,source:'website',explicit:true}:{action:action,source:'website'})});
+  response=await fetch(ACCOUNT_DELETION_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,source:'website'})});
  }catch(_){throw new Error('تعذر الاتصال بالخادم. راجع اتصال الإنترنت ثم أعد المحاولة.');}
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
@@ -214,11 +213,10 @@ function showPendingDeletion(scheduled,expired){
  const dateText=deletionDateText(scheduled);
  view.textContent=expired
   ?'انتهت مهلة الانتظار وحذف حسابك قيد التنفيذ لدى الخادم، ولا يمكن إلغاؤه من هنا. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'
-  :('لديك طلب حذف حساب معلّق'+(dateText?'، وسيُحذف حسابك نهائياً بعد '+dateText+' بساعة الخادم':'، وسيُحذف حسابك نهائياً عند انقضاء مهلة الانتظار بساعة الخادم')+'. تسجيل دخولك لا يلغي طلب الحذف؛ إلغاؤه بزر «إلغاء طلب الحذف» الصريح فقط.'+((accountData&&accountData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''));
+  :('لديك طلب حذف حساب معلّق'+(dateText?'، وسيُحذف حسابك نهائياً بعد '+dateText+' بساعة الخادم':'، وسيُحذف حسابك نهائياً عند انقضاء مهلة الانتظار بساعة الخادم')+'. إذا أعدت تسجيل الدخول خلال هذه الفترة، فسوف يتم إلغاء حذف حسابك تلقائياً.'+((accountData&&accountData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''));
  view.classList.remove('hidden');
  document.getElementById('confirmLabel').classList.add('hidden');
  document.getElementById('deleteBtn').classList.add('hidden');
- document.getElementById('cancelDeleteBtn').classList.toggle('hidden',!!expired);
  document.getElementById('logoutBtn').classList.remove('hidden');
 }
 function showRequestForm(){
@@ -227,7 +225,6 @@ function showRequestForm(){
  document.getElementById('confirmLabel').classList.remove('hidden');
  document.getElementById('deleteBtn').classList.remove('hidden');
  document.getElementById('deleteBtn').disabled=!document.getElementById('confirmDelete').checked;
- document.getElementById('cancelDeleteBtn').classList.add('hidden');
  document.getElementById('logoutBtn').classList.add('hidden');
 }
 // تنظيف الاتصال والعروض المعلقة عند طلب الحذف من الموقع،
@@ -265,18 +262,35 @@ auth.onAuthStateChanged(async user=>{
    if(!snap.exists){showMessage('لا يوجد حساب عبو مرتبط بحساب جوجل هذا، فلا شيء لحذفه.','error');return}
    accountData=snap.data();
    authView.classList.add('hidden'); deleteView.classList.remove('hidden');
-   // الدخول بجوجل وحده لا يلغي طلب حذف معلّقاً أبداً،
-   // للموقوف وغيره: الحالة تُعرض بموعدها ويقيَّد الحساب
-   // إلى هذه الصفحة، والإلغاء بزر صريح فقط عند الخادم.
-   // حذف الإدارة فوري نهائي فلا حالة معلّقة له تظهر هنا.
-   // الحالة من رد الخادم ومن مستند الحساب معاً، فلا تضيع
-   // إن تعذّر نداء الفحص وبقيت في المستند.
+   // إعادة الدخول خلال مهلة حذف معلّق تلغي الطلب تلقائياً
+   // عند الخادم قبل عرض نموذج الحذف، للموقوف وغيره،
+   // وإشعار الإلغاء يظهر عند الإلغاء الفعلي وحده.
+   // المنقضية مهلته يبقى مقيّداً، وفشل الإلغاء يبقى
+   // مقيّداً بلا ادعاء إلغاء. حذف الإدارة فوري نهائي
+   // وبلا حظر فلا حالة معلّقة له تظهر هنا.
    let check=null,checkFailed=false;
    try{check=await accountDeletionRequest('check');}
    catch(e){checkFailed=true;}
    if(deletionPending(check)||accountData.deletion_status==='pending'){
      const scheduled=deletionScheduledAt(check)||deletionScheduledAt(accountData);
-     showPendingDeletion(scheduled,deletionExpired(check)||deletionExpired(accountData));
+     const expired=deletionExpired(check)||deletionExpired(accountData);
+     if(expired){
+       showPendingDeletion(scheduled,true);
+     }else{
+       try{
+         const result=await accountDeletionRequest('cancel');
+         if(result&&result.cancelled===true){
+           accountData.deletion_status=null;
+           showRequestForm();
+           showMessage('لقد تم إلغاء حذف حسابك. أعدت تسجيل الدخول خلال مهلة الانتظار، فأُلغي طلب حذف حسابك تلقائياً ولن يُحذف حسابك.'+((accountData&&accountData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''),'success');
+         }else{
+           showPendingDeletion(scheduled,false);
+         }
+       }catch(e){
+         showPendingDeletion(scheduled,false);
+         showMessage('تعذر إلغاء طلب حذف حسابك لدى الخادم الآن. أعد تسجيل الدخول أو أعد تحميل الصفحة للمحاولة مجدداً.','error');
+       }
+     }
    }else if(checkFailed){
      document.getElementById('deleteBtn').disabled=true;
      document.getElementById('confirmDelete').disabled=true;
@@ -304,21 +318,10 @@ document.getElementById('deleteBtn').addEventListener('click',async()=>{
   const result=await accountDeletionRequest('request');
   const scheduled=deletionScheduledAt(result);
   showPendingDeletion(scheduled,false);
-  showMessage('سُجّل طلب حذف حسابك لدى الخادم وبدأت مهلة الانتظار لمدة 15 يوماً تُحسب بساعة الخادم'+(scheduled?'، وينفَّذ الحذف النهائي بعد '+deletionDateText(scheduled):'')+'. تسجيل دخولك لا يلغي الطلب؛ إلغاؤه بزر «إلغاء طلب الحذف» الصريح فقط.', 'success');
+  showMessage('سُجّل طلب حذف حسابك لدى الخادم وبدأت مهلة الانتظار لمدة 15 يوماً تُحسب بساعة الخادم'+(scheduled?'، وينفَّذ الحذف النهائي بعد '+deletionDateText(scheduled):'')+'. إذا أعدت تسجيل الدخول خلال هذه الفترة، فسوف يتم إلغاء حذف حسابك تلقائياً.', 'success');
  }catch(e){showMessage(e.message||'تعذر تنفيذ الطلب. تأكد من تسجيل الدخول بحساب جوجل نفسه واتصال الإنترنت، ثم أعد المحاولة.','error');document.getElementById('deleteBtn').disabled=!document.getElementById('confirmDelete').checked;}
 });
 
-document.getElementById('cancelDeleteBtn').addEventListener('click',async()=>{
- const user=auth.currentUser;if(!user||!pendingDeletion)return;
- if(!confirm('هل تريد إلغاء طلب حذف حسابك؟ سيبقى حسابك ولن يُحذف.'))return;
- const btn=document.getElementById('cancelDeleteBtn');btn.disabled=true;
- try{
-  const result=await accountDeletionRequest('cancel');
-  if(result&&result.cancelled===false){showMessage('لم يُلغَ طلب الحذف، فقد تكون مهلته قد انقضت. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.','error');btn.disabled=false;return;}
-  showRequestForm();
-  showMessage('أُلغي طلب حذف حسابك، ولن يُحذف حسابك.', 'success');
- }catch(e){showMessage(e.message||'تعذر إلغاء طلب الحذف. أعد المحاولة.','error');btn.disabled=false;}
-});
 </script>
 </body>
 </html>
