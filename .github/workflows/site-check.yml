@@ -1,0 +1,16 @@
+name: site-check
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Static site checks (links and basic tags)
+        run: node tests/site-check.mjs
+      - name: Syntax-check shared script
+        run: node --check assets/site-common.js
