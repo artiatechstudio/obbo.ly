@@ -4,6 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>حذف الحساب | OBBO — عبو</title>
+  <meta name="description" content="طلب حذف حساب عبو من الموقع بعد إثبات الهوية بحساب جوجل، بمهلة انتظار 15 يوماً بساعة الخادم.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://artiatech-obbo-api.netlify.app; frame-src https://auth.obbo.ly https://accounts.google.com">
+  <link rel="canonical" href="https://obbo.ly/delete-account.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OBBO — عبو">
+  <meta property="og:title" content="حذف الحساب | OBBO — عبو">
+  <meta property="og:description" content="طلب حذف حساب عبو من الموقع بمهلة انتظار 15 يوماً بساعة الخادم.">
+  <meta property="og:url" content="https://obbo.ly/delete-account.html">
+  <meta property="og:image" content="https://obbo.ly/assets/logo.png">
   <link rel="icon" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,19 +44,6 @@ main{max-width:760px;margin:8px auto 48px;padding:0 16px}
 .steps li.done .step-num{background:var(--navy);border-color:var(--navy);color:#fff}
 h2{color:var(--navy);font-size:20px;margin:26px 0 14px;display:flex;align-items:center;gap:10px}
 h2 .step-num{background:var(--orange);border-color:var(--orange);color:#fff;font-size:15px}
-.roles{display:grid;gap:12px}
-.role{display:flex;align-items:center;gap:14px;width:100%;text-align:right;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:18px;cursor:pointer;font-family:inherit}
-.role .role-icon{flex:0 0 auto;width:52px;height:52px;border-radius:14px;background:#F1F5F9;color:var(--navy);display:flex;align-items:center;justify-content:center}
-.role .role-text{flex:1}
-.role .role-name{display:block;font-family:'Cairo',sans-serif;font-size:18px;font-weight:800;color:var(--navy)}
-.role .role-desc{display:block;font-size:14px;color:var(--grey);line-height:1.7;margin-top:2px}
-.role .check{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:#fff}
-.role .check svg{opacity:0}
-.role.selected{border:2px solid var(--orange);background:rgba(255,122,0,.08);padding:17px}
-.role.selected .role-icon{background:var(--orange-soft);color:var(--orange)}
-.role.selected .role-name{color:var(--orange)}
-.role.selected .check{background:var(--orange);border-color:var(--orange)}
-.role.selected .check svg{opacity:1}
 .accept{display:flex;gap:10px;align-items:flex-start;margin:18px 0;line-height:1.9;cursor:pointer}
 .accept input{margin-top:6px;width:18px;height:18px;accent-color:var(--orange);flex:0 0 auto}
 a{color:var(--orange);font-weight:700}
@@ -60,20 +58,6 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .btn-link:hover{border-color:var(--orange)}
 .danger{background:var(--red);color:#fff;min-height:54px}
 .actions{display:grid;gap:10px;margin-top:20px}
-.top-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.top-actions .actions{display:flex;margin:0}
-.top-actions button{width:auto;padding:10px 16px;font-size:15px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.field{display:flex;flex-direction:column;gap:7px}
-.field.full{grid-column:1/-1}
-.field label{font-weight:800;color:var(--navy);font-size:15px}
-.input-wrap{position:relative}
-.input-wrap .field-icon{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--grey);display:flex;pointer-events:none}
-.field input,.field select{width:100%;font-family:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:14px;padding:13px 42px 13px 13px;background:#fff;color:var(--ink)}
-.field input[type=file]{padding:11px 42px 11px 11px;font-size:14px}
-.field input:focus,.field select:focus{outline:2px solid rgba(255,122,0,.25);border-color:var(--orange)}
-.field small{color:var(--grey);line-height:1.7}
-.preview{width:110px;height:110px;object-fit:cover;border-radius:14px;border:1.5px solid var(--line)}
 .status{border-inline-start:5px solid var(--orange);background:var(--orange-soft);border-radius:12px;padding:16px;line-height:1.9;margin:16px 0}
 .warning{border:1.5px solid #FECACA;border-inline-start:6px solid var(--red);background:var(--red-soft);border-radius:14px;padding:18px;line-height:2;margin:16px 0}
 .warning .warn-title{display:flex;align-items:center;gap:10px;color:var(--red);font-family:'Cairo',sans-serif;font-weight:800;font-size:18px;margin-bottom:8px}
@@ -85,9 +69,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .success{background:#DCFCE7;color:#166534}
 .info{background:var(--orange-soft);color:var(--navy)}
 .hidden{display:none!important}
-#businessMap{height:320px;border-radius:14px;border:1.5px solid var(--line);z-index:0;margin-top:8px}
 .legal-links{text-align:center;margin-top:20px;color:var(--grey);line-height:2}
-@media(max-width:640px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.card{padding:20px 16px}.steps li{font-size:12px;gap:5px}.brand span{font-size:17px}}
+@media(max-width:640px){.card{padding:20px 16px}.steps li{font-size:12px;gap:5px}.brand span{font-size:17px}}
 </style>
 </head>
 <body>
@@ -96,11 +79,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <main><div class="card">
   <div class="hero danger-hero"><h1>حذف الحساب</h1><p>طلب حذف حسابك في عبو نهائياً بعد مهلة انتظار مدتها 15 يوماً بساعة الخادم.</p></div>
   <ol class="steps">
-    <li class="active"><span class="step-num">1</span>إثبات الهوية</li>
-    <li><span class="step-num">2</span>قراءة التحذير والتأكيد</li>
-    <li><span class="step-num">3</span>مهلة الانتظار</li>
+    <li id="step1" class="active"><span class="step-num">1</span>إثبات الهوية</li>
+    <li id="step2"><span class="step-num">2</span>قراءة التحذير والتأكيد</li>
+    <li id="step3"><span class="step-num">3</span>مهلة الانتظار</li>
   </ol>
-  <div id="authView">
+  <div id="loadingView" class="status">جارٍ تجهيز صفحة حذف الحساب… إن بقيت هذه الرسالة، فالمشكلة غالباً في الاتصال أو في تحميل خدمة تسجيل الدخول، لا في حسابك. <button id="loadingRetryBtn" class="secondary" type="button">إعادة تحميل الصفحة</button><noscript><p>صفحة حذف الحساب تحتاج إلى تفعيل الجافاسكربت في المتصفح لإثبات الهوية بحساب جوجل.</p></noscript></div>
+  <div id="authView" class="hidden">
     <div class="warning">
       <div class="warn-title"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2.5 20h19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>تحذير: حذف نهائي لا رجعة فيه بعد انقضاء المهلة</div>
       <p>طلب حذف الحساب من الموقع أو التطبيق لا يحذف حسابك فوراً: يُسجَّل الطلب لدى الخادم وتبدأ مهلة انتظار مدتها 15 يوماً تُحسب بساعة الخادم لا بساعة جهازك، وبعد انقضائها يحذف الخادم حسابك وبياناته نهائياً.</p>
@@ -111,7 +95,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <h2><span class="step-num">1</span>إثبات الهوية بحساب جوجل</h2>
     <p>سجّل الدخول بحساب جوجل المرتبط بحسابك لمتابعة طلب حذف الحساب.</p>
     <button id="googleBtn" class="google-btn" type="button"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg><span>الدخول بحساب جوجل وإثبات الهوية</span></button>
-    <div class="actions"><a class="btn-link" href="index.html">العودة إلى الصفحة الرئيسية دون حذف</a></div>
+    <p>إن كنت تستعمل جهازاً مشتركاً، فتأكد أن حساب جوجل الذي ستختاره حسابك أنت، وسجّل الخروج بعد الانتهاء. جلسة الموقع تنتهي بإغلاق المتصفح. وإن فتحت الرابط من داخل تطبيق تواصل وحُجبت نافذة الدخول، فافتح الصفحة في متصفح الجهاز أو استعمل الدخول بإعادة التوجيه.</p>
+    <div class="actions"><button id="googleRedirectBtn" class="secondary" type="button">الدخول بإعادة التوجيه إن حُجبت النافذة</button><button id="switchAccountBtn" class="secondary hidden" type="button">تبديل حساب جوجل</button><button id="authRetryBtn" class="secondary hidden" type="button">إعادة محاولة التحقق من الحساب</button><a class="btn-link" href="index.html">العودة إلى الصفحة الرئيسية دون حذف</a></div>
   </div>
 
   <div id="deleteView" class="hidden">
@@ -121,29 +106,36 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <p>تُحذف شاحناتك وعروضك المعلقة ومعلومات حسابك عند اكتمال الحذف، بينما تبقى السجلات المالية والقانونية اللازمة للإدارة والمراجعة وحل النزاعات للمدة التي يقتضيها القانون.</p>
     </div>
     <div id="pendingView" class="warning hidden"></div>
-    <div id="balanceWarning" class="warning hidden"></div>
+    <div id="balanceWarning" class="warning">جارٍ التحقق من رصيد محفظتك قبل تفعيل التأكيد…</div>
     <h2><span class="step-num">2</span>تأكيد طلب الحذف</h2>
     <label id="confirmLabel" class="accept confirm-box"><input id="confirmDelete" type="checkbox"><span>أقر بأنني قرأت التحذير وأرغب في طلب حذف حسابي.</span></label>
     <div class="actions">
       <button id="deleteBtn" class="danger" type="button" disabled>تأكيد طلب حذف الحساب</button>
       <a class="btn-link" href="index.html">العودة إلى الصفحة الرئيسية دون حذف</a>
-      <button id="logoutBtn" class="secondary hidden" type="button">تسجيل الخروج</button>
+      <button id="retryBtn" class="secondary hidden" type="button">إعادة محاولة التحقق</button><button id="switchAccountBtn2" class="secondary" type="button">تبديل حساب جوجل</button><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button>
     </div>
   </div>
-  <div id="message" class="message hidden"></div>
-  <p class="legal-links"><a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> · <a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a></p>
+  <div id="message" class="message hidden" role="alert" aria-live="polite" tabindex="-1"></div>
+  <p class="legal-links"><a href="privacy.html" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a> · <a href="terms.html" target="_blank" rel="noopener noreferrer">شروط الاستخدام</a> · <a href="register.html">التسجيل</a> · التواصل: <a href="mailto:obbolibya@gmail.com">obbolibya@gmail.com</a></p>
 </div></main>
 
+<script src="assets/site-common.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
-const firebaseConfig={apiKey:'AIzaSyBpAzoyBcDqKMw9Rj3GW1LST3sOtElN2rs',appId:'1:138414394669:web:8495731c9920dcb23517a4',messagingSenderId:'138414394669',projectId:'obbo-6679c',authDomain:'auth.obbo.ly',databaseURL:'https://obbo-6679c-default-rtdb.asia-southeast1.firebasedatabase.app',storageBucket:'obbo-6679c.firebasestorage.app',measurementId:'G-BYRSJQ7VN1'};
+const firebaseConfig={apiKey:'[REDACTED]',appId:'1:138414394669:web:8495731c9920dcb23517a4',messagingSenderId:'138414394669',projectId:'obbo-6679c',authDomain:'auth.obbo.ly',databaseURL:'https://obbo-6679c-default-rtdb.asia-southeast1.firebasedatabase.app',storageBucket:'obbo-6679c.firebasestorage.app',measurementId:'G-BYRSJQ7VN1'};
+if(typeof firebase==='undefined'||!window.ObboCommon)throw new Error('firebase-unavailable');
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore(), provider=new firebase.auth.GoogleAuthProvider();
-const message=document.getElementById('message'), authView=document.getElementById('authView'), deleteView=document.getElementById('deleteView');
-function showMessage(text,type='error'){message.textContent=text;message.className='message '+(type==='success'?'success':'error');}
+provider.setCustomParameters({prompt:'select_account'});
+auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
+const message=document.getElementById('message'), loadingView=document.getElementById('loadingView'), authView=document.getElementById('authView'), deleteView=document.getElementById('deleteView');
+function showMessage(text,type='error'){message.textContent=text;message.className='message '+(type==='success'?'success':type==='info'?'info':'error');if(type==='error')message.scrollIntoView({behavior:'smooth',block:'center'})}
+function safeError(e,fallback){return window.ObboCommon.safeErrorMessage(e,fallback)}
+function setStep(step){[1,2,3].forEach(n=>{const el=document.getElementById('step'+n);el.classList.toggle('active',n===step);el.classList.toggle('done',n<step)})}
+document.getElementById('loadingRetryBtn').addEventListener('click',()=>location.reload());
 
 async function hasActiveShipment(uid){
   const active=new Set(['accepted','shipping','on_road']);
@@ -162,53 +154,40 @@ const ACCOUNT_DELETION_URL='https://artiatech-obbo-api.netlify.app/.netlify/func
 // طلب الحذف الذاتي وإلغاؤه والتحقق من الحظر كلها عند الخادم:
 // العميل لا يكتب طوابع الحذف في قاعدة البيانات مباشرة،
 // والمهلة تُحسب بساعة الخادم.
-async function accountDeletionRequest(action){
+async function accountDeletionRequest(action,expectedUid){
  const user=auth.currentUser;
+ if(expectedUid&&(!user||user.uid!==expectedUid))throw new Error('تغيّر حساب جوجل أثناء التنفيذ، فأُوقف الطلب. أعد المحاولة بالحساب نفسه.');
  if(!user)throw new Error('سجّل الدخول بحساب جوجل أولاً ثم أعد المحاولة.');
  const token=await user.getIdToken();
  let response;
  try{
-  response=await fetch(ACCOUNT_DELETION_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,source:'website'})});
+  response=await window.ObboCommon.fetchWithTimeout(ACCOUNT_DELETION_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,source:'website'})},30000);
  }catch(_){throw new Error('تعذر الاتصال بالخادم. راجع اتصال الإنترنت ثم أعد المحاولة.');}
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
  if(!response.ok||(data&&data.success===false)){
-  throw new Error((data&&data.message)||'تعذر تنفيذ الطلب لدى الخادم. أعد المحاولة بعد قليل.');
+  throw new Error(safeError(data&&data.message?new Error(data.message):null,'تعذر تنفيذ الطلب لدى الخادم. أعد المحاولة بعد قليل.'));
  }
  return data||{};
 }
-function deletionPending(data){
- if(!data)return false;
- if(data.pending===true||data.deletion_pending===true)return true;
- // حالة الحذف وحدها، لا حالة الحساب العامة: حساب قيد
- // المراجعة حالته pending أيضاً وليس معلّق الحذف.
- const status=data.deletion_status||(data.deletion&&(data.deletion.deletion_status||data.deletion.status));
- return status==='pending';
-}
-function deletionScheduledAt(data){
- if(!data)return null;
- const raw=data.deletion_scheduled_at||data.scheduled_at||data.scheduledAt||(data.deletion&&(data.deletion.scheduled_at||data.deletion.deletion_scheduled_at));
- if(!raw)return null;
- // موعد الخادم قد يصل نصاً أو رقماً أو طابع Firestore.
- let date=null;
- if(typeof raw==='number')date=new Date(raw);
- else if(typeof raw==='string')date=new Date(raw);
- else if(raw&&typeof raw.toDate==='function')date=raw.toDate();
- else if(raw&&(raw._seconds||raw.seconds))date=new Date((raw._seconds||raw.seconds)*1000);
- return (date&&!isNaN(date))?date:null;
-}
-function deletionDateText(date){
- return date?date.toLocaleDateString('ar',{year:'numeric',month:'long',day:'numeric'}):null;
-}
-function deletionExpired(data){
- if(!data)return false;
- if(data.expired===true||data.deletion_expired===true)return true;
- const scheduled=deletionScheduledAt(data);
- return !!(scheduled&&scheduled<=new Date());
-}
+const deletionPending=window.ObboCommon.deletionPending;
+const deletionScheduledAt=window.ObboCommon.deletionScheduledAt;
+const deletionDateText=window.ObboCommon.deletionDateText;
+const deletionExpired=window.ObboCommon.deletionExpired;
 let pendingDeletion=false;
+let balanceState='loading';
+let deleteBusy=false;
+function syncDeleteButton(){
+ const btn=document.getElementById('deleteBtn');
+ btn.disabled=deleteBusy||pendingDeletion||balanceState==='loading'||!document.getElementById('confirmDelete').checked;
+ document.getElementById('confirmDelete').disabled=deleteBusy||pendingDeletion||balanceState==='loading';
+ document.getElementById('googleBtn').disabled=deleteBusy;
+ document.getElementById('logoutBtn').disabled=deleteBusy;
+ document.getElementById('switchAccountBtn2').disabled=deleteBusy;
+}
 function showPendingDeletion(scheduled,expired){
  pendingDeletion=true;
+ setStep(3);
  const view=document.getElementById('pendingView');
  const dateText=deletionDateText(scheduled);
  view.textContent=expired
@@ -217,15 +196,53 @@ function showPendingDeletion(scheduled,expired){
  view.classList.remove('hidden');
  document.getElementById('confirmLabel').classList.add('hidden');
  document.getElementById('deleteBtn').classList.add('hidden');
- document.getElementById('logoutBtn').classList.remove('hidden');
+ document.getElementById('balanceWarning').classList.add('hidden');
+ syncDeleteButton();
 }
 function showRequestForm(){
  pendingDeletion=false;
+ setStep(2);
  document.getElementById('pendingView').classList.add('hidden');
  document.getElementById('confirmLabel').classList.remove('hidden');
  document.getElementById('deleteBtn').classList.remove('hidden');
- document.getElementById('deleteBtn').disabled=!document.getElementById('confirmDelete').checked;
- document.getElementById('logoutBtn').classList.add('hidden');
+ document.getElementById('balanceWarning').classList.remove('hidden');
+ syncDeleteButton();
+}
+function formatMoney(value){
+ return Number(value).toLocaleString('ar-LY',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+async function loadBalance(uid){
+ balanceState='loading';syncDeleteButton();
+ const bw=document.getElementById('balanceWarning');
+ bw.textContent='جارٍ التحقق من رصيد محفظتك قبل تفعيل التأكيد…';
+ bw.classList.remove('hidden');
+ try{
+  const wallet=await db.collection('wallets').doc(uid).get();
+  if(!wallet.exists){
+   balanceState='ready';
+   bw.textContent='لا توجد محفظة مسجلة لهذا الحساب، فلا رصيد يضيع بحذفه.';
+  }else{
+   const raw=wallet.data().balance;
+   const balance=(typeof raw==='number'||typeof raw==='string')?Number(raw):NaN;
+   if(!isFinite(balance)){
+    balanceState='unknown';
+    bw.textContent='تعذر التحقق من مقدار رصيد محفظتك لأن قيمته المسجلة غير رقمية. إن كان لديك رصيد متبقٍ فلن تتمكن من استعماله بعد اكتمال الحذف النهائي، ولا يُرد تلقائياً. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com قبل التأكيد إن أردت حسم مصيره، أو أقر أسفل وتابع بقرارك.';
+   }else if(balance>0){
+    balanceState='ready';
+    bw.textContent='تنبيه: لديك رصيد متبقٍ في محفظتك قدره '+formatMoney(balance)+' دينار. إن تابعت طلب الحذف واكتمل الحذف النهائي فلن تتمكن من استعمال هذا الرصيد، ولا يُرد تلقائياً ولا يُحوّل إلى حساب آخر. تواصل مع إدارة OBBO قبل الحذف للاتفاق على مصيره، أو تابع بقرارك.';
+   }else if(balance<0){
+    balanceState='ready';
+    bw.textContent='تنبيه: رصيد محفظتك سالب بمقدار '+formatMoney(Math.abs(balance))+' دينار، أي عليك مستحقات قائمة. حذف الحساب لا يعفيك منها، وتبقى مسجلة في السجلات المالية. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com لتسويتها، أو أقر أسفل وتابع بقرارك.';
+   }else{
+    balanceState='ready';
+    bw.textContent='رصيد محفظتك صفر، فلا رصيد يضيع بحذف الحساب.';
+   }
+  }
+ }catch(_){
+  balanceState='unknown';
+  bw.textContent='تعذر التحقق من رصيد محفظتك الآن. إن كان لديك رصيد متبقٍ فلن تتمكن من استعماله بعد اكتمال الحذف النهائي، ولا يُرد تلقائياً. أعد المحاولة من زر إعادة التحقق، أو أقر أسفل وتابع بقرارك بعد قراءة هذا التنبيه.';
+ }
+ syncDeleteButton();
 }
 // تنظيف الاتصال والعروض المعلقة عند طلب الحذف من الموقع،
 // بأفضل جهد قبل تسجيل الطلب عند الخادم: ضبط غير متصل مع
@@ -249,77 +266,145 @@ async function cleanupPresenceAndOffers(uid){
   await Promise.all(removals);
  }catch(_){}
 }
-document.getElementById('googleBtn').addEventListener('click',async()=>{
- try{await auth.signInWithPopup(provider);}
- catch(e){showMessage('تعذر تسجيل الدخول بحساب جوجل. راجع الاتصال ثم أعد المحاولة.', 'error');}
-});
-auth.onAuthStateChanged(async user=>{
- if(!user||deletionHandledFor===user.uid)return;
- deletionHandledFor=user.uid;
+let googleBusy=false;
+async function googleSignIn(useRedirect){
+ if(googleBusy||deleteBusy)return;googleBusy=true;
+ const btn=document.getElementById('googleBtn'),redirectBtn=document.getElementById('googleRedirectBtn');
+ btn.disabled=true;redirectBtn.disabled=true;
  try{
+  if(useRedirect){await auth.signInWithRedirect(provider);return}
+  await auth.signInWithPopup(provider);
+ }catch(e){
+  if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')showMessage(window.ObboCommon.authErrorMessage(e),'error');
+ }finally{googleBusy=false;btn.disabled=false;redirectBtn.disabled=false}
+}
+document.getElementById('googleBtn').addEventListener('click',()=>googleSignIn(false));
+document.getElementById('googleRedirectBtn').addEventListener('click',()=>googleSignIn(true));
+auth.getRedirectResult().catch(e=>{if(e&&e.code)showMessage(window.ObboCommon.authErrorMessage(e),'error')});
+async function switchAccount(){
+ if(deleteBusy)return;
+ deletionHandledFor=null;
+ try{await auth.signOut()}catch(_){}
+ authView.classList.remove('hidden');deleteView.classList.add('hidden');loadingView.classList.add('hidden');setStep(1);
+ googleSignIn(false);
+}
+document.getElementById('switchAccountBtn').addEventListener('click',switchAccount);
+document.getElementById('switchAccountBtn2').addEventListener('click',switchAccount);
+async function logoutAndReload(){
+ if(deleteBusy)return;
+ try{await auth.signOut()}catch(_){}
+ location.reload();
+}
+document.getElementById('logoutBtn').addEventListener('click',logoutAndReload);
+document.getElementById('confirmDelete').addEventListener('change',syncDeleteButton);
+function retryVerification(){
+ deletionHandledFor=null;
+ document.getElementById('retryBtn').classList.add('hidden');
+ document.getElementById('authRetryBtn').classList.add('hidden');
+ const user=auth.currentUser;
+ if(user)handleAuthUser(user);
+ else showMessage('سجّل الدخول بحساب جوجل المرتبط بحسابك أولاً ثم أعد المحاولة.','error');
+}
+document.getElementById('retryBtn').addEventListener('click',retryVerification);
+document.getElementById('authRetryBtn').addEventListener('click',retryVerification);
+
+let authHandling=false,queuedAuthUser=undefined;
+async function handleAuthUser(user){
+ if(authHandling){queuedAuthUser=user;return}
+ authHandling=true;
+ try{
+  loadingView.classList.add('hidden');
+  document.getElementById('switchAccountBtn').classList.toggle('hidden',!user);
+  if(!user){authView.classList.remove('hidden');deleteView.classList.add('hidden');setStep(1);return}
+  if(deletionHandledFor===user.uid)return;
+  deletionHandledFor=user.uid;
+  try{
    await user.reload();
-   const ref=db.collection('users').doc(user.uid), snap=await ref.get();
-   if(!snap.exists){showMessage('لا يوجد حساب عبو مرتبط بحساب جوجل هذا، فلا شيء لحذفه.','error');return}
-   accountData=snap.data();
-   authView.classList.add('hidden'); deleteView.classList.remove('hidden');
-   // إعادة الدخول خلال مهلة حذف معلّق تلغي الطلب تلقائياً
-   // عند الخادم قبل عرض نموذج الحذف، للموقوف وغيره،
-   // وإشعار الإلغاء يظهر عند الإلغاء الفعلي وحده.
-   // المنقضية مهلته يبقى مقيّداً، وفشل الإلغاء يبقى
-   // مقيّداً بلا ادعاء إلغاء. حذف الإدارة فوري نهائي
-   // وبلا حظر فلا حالة معلّقة له تظهر هنا.
-   let check=null,checkFailed=false;
-   try{check=await accountDeletionRequest('check');}
-   catch(e){checkFailed=true;}
-   if(deletionPending(check)||accountData.deletion_status==='pending'){
-     const scheduled=deletionScheduledAt(check)||deletionScheduledAt(accountData);
-     const expired=deletionExpired(check)||deletionExpired(accountData);
-     if(expired){
-       showPendingDeletion(scheduled,true);
-     }else{
-       try{
-         const result=await accountDeletionRequest('cancel');
-         if(result&&result.cancelled===true){
-           accountData.deletion_status=null;
-           showRequestForm();
-           showMessage('لقد تم إلغاء حذف حسابك. أعدت تسجيل الدخول خلال مهلة الانتظار، فأُلغي طلب حذف حسابك تلقائياً ولن يُحذف حسابك.'+((accountData&&accountData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''),'success');
-         }else{
-           showPendingDeletion(scheduled,false);
-         }
-       }catch(e){
-         showPendingDeletion(scheduled,false);
-         showMessage('تعذر إلغاء طلب حذف حسابك لدى الخادم الآن. أعد تسجيل الدخول أو أعد تحميل الصفحة للمحاولة مجدداً.','error');
-       }
-     }
-   }else if(checkFailed){
-     document.getElementById('deleteBtn').disabled=true;
-     document.getElementById('confirmDelete').disabled=true;
-     showMessage('تعذر التحقق من حالة طلب حذف سابق لدى الخادم، فلا يمكن متابعة الطلب الآن. راجع الاتصال ثم أعد تحميل الصفحة.','error');
+   const snap=await db.collection('users').doc(user.uid).get();
+   if(!snap.exists){
+    deletionHandledFor=null;
+    authView.classList.remove('hidden');deleteView.classList.add('hidden');setStep(1);
+    document.getElementById('authRetryBtn').classList.remove('hidden');
+    showMessage('لا يوجد حساب عبو مرتبط بحساب جوجل هذا، فلا شيء لحذفه. إن كان حسابك بحساب جوجل آخر، فبدّل الحساب من الزر أسفل.','error');
+    return;
    }
-   try{
-     const wallet=await db.collection('wallets').doc(user.uid).get();
-     const balance=wallet.exists?Number(wallet.data().balance||0):0;
-     if(balance>0){const bw=document.getElementById('balanceWarning');bw.textContent='تنبيه: لديك رصيد متبقٍ في محفظتك قدره '+balance+' دينار. إن تابعت طلب الحذف واكتمل الحذف النهائي فلن تتمكن من استعمال هذا الرصيد. القرار لك: تابع الطلب أو تراجع عنه.';bw.classList.remove('hidden');}
-   }catch(_){const bw=document.getElementById('balanceWarning');bw.textContent='تعذر التحقق من رصيد محفظتك الآن. إن كان لديك رصيد متبقٍ فلن تتمكن من استعماله بعد اكتمال الحذف النهائي.';bw.classList.remove('hidden');}
- }catch(e){showMessage('تعذر التحقق من حسابك. أعد تسجيل الدخول ثم حاول مجدداً.','error');}
-});
-document.getElementById('confirmDelete').addEventListener('change',e=>document.getElementById('deleteBtn').disabled=pendingDeletion||!e.target.checked);
-document.getElementById('logoutBtn').addEventListener('click',async()=>{await auth.signOut();location.reload()});
+   accountData=snap.data();
+   authView.classList.add('hidden');deleteView.classList.remove('hidden');
+   showRequestForm();
+   let check=null,checkFailed=false;
+   try{check=await accountDeletionRequest('check',user.uid)}
+   catch(e){checkFailed=true}
+   if(deletionPending(check)||accountData.deletion_status==='pending'){
+    const scheduled=deletionScheduledAt(check)||deletionScheduledAt(accountData);
+    const expired=deletionExpired(check)||deletionExpired(accountData);
+    if(expired){
+     showPendingDeletion(scheduled,true);
+    }else{
+     try{
+      const result=await accountDeletionRequest('cancel',user.uid);
+      if(result&&result.cancelled===true){
+       accountData.deletion_status=null;
+       showRequestForm();
+       showMessage('لقد تم إلغاء حذف حسابك. أعدت تسجيل الدخول خلال مهلة الانتظار، فأُلغي طلب حذف حسابك تلقائياً ولن يُحذف حسابك.'+((accountData&&accountData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''),'success');
+      }else{
+       // منطق موحد مع صفحة التسجيل: أي رد غير حاسم يُحسم
+       // بفحص جديد عند الخادم، فلا حبس في انتظار وهمي.
+       let recheck=null;try{recheck=await accountDeletionRequest('check',user.uid)}catch(_){}
+       if(deletionPending(recheck))showPendingDeletion(deletionScheduledAt(recheck)||scheduled,deletionExpired(recheck));
+       else{accountData.deletion_status=null;showRequestForm()}
+      }
+     }catch(e){
+      showPendingDeletion(scheduled,false);
+      document.getElementById('retryBtn').classList.remove('hidden');
+      showMessage(safeError(e,'تعذر إلغاء طلب حذف حسابك لدى الخادم الآن. أعد المحاولة من زر إعادة التحقق، أو أعد تسجيل الدخول.'),'error');
+     }
+    }
+   }else if(checkFailed){
+    balanceState='loading';
+    document.getElementById('retryBtn').classList.remove('hidden');
+    syncDeleteButton();
+    showMessage('تعذر التحقق من حالة طلب حذف سابق لدى الخادم، فلا يمكن متابعة الطلب الآن. راجع الاتصال ثم أعد المحاولة من زر إعادة التحقق دون إعادة تحميل الصفحة.','error');
+    return;
+   }
+   if(!pendingDeletion)await loadBalance(user.uid);
+  }catch(e){
+   deletionHandledFor=null;
+   document.getElementById('retryBtn').classList.remove('hidden');
+   document.getElementById('authRetryBtn').classList.remove('hidden');
+   showMessage(safeError(e,'تعذر التحقق من حسابك. أعد المحاولة، أو بدّل حساب جوجل إن كان هذا حساب شخص آخر.'),'error');
+  }
+ }finally{
+  authHandling=false;
+  if(queuedAuthUser!==undefined){
+   const next=queuedAuthUser;queuedAuthUser=undefined;
+   if((next&&next.uid)!==(user&&user.uid))handleAuthUser(next);
+  }
+ }
+}
+auth.onAuthStateChanged(handleAuthUser);
 
 document.getElementById('deleteBtn').addEventListener('click',async()=>{
- const user=auth.currentUser;if(!user)return;
- document.getElementById('deleteBtn').disabled=true;
+ const user=auth.currentUser;if(!user||deleteBusy)return;
+ deleteBusy=true;syncDeleteButton();
+ const btn=document.getElementById('deleteBtn');const originalText=btn.textContent;btn.textContent='جارٍ إثبات الهوية وتسجيل الطلب…';
  try{
   await user.reauthenticateWithPopup(provider);
   const confirmed=auth.currentUser;
-  if(!confirmed||confirmed.uid!==user.uid){showMessage('يجب إثبات الهوية بحساب جوجل نفسه المرتبط بالحساب.','error');document.getElementById('deleteBtn').disabled=false;return;}
-  let activeShipment;try{activeShipment=await hasActiveShipment(confirmed.uid)}catch(_){showMessage('تعذر التحقق من وجود شحنة جارية. راجع الاتصال ثم أعد المحاولة.','error');document.getElementById('deleteBtn').disabled=false;return}if(activeShipment){showMessage('لديك شحنة جارية الآن. أكملها أو ألغها أولاً ثم احذف حسابك.','error');document.getElementById('deleteBtn').disabled=false;return;}
+  if(!confirmed||confirmed.uid!==user.uid)throw new Error('يجب إثبات الهوية بحساب جوجل نفسه المرتبط بالحساب. لم يُسجَّل أي طلب حذف.');
+  let activeShipment;
+  try{activeShipment=await hasActiveShipment(confirmed.uid)}
+  catch(_){throw new Error('تعذر التحقق من وجود شحنة جارية. راجع الاتصال ثم أعد المحاولة، ولم يُسجَّل أي طلب حذف.')}
+  if(activeShipment)throw new Error('لديك شحنة جارية الآن. أكملها أو ألغها أولاً ثم احذف حسابك.');
   await cleanupPresenceAndOffers(confirmed.uid);
-  const result=await accountDeletionRequest('request');
+  const result=await accountDeletionRequest('request',confirmed.uid);
   const scheduled=deletionScheduledAt(result);
   showPendingDeletion(scheduled,false);
-  showMessage('سُجّل طلب حذف حسابك لدى الخادم وبدأت مهلة الانتظار لمدة 15 يوماً تُحسب بساعة الخادم'+(scheduled?'، وينفَّذ الحذف النهائي بعد '+deletionDateText(scheduled):'')+'. إذا أعدت تسجيل الدخول خلال هذه الفترة، فسوف يتم إلغاء حذف حسابك تلقائياً.', 'success');
- }catch(e){showMessage(e.message||'تعذر تنفيذ الطلب. تأكد من تسجيل الدخول بحساب جوجل نفسه واتصال الإنترنت، ثم أعد المحاولة.','error');document.getElementById('deleteBtn').disabled=!document.getElementById('confirmDelete').checked;}
+  showMessage('سُجّل طلب حذف حسابك لدى الخادم وبدأت مهلة الانتظار لمدة 15 يوماً تُحسب بساعة الخادم'+(scheduled?'، وينفَّذ الحذف النهائي بعد '+deletionDateText(scheduled):'')+'. إذا أعدت تسجيل الدخول خلال هذه الفترة، فسوف يتم إلغاء حذف حسابك تلقائياً. سجّل الخروج الآن حتى لا تلغي إعادة فتح الصفحة بجلستك الحالية طلبك دون قصد.','success');
+ }catch(e){
+  showMessage(e&&e.code?window.ObboCommon.authErrorMessage(e,'تعذر إثبات الهوية بحساب جوجل، فلم يُسجَّل أي طلب حذف. أعد المحاولة بالحساب نفسه.'):safeError(e,'تعذر تنفيذ الطلب. تأكد من تسجيل الدخول بحساب جوجل نفسه واتصال الإنترنت، ثم أعد المحاولة.'),'error');
+ }finally{
+  deleteBusy=false;btn.textContent=originalText;syncDeleteButton();
+ }
 });
 
 </script>

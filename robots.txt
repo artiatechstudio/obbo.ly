@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /register.html
+Disallow: /delete-account.html
+
+Sitemap: https://obbo.ly/sitemap.xml
