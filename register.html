@@ -37,7 +37,7 @@
   </div>
   <div id="consentView" class="hidden">
     <h1>التسجيل المسبق</h1>
-    <p>قبل المتابعة، اقرأ <a href="privacy.html" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a> و<a href="terms.html" target="_blank" rel="noopener noreferrer">شروط الاستخدام</a> (النسخة 3). موافقتك شرط للمتابعة في هذه الجلسة ولا تُحفظ في جهازك، فستُطلب منك عند كل فتح جديد للصفحة.</p>
+    <p>قبل المتابعة، اقرأ <a href="privacy.html" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a> و<a href="terms.html" target="_blank" rel="noopener noreferrer">شروط الاستخدام</a> (سياسة الخصوصية النسخة 4، وشروط الاستخدام النسخة 3). موافقتك شرط للمتابعة في هذه الجلسة ولا تُحفظ في جهازك، فستُطلب منك عند كل فتح جديد للصفحة.</p>
     <label class="accept"><input id="acceptTerms" type="checkbox"><span>أؤكد أنني قرأت المعلومات عن التطبيق وشروط الاستخدام وسياسة الخصوصية وأوافق عليها.</span></label>
     <button id="consentBtn" class="primary" type="button" disabled>أوافق وأتابع</button>
   </div>
@@ -127,7 +127,7 @@
       <h2>أكمل بيانات نشاطك</h2>
       <p>نحتاج إلى هذه المعلومات حتى يصبح حسابك جاهزاً.</p>
       <div class="form-grid">
-        <div class="field full"><label for="traderName">الاسم الرباعي (أربع كلمات على الأقل)</label><input id="traderName" autocomplete="name" maxlength="80"></div>
+        <div class="field full"><label for="traderName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="traderName" autocomplete="name" maxlength="80"></div>
         <div class="field"><label for="businessName">اسم النشاط</label><input id="businessName" maxlength="100"></div>
         <div class="field"><label for="businessType">نوع النشاط</label><input id="businessType" maxlength="60"></div>
         <div class="field full"><label for="businessLocation">مكان النشاط (المدينة أو العنوان)</label><input id="businessLocation" placeholder="اكتب المدينة أو العنوان، أو اختر النقطة من الخريطة" maxlength="120"><div id="businessMap" role="application" aria-label="خريطة تحديد مكان النشاط"></div><p id="mapStatus" class="map-status">اضغط على الخريطة لاختيار نقطة النشاط، وستُرسل إحداثيات النقطة التي تختارها إلى خدمة OpenStreetMap/Nominatim لاستخراج اسم المكان. إن تعذرت الخريطة أو الخدمة، اكتب المكان نصاً وأدخل الإحداثيات يدوياً في الحقلين أسفل.</p><div class="actions"><button id="useMyLocationBtn" class="secondary" type="button">استخدام موقعي الحالي نقطةً للنشاط</button><button id="mapRetryBtn" class="secondary hidden" type="button">إعادة تحميل الخريطة</button></div></div>
@@ -152,7 +152,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig={apiKey:'AIzaSyBpAzoyBcDqKMw9Rj3GW1LST3sOtElN2rs',appId:'1:138414394669:web:8495731c9920dcb23517a4',messagingSenderId:'138414394669',projectId:'obbo-6679c',authDomain:'auth.obbo.ly',databaseURL:'https://obbo-6679c-default-rtdb.asia-southeast1.firebasedatabase.app',storageBucket:'obbo-6679c.firebasestorage.app',measurementId:'G-BYRSJQ7VN1'};
+const firebaseConfig={apiKey:'[REDACTED]',appId:'1:138414394669:web:8495731c9920dcb23517a4',messagingSenderId:'138414394669',projectId:'obbo-6679c',authDomain:'auth.obbo.ly',databaseURL:'https://obbo-6679c-default-rtdb.asia-southeast1.firebasedatabase.app',storageBucket:'obbo-6679c.firebasestorage.app',measurementId:'G-BYRSJQ7VN1'};
 if(typeof firebase==='undefined'||!window.ObboCommon)throw new Error('firebase-unavailable');
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),provider=new firebase.auth.GoogleAuthProvider();
@@ -165,7 +165,7 @@ let selectedRole='', currentUser=null, currentData=null;
 const message=document.getElementById('message'),loadingView=document.getElementById('loadingView'),consentView=document.getElementById('consentView'),loginView=document.getElementById('loginView'),roleView=document.getElementById('roleView'),accountView=document.getElementById('accountView');
 let loadingWatchdog=setTimeout(()=>{if(!loadingView.classList.contains('hidden'))showMessage('تأخر تجهيز صفحة التسجيل. راجع اتصال الإنترنت ثم أعد تحميل الصفحة، وإن استمر التأخر افتح الصفحة في متصفح الجهاز لا داخل تطبيق تواصل.','error')},25000);
 function showOnly(view){[loadingView,consentView,loginView,roleView,accountView].forEach(v=>v.classList.toggle('hidden',v!==view));if(view!==loadingView&&loadingWatchdog){clearTimeout(loadingWatchdog);loadingWatchdog=null}if(view===consentView)syncConsentButton()}
-const PRIVACY_VERSION=3;
+const PRIVACY_VERSION=4;
 // موافقة الخصوصية شرط استمرار في هذه الجلسة وحدها ولا تُحفظ
 // في الجهاز ولا عند الخادم: تُطلب عند كل فتح جديد للصفحة،
 // فلا يرثها شخص آخر على الجهاز نفسه.
@@ -178,7 +178,7 @@ function safeError(e,fallback){return window.ObboCommon.safeErrorMessage(e,fallb
 // دولي لأي دولة بمفتاحها المعيّن فعلاً في خطة الترقيم الدولية.
 const CALLING_CODES=new Set(['1','7','20','27','30','31','32','33','34','36','39','40','41','43','44','45','46','47','48','49','51','52','53','54','55','56','57','58','60','61','62','63','64','65','66','81','82','84','86','90','91','92','93','94','95','98','211','212','213','216','218','220','221','222','223','224','225','226','227','228','229','230','231','232','233','234','235','236','237','238','239','240','241','242','243','244','245','246','247','248','249','250','251','252','253','254','255','256','257','258','260','261','262','263','264','265','266','267','268','269','290','291','297','298','299','350','351','352','353','354','355','356','357','358','359','370','371','372','373','374','375','376','377','378','379','380','381','382','383','385','386','387','389','420','421','423','500','501','502','503','504','505','506','507','508','509','590','591','592','593','594','595','596','597','598','599','670','672','673','674','675','676','677','678','679','680','681','682','683','685','686','687','688','689','690','691','692','850','852','853','855','856','880','886','960','961','962','963','964','965','966','967','968','970','971','972','973','974','975','976','977','992','993','994','995','996','998']);
 function normalizePhone(value){let p=String(value||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[\s().-]/g,'');if(p.startsWith('00'))p='+'+p.slice(2);else if(/^09\d{8}$/.test(p))p='+218'+p.slice(1);else if(/^9\d{8}$/.test(p))p='+218'+p;else if(/^218\d+$/.test(p))p='+'+p;if(p.startsWith('+2180'))p='+218'+p.slice(5);let ok=/^\+[1-9]\d{7,14}$/.test(p);if(ok&&p.startsWith('+218'))ok=/^\+2189\d{8}$/.test(p);else if(ok){const digits=p.slice(1);ok=false;for(let len=3;len>=1;len--){if(digits.length<=len)continue;const code=digits.slice(0,len);if(!CALLING_CODES.has(code))continue;const national=digits.slice(len);if(code==='1')ok=/^[2-9]\d{2}[2-9]\d{6}$/.test(national);else if(code==='7')ok=national.length===10;else{const nationalLengths={'20':[10,10],'212':[9,9],'213':[9,9],'216':[8,8],'249':[9,9],'33':[9,9],'34':[9,9],'39':[9,10],'44':[10,10],'49':[10,11],'90':[10,10],'962':[9,9],'963':[9,9],'964':[10,10],'965':[8,8],'966':[9,9],'967':[9,9],'968':[8,8],'970':[9,9],'971':[9,9],'972':[8,9],'973':[8,8],'974':[8,8]};const range=nationalLengths[code];ok=range?(national.length>=range[0]&&national.length<=range[1]):national.length>=6}break;}}if(!ok)throw new Error('أدخل رقم هاتف صحيحاً');return p}
-function nameParts(value,min){const name=String(value||'').trim().replace(/\s+/g,' ');const parts=name.split(' ').filter(Boolean);const label=min===3?'الاسم الثلاثي (ثلاث كلمات على الأقل)':'الاسم الرباعي (أربع كلمات على الأقل)';if(name.length>80||parts.length<min||parts.some(part=>part.length<2||!/^[\u0621-\u064A\u066E-\u06D3A-Za-z'’-]+$/.test(part)))throw new Error('اكتب '+label+' بحروف فقط، وكل كلمة حرفان على الأقل، كما في مستندك الرسمي.');return name}
+function nameParts(value,min){const name=String(value||'').trim().replace(/\s+/g,' ');const parts=name.split(' ').filter(Boolean);const label='الاسم الثلاثي (ثلاث كلمات على الأقل)';if(name.length>80||parts.length<min||parts.some(part=>part.length<2||!/^[\u0621-\u064A\u066E-\u06D3A-Za-z'’-]+$/.test(part)))throw new Error('اكتب '+label+' بحروف فقط، وكل كلمة حرفان على الأقل، كما في مستندك الرسمي.');return name}
 function localDateText(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
 function birthDateValid(value,minAge){const age=minAge||18;const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value||''));if(!match)throw new Error('أدخل تاريخ ميلاد صحيحاً، ويجب أن يكون العمر '+age+' عاماً فأكثر.');const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);const check=new Date(Date.UTC(year,month-1,day));if(check.getUTCFullYear()!==year||check.getUTCMonth()!==month-1||check.getUTCDate()!==day)throw new Error('أدخل تاريخ ميلاد صحيحاً، ويجب أن يكون العمر '+age+' عاماً فأكثر.');const now=new Date();const latest=new Date(now.getFullYear()-age,now.getMonth(),now.getDate());const enteredLocal=new Date(year,month-1,day);if(enteredLocal>latest||year<1940)throw new Error('يجب أن يكون العمر '+age+' عاماً فأكثر، وأدخل تاريخ ميلاد صحيحاً.');return new Date(Date.UTC(year,month-1,day,12,0,0))}
 function storedBirthDate(value){const date=window.ObboCommon.timestampToDate(value);if(!date)return null;const text=/^\d{4}-\d{2}-\d{2}$/.test(String(value||''))?String(value):localDateText(date);try{return{date:birthDateValid(text,18),text}}catch(_){return null}}
@@ -271,6 +271,47 @@ async function userAccessRequest(action,extra,expectedUid){
  }
  return data||{};
 }
+const REGISTER_ACCOUNT_URL='https://artiatech-obbo-api.netlify.app/.netlify/functions/registerAccount';
+// إكمال التسجيل الأول عند الخادم وحده بدالة registerAccount:
+// معاملة واحدة تكتب مستند المستخدم وشاحنة السائق وحجز لوحتها
+// ومحفظته الصفرية معاً، فلا كتابة مباشرة من المتصفح في
+// Firestore عند التسجيل، ولا حساب ناقصاً إن انقطع الاتصال.
+// مفتاح عدم التكرار يثبت لإعادة إرسال الجسم نفسه فيعيد
+// الخادم النتيجة نفسها، ويتغير إن تغير أي بيان في النموذج.
+let registerIdempotencyKey=null,registerIdempotencyBody='';
+function registerBodyWithKey(body){
+ const text=JSON.stringify(body);
+ if(text!==registerIdempotencyBody||!registerIdempotencyKey){
+  registerIdempotencyBody=text;
+  registerIdempotencyKey=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('site-'+Date.now()+'-'+Math.random().toString(36).slice(2));
+ }
+ return {...body,idempotency_key:registerIdempotencyKey};
+}
+async function registerAccountRequest(body,expectedUid){
+ const user=auth.currentUser;
+ if(expectedUid&&(!user||user.uid!==expectedUid))throw new Error('تغيّر حساب جوجل أثناء التنفيذ، فأُوقف الطلب. أعد المحاولة بالحساب نفسه.');
+ if(!user)throw new Error('سجّل الدخول بحساب جوجل أولاً ثم أعد المحاولة.');
+ const token=await user.getIdToken();
+ let response;
+ try{
+  response=await window.ObboCommon.fetchWithTimeout(REGISTER_ACCOUNT_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(registerBodyWithKey(body))},60000);
+ }catch(_){throw new Error('تعذر الاتصال بالخادم لإكمال التسجيل. راجع اتصال الإنترنت ثم أعد المحاولة، وإعادة الإرسال آمنة فلن يتكرر حسابك.');}
+ let data=null;
+ try{data=await response.json();}catch(_){data=null;}
+ if(!response.ok||!data||data.success===false||data.registered!==true){
+  throw new Error(safeError(data&&data.message?new Error(data.message):null,'تعذّر إكمال التسجيل لدى الخادم. أعد المحاولة بعد قليل.'));
+ }
+ return data;
+}
+// بعد نجاح التسجيل عند الخادم تُقرأ نسخة الحساب من جديد
+// قراءة فقط لتحديث الواجهة بحالته الفعلية.
+async function reloadCurrentData(){
+ try{
+  const snap=await db.collection('users').doc(currentUser.uid).get();
+  if(snap.exists)currentData=snap.data();
+ }catch(_){}
+ return currentData;
+}
 const deletionPending=window.ObboCommon.deletionPending;
 const deletionScheduledAt=window.ObboCommon.deletionScheduledAt;
 const deletionDateText=window.ObboCommon.deletionDateText;
@@ -318,14 +359,24 @@ function restoreDraft(){const key=draftKey();if(!key)return;try{const data=JSON.
 function clearDraft(){const key=draftKey();try{if(key)sessionStorage.removeItem(key)}catch(_){}formDirty=false}
 ['driverForm','traderForm'].forEach(formId=>{const form=document.getElementById(formId);form.addEventListener('input',()=>{formDirty=true;saveDraft()});form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='BUTTON')e.preventDefault()})});
 window.addEventListener('beforeunload',e=>{if(formDirty){e.preventDefault();e.returnValue=''}});
-function restrictPendingDeletion(scheduled,expired){
+function restrictPendingDeletion(scheduled,expired,requiresInteractive){
  pendingDeletion=true;
  const statusView=document.getElementById('statusView');
  statusView.classList.remove('hidden');
  const dateText=deletionDateText(scheduled);
+ // شاشة انتظار صريحة: الطلب ما زال معلقاً ولم يُلغَ، وفتح
+ // الصفحة بجلسة محفوظة لا يلغيه؛ الإلغاء بإعادة تسجيل
+ // الدخول فعلياً بحساب جوجل خلال المهلة.
  statusView.textContent=expired
   ?'انتهت مهلة انتظار حذف حسابك، والحذف النهائي قيد التنفيذ لدى الخادم. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'
-  :('لديك طلب حذف حساب معلّق'+(dateText?'، وسيُحذف حسابك نهائياً بعد '+dateText+' بساعة الخادم':'، وسيُحذف حسابك نهائياً عند انقضاء مهلة الانتظار بساعة الخادم')+'. تعذّر إلغاؤه تلقائياً الآن، فلا يمكنك تعديل ملفك. سجّل الخروج ثم أعد تسجيل الدخول خلال مهلة الانتظار لإلغائه تلقائياً، أو تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'+((currentData&&currentData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''));
+  :('طلب حذف حسابك ما زال معلّقاً ولم يُلغَ'+(dateText?'، وسيُحذف حسابك نهائياً بعد '+dateText+' بساعة الخادم':'، وسيُحذف حسابك نهائياً عند انقضاء مهلة الانتظار بساعة الخادم')+'. فتح الصفحة بجلسة محفوظة لا يلغي الطلب، فلا يمكنك تعديل ملفك الآن. لإلغاء الحذف سجّل الخروج ثم أعد تسجيل الدخول فعلياً بحساب جوجل نفسه خلال مهلة الانتظار، فيُلغى طلب الحذف تلقائياً، أو تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'+((currentData&&currentData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''));
+ if(!expired){
+  const actions=document.createElement('div');actions.className='actions';
+  const btn=document.createElement('button');btn.className='primary';btn.type='button';
+  btn.textContent='تسجيل الخروج ثم إعادة الدخول بجوجل لإلغاء الحذف';
+  btn.addEventListener('click',logoutAndReload);
+  actions.appendChild(btn);statusView.appendChild(actions);
+ }
  document.getElementById('driverForm').classList.add('hidden');
  document.getElementById('traderForm').classList.add('hidden');
 }
@@ -351,12 +402,23 @@ async function handlePendingDeletionOnLogin(check){
   const result=await accountDeletionRequest('cancel');
   actuallyCancelled=!!(result&&result.cancelled===true);
   if(!actuallyCancelled){
-   // أي رد غير حاسم، بما فيه غياب حقل cancelled، يُحسم
-   // بفحص جديد عند الخادم بالمنطق نفسه في صفحتي التسجيل
-   // والحذف: إن بقي طلب معلّق بقي الحساب مقيّداً، وإن لم
-   // يبقَ أكمل الدخول بلا إشعار إلغاء مكرر.
+   // رد الخادم الصريح cancelled=false مع pending=true يعني
+   // أن الدخول الحالي جلسة محفوظة لا دخولاً تفاعلياً جديداً
+   // بجوجل، فالطلب قائم: شاشة انتظار، ولا افتراض للإلغاء.
+   if(result&&result.cancelled===false&&deletionPending(result)){
+    showOnly(accountView);
+    restrictPendingDeletion(deletionScheduledAt(result)||scheduled,deletionExpired(result),window.ObboCommon.requiresInteractiveSignIn(result));
+    return true;
+   }
+   // أي رد آخر غير حاسم يُحسم بفحص جديد عند الخادم: لا
+   // يُكمل الدخول إلا بفحص صريح pending=false، وإن بقي
+   // طلب معلّق أو تعذر الفحص بقي الحساب في شاشة الانتظار.
    let recheck=null;try{recheck=await accountDeletionRequest('check');}catch(_){}
-   if(deletionPending(recheck)){showOnly(accountView);restrictPendingDeletion(deletionScheduledAt(recheck)||scheduled,deletionExpired(recheck));return true;}
+   if(!recheck||recheck.pending!==false||deletionPending(recheck)){
+    showOnly(accountView);
+    restrictPendingDeletion(deletionScheduledAt(recheck)||scheduled,deletionExpired(recheck),window.ObboCommon.requiresInteractiveSignIn(recheck));
+    return true;
+   }
   }
  }catch(e){
   showOnly(accountView);restrictPendingDeletion(scheduled,false);
@@ -979,7 +1041,7 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
  const originalText=button.textContent;
  try{
   if(livenessState||livenessBusy)throw new Error('أكمل تحدي الحيوية واقبل صورة وجهك أو ألغِ التحدي أولاً.');
-  if(pendingDeletion||(currentData&&currentData.deletion_status==='pending'))throw new Error('لديك طلب حذف حساب معلّق، فلا يمكنك تعديل ملفك. سجّل الخروج ثم أعد تسجيل الدخول خلال مهلة الانتظار لإلغاء الطلب تلقائياً.');
+  if(pendingDeletion||(currentData&&currentData.deletion_status==='pending'))throw new Error('لديك طلب حذف حساب معلّق، فلا يمكنك تعديل ملفك. سجّل الخروج ثم أعد تسجيل الدخول فعلياً بحساب جوجل خلال مهلة الانتظار لإلغاء الطلب تلقائياً، ففتح الصفحة بجلسة محفوظة لا يلغيه.');
   if(currentData&&currentData.status==='suspended')throw new Error('حسابك موقوف. لا يمكنك تعديل الملف من الموقع.');
   if(!truckStatusKnown||truckBlocked)throw new Error('لم ينجح التحقق من شاحنتك المسجلة بعد، فالحفظ مقفل حتى لا تُنشأ شاحنة مكررة. أعد التحقق من الشاحنة ثم احفظ.');
   const verified=currentData.status==='verified';
@@ -1012,6 +1074,49 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
    if(type==='other'&&(other.length<2||other.length>60))throw new Error('اكتب نوع المقطورة عند اختيار «أخرى».');
    if(!booklet||!truckPhoto||!trailerPhoto)throw new Error('أرفق صورة الكتيّب وصورة الشاحنة وصورة المقطورة.');
    truck={truckName,plate,type,other,payload,booklet,truckPhoto,trailerPhoto};
+  }
+  // التسجيل الأول (حساب غير مكتمل) عند الخادم وحده بدالة
+  // registerAccount، بلا أي كتابة مباشرة من المتصفح: لا
+  // مستند مستخدم ولا شاحنة ولا حجز لوحة ولا محفظة ولا شارة
+  // توثيق. تعديل حساب مكتمل قائم يبقى بمساره الحالي أسفل،
+  // فالدالة لا تعدّل حساباً مكتملاً بل ترجع already_registered.
+  if(currentData.is_complete!==true){
+   if(!birth)throw new Error('أدخل تاريخ ميلادك لإكمال التسجيل، ويجب أن يكون العمر 18 عاماً فأكثر.');
+   if(!truck)throw new Error('شاحنتك مسجلة من قبل وحسابك غير مكتمل، فلا يمكن إكمال التسجيل من الموقع حتى لا تُنشأ شاحنة ثانية. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com لإكمال حسابك.');
+   button.textContent='جارٍ رفع صورة الوجه…';
+   const photoUrl=face?((capturedFaceFile&&capturedFaceUrl)?capturedFaceUrl:await uploadImage(face,'driver_face')):currentData.photo_url;
+   button.textContent='جارٍ رفع صورة رخصة القيادة…';
+   const idDocumentUrl=license?await uploadImage(license,'driver_license'):currentData.id_document_url;
+   button.textContent='جارٍ رفع صور الشاحنة…';
+   const bookletUrl=await uploadImage(truck.booklet,'truck_booklet'),truckUrl=await uploadImage(truck.truckPhoto,'truck_photo'),trailerUrl=await uploadImage(truck.trailerPhoto,'trailer_photo');
+   button.textContent='جارٍ إكمال التسجيل لدى الخادم…';
+   const result=await registerAccountRequest({
+    user_type:'driver',full_name:name,birth_date_ms:birth.getTime(),phone:phone,
+    photo_url:photoUrl,id_document_url:idDocumentUrl,
+    truck:{name:truck.truckName,trailer_type_id:truck.type,
+     trailer_type_name:truck.type==='other'?null:(document.getElementById('trailerType').selectedOptions[0]?.textContent||null),
+     trailer_type_other:truck.type==='other'?truck.other:null,
+     plate_number:truck.plate,max_payload_kg:Math.round(truck.payload*1000),
+     booklet_photo_url:bookletUrl,truck_photo_url:truckUrl,trailer_photo_url:trailerUrl,
+     ownership_confirmed:true}
+   },currentUser.uid);
+   await reloadCurrentData();
+   hasTruck=true;truckStatusKnown=true;
+   document.getElementById('truckSection').classList.add('hidden');
+   const note=document.getElementById('truckNote');note.textContent='شاحنتك مسجلة من قبل وهي قيد المراجعة، فلا حاجة لإدخال بياناتها من جديد. إدارة الشاحنات وتعديلها من داخل التطبيق.';note.classList.remove('hidden');
+   capturedFaceFile=null;capturedFaceUrl=null;
+   document.getElementById('faceRemoveBtn').classList.add('hidden');
+   document.getElementById('faceExistingNote').classList.remove('hidden');
+   if(currentData.photo_url)setPreview(document.getElementById('facePreview'),currentData.photo_url);
+   clearFileField('licenseFile',null,'licenseClearBtn');
+   if(currentData.id_document_url){setPreview(document.getElementById('licensePreview'),currentData.id_document_url);document.getElementById('licenseExistingNote').classList.remove('hidden')}
+   clearFileField('bookletFile','bookletPreview','bookletClearBtn');
+   clearFileField('truckFile','truckPreview','truckClearBtn');
+   clearFileField('trailerFile','trailerPreview','trailerClearBtn');
+   updateStatusView(currentData.status||'pending',false);
+   clearDraft();
+   showMessage(result.already_registered?'حسابك مسجل مكتملاً من قبل، فلم تُكتب بيانات جديدة.':'تم إكمال تسجيلك سائقاً وإرسال بياناتك وشاحنتك للمراجعة.','success');
+   return;
   }
   const newStatus=(verified&&!face&&!license)?'verified':'pending';
   const update={full_name:name,phone,status:newStatus,is_complete:true,rejection_reason:firebase.firestore.FieldValue.delete()};
@@ -1061,10 +1166,10 @@ document.getElementById('traderForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=document.getElementById('saveTrader');button.disabled=true;
  const originalText=button.textContent;
  try{
-  if(pendingDeletion||(currentData&&currentData.deletion_status==='pending'))throw new Error('لديك طلب حذف حساب معلّق، فلا يمكنك تعديل ملفك. سجّل الخروج ثم أعد تسجيل الدخول خلال مهلة الانتظار لإلغاء الطلب تلقائياً.');
+  if(pendingDeletion||(currentData&&currentData.deletion_status==='pending'))throw new Error('لديك طلب حذف حساب معلّق، فلا يمكنك تعديل ملفك. سجّل الخروج ثم أعد تسجيل الدخول فعلياً بحساب جوجل خلال مهلة الانتظار لإلغاء الطلب تلقائياً، ففتح الصفحة بجلسة محفوظة لا يلغيه.');
   if(currentData&&currentData.status==='suspended')throw new Error('حسابك موقوف. لا يمكنك تعديل الملف من الموقع.');
   const verified=currentData.status==='verified';
-  const name=(verified&&currentData.full_name)?currentData.full_name:nameParts(document.getElementById('traderName').value,4);
+  const name=(verified&&currentData.full_name)?currentData.full_name:nameParts(document.getElementById('traderName').value,3);
   const phone=normalizePhone(document.getElementById('traderPhone').value);
   const businessName=document.getElementById('businessName').value.trim().replace(/\s+/g,' ');
   const businessType=document.getElementById('businessType').value.trim().replace(/\s+/g,' ');
@@ -1086,6 +1191,29 @@ document.getElementById('traderForm').addEventListener('submit',async e=>{
   const storedLat=Number(currentData.business_latitude),storedLon=Number(currentData.business_longitude);
   const businessUnchanged=normText(name)===normText(currentData.full_name)&&businessName===normText(currentData.business_name)&&businessType===normText(currentData.business_type)&&location===normText(currentData.business_location)&&isFinite(storedLat)&&isFinite(storedLon)&&Math.abs(lat-storedLat)<=0.000001&&Math.abs(lon-storedLon)<=0.000001&&page===storedPage;
   const licenseChanged=!!license||(traderLicenseCleared&&!!currentData.id_document_url);
+  // التسجيل الأول عند الخادم وحده بدالة registerAccount،
+  // بلا كتابة مباشرة من المتصفح. تعديل حساب مكتمل قائم
+  // يبقى بمساره الحالي أسفل كما في نموذج السائق.
+  if(currentData.is_complete!==true){
+   let idDocumentUrl=null;
+   if(license){button.textContent='جارٍ رفع صورة السجل التجاري…';idDocumentUrl=await uploadImage(license,'trader_license')}
+   else if(!traderLicenseCleared&&currentData.id_document_url)idDocumentUrl=currentData.id_document_url;
+   button.textContent='جارٍ إكمال التسجيل لدى الخادم…';
+   const result=await registerAccountRequest({
+    user_type:'trader',full_name:name,phone:phone,
+    business_name:businessName,business_type:businessType,business_location:location,
+    business_latitude:Math.round(lat*1e6)/1e6,business_longitude:Math.round(lon*1e6)/1e6,
+    business_page_url:page||null,id_document_url:idDocumentUrl
+   },currentUser.uid);
+   await reloadCurrentData();
+   traderLicenseCleared=false;
+   clearFileField('traderLicense',null,'traderLicenseClearBtn');
+   if(currentData.id_document_url){setPreview(document.getElementById('traderLicensePreview'),currentData.id_document_url);document.getElementById('traderLicenseExistingNote').classList.remove('hidden')}
+   updateStatusView(currentData.status||'pending',false);
+   clearDraft();
+   showMessage(result.already_registered?'حسابك مسجل مكتملاً من قبل، فلم تُكتب بيانات جديدة.':'تم إكمال تسجيلك تاجراً وإرسال بياناتك للمراجعة.','success');
+   return;
+  }
   const newStatus=(verified&&businessUnchanged&&!licenseChanged)?'verified':'pending';
   const update={full_name:name,phone,business_name:businessName,business_type:businessType,business_location:location,business_latitude:Math.round(lat*1e6)/1e6,business_longitude:Math.round(lon*1e6)/1e6,business_page_url:page||null,status:newStatus,is_complete:true,rejection_reason:firebase.firestore.FieldValue.delete()};
   if(license){button.textContent='جارٍ رفع صورة السجل التجاري…';update.id_document_url=await uploadImage(license,'trader_license')}

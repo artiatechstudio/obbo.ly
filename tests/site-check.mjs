@@ -39,6 +39,39 @@ for (const page of pages) {
   }
 }
 
+// فحوص مصاحبة دوال الخادم: التسجيل عند الخادم، الاسم ثلاث
+// كلمات للطرفين، شاشة انتظار الحذف، مدد الاحتفاظ، نسبة
+// الإنجاز وموعد الإطلاق، وغياب الكلمة المحظورة.
+const read = (page) => readFileSync(join(root, page), 'utf8');
+const checks = [
+  ['index.html', 'const PROGRESS = 85;', true],
+  ['index.html', "2027-01-07T07:00:00+02:00", true],
+  ['register.html', 'registerAccount', true],
+  ['register.html', 'الاسم الرباعي', false],
+  ['register.html', 'أربع كلمات', false],
+  ['register.html', 'cancelled===false', true],
+  ['delete-account.html', 'cancelled===false', true],
+  ['privacy.html', 'سجلات الرحلات والمحفظة خمس سنوات', true],
+  ['privacy.html', 'سجلات المكالمات والإشعارات تسعين يوماً', true],
+  ['privacy.html', 'وثائق التوثيق حتى الحذف', true],
+  ['privacy.html', 'النسخ الاحتياطية ثلاثين يوماً', true],
+  ['privacy.html', 'Artiatech Studio', false],
+];
+for (const [page, needle, wanted] of checks) {
+  const found = read(page).includes(needle);
+  if (found !== wanted) {
+    console.error(`${page}: check ${wanted ? 'missing' : 'forbidden'} ${needle}`);
+    failures++;
+  }
+}
+const forbidden = 'عم' + 'ولة';
+for (const page of pages) {
+  if (read(page).includes(forbidden)) {
+    console.error(`${page}: forbidden word present`);
+    failures++;
+  }
+}
+
 if (failures) {
   console.error(`site-check: ${failures} failure(s)`);
   process.exit(1);
