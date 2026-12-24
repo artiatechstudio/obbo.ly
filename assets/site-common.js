@@ -78,6 +78,14 @@
     return date && !isNaN(date.getTime()) ? date : null;
   }
 
+  // الخادم يميز صراحة بين إلغاء وقع فعلاً وطلب ما زال معلقاً
+  // لأن الدخول الحالي جلسة محفوظة لا دخول تفاعلي جديد بجوجل:
+  // عندها cancelled=false وpending=true وهذا العلم، فتعرض
+  // الصفحة شاشة انتظار ولا تفترض أن الحذف أُلغي.
+  function requiresInteractiveSignIn(data) {
+    return !!(data && data.requires_interactive_sign_in === true);
+  }
+
   function deletionScheduledAt(data) {
     if (!data) return null;
     var raw = data.deletion_scheduled_at || data.scheduled_at || data.scheduledAt ||
@@ -115,6 +123,7 @@
     safeErrorMessage: safeErrorMessage,
     authErrorMessage: authErrorMessage,
     deletionPending: deletionPending,
+    requiresInteractiveSignIn: requiresInteractiveSignIn,
     timestampToDate: timestampToDate,
     deletionScheduledAt: deletionScheduledAt,
     deletionExpired: deletionExpired,
