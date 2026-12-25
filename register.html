@@ -75,7 +75,7 @@
           <div class="actions"><button id="faceStartBtn" class="secondary" type="button">بدء التحقق بالكاميرا</button><button id="faceRemoveBtn" class="secondary hidden" type="button">حذف الصورة الملتقطة</button></div>
           <div id="livenessBox" class="liveness hidden" aria-live="polite">
             <div id="livenessIntro">
-              <p>ستعمل الكاميرا الأمامية داخل متصفحك لإثبات أن شخصاً حياً أمامها: سيطلب منك الموقع ثلاث حركات، ثم يلتقط صورة وجه مواجهة. لا يُسجل فيديو ولا تُرسل إطارات الكاميرا إلى الخادم، والصورة الوحيدة التي ستُرفع بعد نجاح التحدي وقبولك المعاينة هي صورة الوجه، لمراجعة الإدارة مع رخصة القيادة.</p>
+              <p>ستعمل الكاميرا الأمامية داخل متصفحك لإثبات أن شخصاً حياً أمامها: سيطلب منك الموقع ثلاث حركات، ثم يلتقط صورة وجه مواجهة. لا يُسجل فيديو ولا تُرسل إطارات الكاميرا إلينا، والصورة الوحيدة التي ستُرفع بعد نجاح التحدي وقبولك المعاينة هي صورة الوجه، لمراجعة الإدارة مع رخصة القيادة.</p>
               <div class="actions"><button id="livenessBeginBtn" class="primary" type="button">بدء التحقق بالكاميرا</button><button id="livenessCancelBtn" class="secondary" type="button">رجوع</button></div>
             </div>
             <div id="livenessStage" class="hidden">
@@ -241,7 +241,7 @@ async function accountDeletionRequest(action,expectedUid){
  let response;
  try{
   response=await window.ObboCommon.fetchWithTimeout(ACCOUNT_DELETION_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,source:'website'})},30000);
- }catch(_){throw new Error('تعذر الاتصال بالخادم. راجع اتصال الإنترنت ثم أعد المحاولة.');}
+ }catch(_){throw new Error('تعذّر الاتصال. تحقق من الإنترنت ثم حاول مرة أخرى.');}
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
  if(!response.ok||(data&&data.success===false)){
@@ -262,7 +262,7 @@ async function userAccessRequest(action,extra,expectedUid){
  let response;
  try{
   response=await window.ObboCommon.fetchWithTimeout(USER_ACCESS_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,...(extra||{})})},30000);
- }catch(_){throw new Error('تعذر الاتصال بالخادم. راجع اتصال الإنترنت ثم أعد المحاولة.');}
+ }catch(_){throw new Error('تعذّر الاتصال. تحقق من الإنترنت ثم حاول مرة أخرى.');}
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
  if(!response.ok||(data&&data.success===false)){
