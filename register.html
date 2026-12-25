@@ -52,7 +52,7 @@
   
   <div id="accountView" class="hidden">
     <div class="top-actions"><h2 id="accountTitle">إكمال بيانات الحساب</h2><div class="actions"><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button></div><p id="draftStatus" class="note hidden" role="status"></p></div>
-    <div id="roleSwitch" class="roles hidden" role="group" aria-label="نوع الحساب"><button class="role" type="button" data-role="trader" aria-pressed="false">تاجر<small>هذا الحساب مخصص لدور تاجر، ولا يمكن تغيير نوعه لاحقاً.</small></button><button class="role" type="button" data-role="driver" aria-pressed="false">سائق<small>هذا الحساب مخصص لدور سائق، ولا يمكن تغيير نوعه لاحقاً.</small></button></div><div id="statusView" class="status hidden"></div><div id="accountSummary" class="hidden"><h3>حسابك</h3><p id="accountCompleteNote" class="note hidden"></p><p id="accountVerification"></p><div id="accountDetails"></div><div class="actions"><button id="editAccountBtn" class="primary" type="button">تعديل بياناتي</button><a class="secondary" href="delete-account.html">حذف حسابي</a><button id="accountLogoutBtn" class="secondary" type="button">تسجيل الخروج</button></div></div>
+    <div id="accountSkeleton" class="hidden" aria-label="جار تحميل بيانات الحساب"><div class="sk sk-title"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row short"></div><div class="sk sk-btn"></div></div><div id="roleSwitch" class="roles hidden" role="group" aria-label="نوع الحساب"><button class="role" type="button" data-role="trader" aria-pressed="false">تاجر<small>هذا الحساب مخصص لدور تاجر، ولا يمكن تغيير نوعه لاحقاً.</small></button><button class="role" type="button" data-role="driver" aria-pressed="false">سائق<small>هذا الحساب مخصص لدور سائق، ولا يمكن تغيير نوعه لاحقاً.</small></button></div><div id="statusView" class="status hidden"></div><div id="accountSummary" class="hidden"><h3>حسابك</h3><p id="accountCompleteNote" class="note hidden"></p><p id="accountVerification"></p><div id="accountDetails"></div><div class="actions"><button id="editAccountBtn" class="primary" type="button">تعديل بياناتي</button><a class="secondary" href="delete-account.html">حذف حسابي</a><button id="accountLogoutBtn" class="secondary" type="button">تسجيل الخروج</button></div></div>
 
     <form id="driverForm" class="hidden" novalidate>
       <h2>أكمل بياناتك كسائق</h2>
@@ -153,8 +153,8 @@ provider.setCustomParameters({prompt:'select_account'});
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 let selectedRole='', currentUser=null, currentData=null;
 const message=document.getElementById('message'),loadingView=document.getElementById('loadingView'),consentView=document.getElementById('consentView'),loginView=document.getElementById('loginView'),accountView=document.getElementById('accountView');
-let loadingWatchdog=setTimeout(()=>{if(!loadingView.classList.contains('hidden'))document.getElementById('loadingTimeout').classList.remove('hidden');showMessage('تأخر تجهيز صفحة التسجيل. راجع اتصال الإنترنت ثم أعد تحميل الصفحة، وإن استمر التأخر افتح الصفحة في متصفح الجهاز لا داخل تطبيق تواصل.','error')},12000);
-function showOnly(view){[loadingView,consentView,loginView,accountView].forEach(v=>v.classList.toggle('hidden',v!==view));if(view!==loadingView&&loadingWatchdog){clearTimeout(loadingWatchdog);loadingWatchdog=null}if(view===consentView)syncConsentButton()}
+let loadingWatchdog=null;function startLoadingWatchdog(){clearTimeout(loadingWatchdog);document.getElementById('loadingTimeout').classList.add('hidden');loadingWatchdog=setTimeout(()=>{if(!loadingView.classList.contains('hidden')){document.getElementById('loadingTimeout').classList.remove('hidden');showMessage('تأخر تجهيز صفحة التسجيل. راجع اتصال الإنترنت ثم أعد تحميل الصفحة، وإن استمر التعليق فافتحها في متصفح الجهاز لا داخل تطبيق تواصل.','error')}},12000)}
+startLoadingWatchdog();function showOnly(view){[loadingView,consentView,loginView,accountView].forEach(v=>v.classList.toggle('hidden',v!==view));if(view===loadingView)startLoadingWatchdog();else if(loadingWatchdog){clearTimeout(loadingWatchdog);loadingWatchdog=null}if(view===consentView)syncConsentButton()}
 const PRIVACY_VERSION=4;
 // موافقة الخصوصية شرط استمرار في هذه الجلسة وحدها ولا تُحفظ
 // في الجهاز ولا عند الخادم: تُطلب عند كل فتح جديد للصفحة،
@@ -375,7 +375,7 @@ async function handlePendingDeletionOnLogin(check){
  if(!pending)return false;
  const scheduled=deletionScheduledAt(check)||deletionScheduledAt(currentData);
  if(deletionExpired(check)||deletionExpired(currentData)){
-  showOnly(accountView);restrictPendingDeletion(scheduled,true);return true;
+  showOnly(accountView);document.getElementById('accountSkeleton').classList.remove('hidden');document.getElementById('driverForm').classList.add('hidden');document.getElementById('traderForm').classList.add('hidden');document.getElementById('accountSummary').classList.add('hidden');document.getElementById('roleSwitch').classList.add('hidden');restrictPendingDeletion(scheduled,true);return true;
  }
  let actuallyCancelled=false;
  try{
@@ -386,7 +386,7 @@ async function handlePendingDeletionOnLogin(check){
    // أن الدخول الحالي جلسة محفوظة لا دخولاً تفاعلياً جديداً
    // بجوجل، فالطلب قائم: شاشة انتظار، ولا افتراض للإلغاء.
    if(result&&result.cancelled===false&&deletionPending(result)){
-    showOnly(accountView);
+    showOnly(accountView);document.getElementById('accountSkeleton').classList.remove('hidden');document.getElementById('driverForm').classList.add('hidden');document.getElementById('traderForm').classList.add('hidden');document.getElementById('accountSummary').classList.add('hidden');document.getElementById('roleSwitch').classList.add('hidden');
     restrictPendingDeletion(deletionScheduledAt(result)||scheduled,deletionExpired(result),window.ObboCommon.requiresInteractiveSignIn(result));
     return true;
    }
@@ -395,13 +395,13 @@ async function handlePendingDeletionOnLogin(check){
    // طلب معلّق أو تعذر الفحص بقي الحساب في شاشة الانتظار.
    let recheck=null;try{recheck=await accountDeletionRequest('check');}catch(_){}
    if(!recheck||recheck.pending!==false||deletionPending(recheck)){
-    showOnly(accountView);
+    showOnly(accountView);document.getElementById('accountSkeleton').classList.remove('hidden');document.getElementById('driverForm').classList.add('hidden');document.getElementById('traderForm').classList.add('hidden');document.getElementById('accountSummary').classList.add('hidden');document.getElementById('roleSwitch').classList.add('hidden');
     restrictPendingDeletion(deletionScheduledAt(recheck)||scheduled,deletionExpired(recheck),window.ObboCommon.requiresInteractiveSignIn(recheck));
     return true;
    }
   }
  }catch(e){
-  showOnly(accountView);restrictPendingDeletion(scheduled,false);
+  showOnly(accountView);document.getElementById('accountSkeleton').classList.remove('hidden');document.getElementById('driverForm').classList.add('hidden');document.getElementById('traderForm').classList.add('hidden');document.getElementById('accountSummary').classList.add('hidden');document.getElementById('roleSwitch').classList.add('hidden');restrictPendingDeletion(scheduled,false);
   showMessage(safeError(e,'تعذّر إلغاء طلب حذف حسابك تلقائياً. سجّل الخروج ثم أعد تسجيل الدخول، أو تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'),'error');
   return true;
  }
@@ -421,7 +421,7 @@ async function routeCurrentUser(){
  if(!user){showOnly(loginView);return}
  await loadAccount(user);
 }
-async function loadAccount(user){
+async function loadAccount(user){showOnly(loadingView);
  currentUser=user;
  const snap=await db.collection('users').doc(user.uid).get();
  currentData=snap.exists?snap.data():null;
@@ -452,7 +452,7 @@ async function enterCompletion(role){if(selectedRole&&selectedRole!==role)saveDr
  currentData=snap.exists?snap.data():{uid:user.uid,email:user.email||'',user_type:role,status:created.status||'pending',is_complete:false};
  selectedRole=currentData.user_type||role;
  if(banned||currentData.status==='suspended'){
-  showOnly(accountView);
+  showOnly(accountView);document.getElementById('accountSkeleton').classList.remove('hidden');document.getElementById('driverForm').classList.add('hidden');document.getElementById('traderForm').classList.add('hidden');document.getElementById('accountSummary').classList.add('hidden');document.getElementById('roleSwitch').classList.add('hidden');
   const statusView=document.getElementById('statusView');statusView.classList.remove('hidden');
   statusView.textContent=banned?'حُظر هذا الحساب من استخدام OBBO بسبب إيقاف سابق، ولا يمكنك إنشاء حساب جديد أو استعمال الخدمة بهذه الهوية ما دام الحظر قائماً. إن كنت ترى أن هذا خطأ، أو أردت الاستئناف، تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.':'حسابك موقوف من الإدارة، فلا يمكنك تعديل الملف من الموقع. أمامك 60 يوماً من تاريخ الإيقاف لمراجعة أسباب الإيقاف والاستئناف عبر البريد الإلكتروني obbolibya@gmail.com، وبعد انقضاء هذه المهلة تُحذف سجلاتك وتبقى بصمة هويتك محظورة. ويستطيع صاحب الحساب الموقوف أن يطلب حذف حسابه بنفسه من صفحة حذف الحساب.';
   document.getElementById('driverForm').classList.add('hidden');document.getElementById('traderForm').classList.add('hidden');
@@ -469,8 +469,8 @@ function updateStatusView(status,banned){
  else statusView.textContent='حالة حسابك غير معروفة في الموقع، فلا يمكن تعديل الملف من هنا حتى تراجعها الإدارة. سجّل الخروج، أو تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.';
  return statusView;
 }
-function verificationLabel(){const s=currentData&&currentData.status;return 'حالة التوثيق: '+(s==='verified'?'موثق':s==='rejected'?('مرفوض'+(currentData.rejection_reason?': '+currentData.rejection_reason:'')):'في الانتظار')} function renderAccountSummary(){const box=document.getElementById('accountSummary');const form=document.getElementById(selectedRole==='driver'?'driverForm':'traderForm');document.getElementById('accountVerification').textContent=verificationLabel();const note=document.getElementById('accountCompleteNote');note.textContent=accountNotice||(justCompleted?'اكتمل تسجيلك بنجاح.':'تسجيلك مكتمل.');note.classList.remove('hidden');const rows=[];if(form)form.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.id||el.type==='file'||el.type==='hidden'||el.type==='password')return;const value=el.type==='checkbox'?(el.checked?'نعم':'لا'):(el.tagName==='SELECT'?(el.options[el.selectedIndex]?el.options[el.selectedIndex].text:''):el.value);if(!value)return;let label='';const lab=el.closest('label')||document.querySelector('label[for="'+el.id+'"]');if(lab)label=lab.textContent.replace(value,'').trim();rows.push('<p><strong>'+escHtml(label||el.id)+':</strong> '+escHtml(value)+'</p>')});document.getElementById('accountDetails').innerHTML=rows.join('');box.classList.remove('hidden');document.getElementById('driverForm').classList.add('hidden');document.getElementById('traderForm').classList.add('hidden');document.getElementById('roleSwitch').classList.add('hidden');document.getElementById('statusView').classList.add('hidden')} document.getElementById('editAccountBtn').addEventListener('click',()=>{editingComplete=true;justCompleted=false;accountNotice='';proceedExistingAccount(currentUser,false)}); document.getElementById('accountLogoutBtn').addEventListener('click',()=>logoutAndReload()); async function proceedExistingAccount(user,isNewAccount){
- showOnly(accountView);
+function verificationLabel(){const s=currentData&&currentData.status;return 'حالة التوثيق: '+(s==='verified'?'موثق':s==='rejected'?('مرفوض'+(currentData.rejection_reason?': '+currentData.rejection_reason:'')):'في الانتظار')} function renderAccountSummary(){const box=document.getElementById('accountSummary');const form=document.getElementById(selectedRole==='driver'?'driverForm':'traderForm');document.getElementById('accountVerification').textContent=verificationLabel();const note=document.getElementById('accountCompleteNote');note.textContent=accountNotice||(justCompleted?'اكتمل تسجيلك بنجاح.':'تسجيلك مكتمل.');note.classList.remove('hidden');const rows=[];if(form)form.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.id||el.type==='file'||el.type==='hidden'||el.type==='password')return;const value=el.type==='checkbox'?(el.checked?'نعم':'لا'):(el.tagName==='SELECT'?(el.options[el.selectedIndex]?el.options[el.selectedIndex].text:''):el.value);if(!value)return;let label='';const lab=el.closest('label')||document.querySelector('label[for="'+el.id+'"]');if(lab)label=lab.textContent.replace(value,'').trim();rows.push('<p><strong>'+escHtml(label||el.id)+':</strong> '+escHtml(value)+'</p>')});document.getElementById('accountDetails').innerHTML=rows.join('');document.getElementById('accountSkeleton').classList.add('hidden');box.classList.remove('hidden');document.getElementById('driverForm').classList.add('hidden');document.getElementById('traderForm').classList.add('hidden');document.getElementById('roleSwitch').classList.add('hidden');document.getElementById('statusView').classList.add('hidden')} document.getElementById('editAccountBtn').addEventListener('click',()=>{editingComplete=true;justCompleted=false;accountNotice='';proceedExistingAccount(currentUser,false)}); document.getElementById('accountLogoutBtn').addEventListener('click',()=>logoutAndReload()); async function proceedExistingAccount(user,isNewAccount){
+ showOnly(accountView);document.getElementById('accountSkeleton').classList.remove('hidden');document.getElementById('driverForm').classList.add('hidden');document.getElementById('traderForm').classList.add('hidden');document.getElementById('accountSummary').classList.add('hidden');document.getElementById('roleSwitch').classList.add('hidden');
  let banned=false,deletionCheck=null;document.getElementById('logoutBtn').classList.remove('hidden');const roleSwitch=document.getElementById('roleSwitch');roleSwitch.classList.toggle('hidden',profileCreated||currentData.is_complete===true);roleSwitch.querySelectorAll('[data-role]').forEach(b=>{b.classList.toggle('selected',b.dataset.role===selectedRole);b.setAttribute('aria-pressed',b.dataset.role===selectedRole?'true':'false')});
  if(!isNewAccount){
   try{await userAccessRequest('sync',null,user.uid);}catch(_){}
@@ -479,7 +479,7 @@ function verificationLabel(){const s=currentData&&currentData.status;return 'ح�
  }
  const role=currentData.user_type;
  const status=currentData.status===undefined||currentData.status===null||currentData.status===''?'pending':currentData.status;
- updateStatusView(status,banned);document.getElementById('accountSummary').classList.add('hidden');const submitBtn=document.getElementById(role==='driver'?'saveDriver':'saveTrader');if(submitBtn)submitBtn.textContent=editingComplete?'حفظ التعديلات':'حفظ ومتابعة';if(currentData.is_complete===true&&!editingComplete&&status!=='suspended'){if(role==='driver')fillDriver();else fillTrader();renderAccountSummary();return}
+ updateStatusView(status,banned);document.getElementById('accountSummary').classList.add('hidden');document.getElementById('accountSkeleton').classList.add('hidden');const submitBtn=document.getElementById(role==='driver'?'saveDriver':'saveTrader');if(submitBtn)submitBtn.textContent=editingComplete?'حفظ التعديلات':'حفظ ومتابعة';if(currentData.is_complete===true&&!editingComplete&&status!=='suspended'){if(role==='driver')fillDriver();else fillTrader();renderAccountSummary();return}
  document.getElementById('driverForm').classList.add('hidden');
  document.getElementById('traderForm').classList.add('hidden');
  if(role!=='driver'&&role!=='trader'){
@@ -519,7 +519,7 @@ function escHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
   }else if(unknown){
    truckBlocked=true;
    document.getElementById('truckErrorText').textContent='حالة شاحنتك المسجلة غير معروفة في الموقع، فقسم الشاحنة مقفل حتى لا تُنشأ شاحنة مكررة. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.';
-   errorBox.classList.remove('hidden');
+   errordocument.getElementById('accountSkeleton').classList.add('hidden');box.classList.remove('hidden');
   }else{
    hasTruck=false;
    document.getElementById('truckSection').classList.remove('hidden');
@@ -532,7 +532,7 @@ function escHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
  }catch(e){
   loading.classList.add('hidden');
   document.getElementById('truckErrorText').textContent='تعذر التحقق من شاحنتك المسجلة، فقسم الشاحنة والحفظ مقفلان حتى ينجح التحقق حتى لا تُنشأ شاحنة مكررة. راجع الاتصال ثم أعد التحقق.';
-  errorBox.classList.remove('hidden');
+  errordocument.getElementById('accountSkeleton').classList.add('hidden');box.classList.remove('hidden');
  }
 }
 document.getElementById('truckRetryBtn').addEventListener('click',()=>{if(currentUser)loadTruckStatus(currentUser)});
@@ -801,7 +801,7 @@ async function beginLiveness(){
  const generation=++livenessGeneration;
  setLivenessBusy(true);
  stopLivenessCamera();livenessState=null;
- livenessEls.livenessBox.classList.remove('hidden');
+ livenessEls.livenessdocument.getElementById('accountSkeleton').classList.add('hidden');box.classList.remove('hidden');
  livenessStage('stage');
  setLivenessText('الكاميرا…','جارٍ تجهيز فحص الوجه على جهازك…','');
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
@@ -974,7 +974,7 @@ function captureFacePhoto(m){
  },'image/jpeg',0.9);
 }
 livenessEls.faceStartBtn.addEventListener('click',()=>{
- livenessEls.livenessBox.classList.remove('hidden');
+ livenessEls.livenessdocument.getElementById('accountSkeleton').classList.add('hidden');box.classList.remove('hidden');
  livenessStage('intro');
  livenessEls.livenessBox.scrollIntoView({behavior:'smooth',block:'center'});
 });
