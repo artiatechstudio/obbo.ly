@@ -489,8 +489,8 @@ function updateStatusView(status,banned){
  const statusView=document.getElementById('statusView');statusView.classList.remove('hidden');
  if(status==='suspended')statusView.textContent=banned?'حُظر هذا الحساب من استخدام OBBO بسبب إيقاف سابق، ولا يمكنك إنشاء حساب جديد أو استعمال الخدمة بهذه الهوية ما دام الحظر قائماً. إن كنت ترى أن هذا خطأ، أو أردت الاستئناف، تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.':'حسابك موقوف من الإدارة، فلا يمكنك تعديل الملف من الموقع. أمامك 60 يوماً من تاريخ الإيقاف لمراجعة أسباب الإيقاف والاستئناف عبر البريد الإلكتروني obbolibya@gmail.com، وبعد انقضاء هذه المهلة تُحذف سجلاتك وتبقى بصمة هويتك محظورة. ويستطيع صاحب الحساب الموقوف أن يطلب حذف حسابه بنفسه من صفحة حذف الحساب.';
  else if(status==='rejected')statusView.textContent='تم رفض حسابك: '+(currentData.rejection_reason||'لم يحدد سبب الرفض.')+' أصلح البيانات المطلوبة ثم أعد التقديم، ويمكنك استعمال التطبيق في هذه الأثناء فالتوثيق شارة ثقة لا تحجب العمل.';
- else if(status==='pending')statusView.textContent='حسابك قيد المراجعة. يمكنك تعديل بياناتك ومستنداتك حتى اكتمال التوثيق، ويمكنك استعمال التطبيق في هذه الأثناء.';
- else if(status==='verified')statusView.textContent='حسابك موثّق. يمكنك تعديل الهاتف دائماً دون مراجعة؛ وتحديث الوجه أو الرخصة للسائق وبيانات النشاط أو رخصته للتاجر يعيد الحساب للمراجعة.';
+ else if(status==='pending')statusView.textContent='حالة التوثيق: قيد المراجعة. سنعلمك عند اكتمال المراجعة، وإن رُفض أي عنصر سنوضح السبب وما يلزم تصحيحه.';
+ else if(status==='verified')statusView.textContent='حالة التوثيق: موثق. سنعلمك عند اكتمال المراجعة، وإن رُفض أي عنصر سنوضح السبب وما يلزم تصحيحه.';
  else statusView.textContent='حالة حسابك غير معروفة في الموقع، فلا يمكن تعديل الملف من هنا حتى تراجعها الإدارة. سجّل الخروج، أو تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.';
  return statusView;
 }
