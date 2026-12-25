@@ -1082,14 +1082,14 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
   if(currentData.is_complete!==true){
    if(!birth)throw new Error('أدخل تاريخ ميلادك لإكمال التسجيل، ويجب أن يكون العمر 18 عاماً فأكثر.');
    if(!truck)throw new Error('شاحنتك مسجلة من قبل وحسابك غير مكتمل، فلا يمكن إكمال التسجيل من الموقع حتى لا تُنشأ شاحنة ثانية. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com لإكمال حسابك.');
-   button.textContent='جارٍ رفع صورة الوجه…';
+   button.textContent='جارٍ إنشاء حسابك…';await ensureProfileCreated();button.textContent='جارٍ رفع صورة الوجه…';
    const photoUrl=face?((capturedFaceFile&&capturedFaceUrl)?capturedFaceUrl:await uploadImage(face,'driver_face')):currentData.photo_url;
    button.textContent='جارٍ رفع صورة رخصة القيادة…';
    const idDocumentUrl=license?await uploadImage(license,'driver_license'):currentData.id_document_url;
    button.textContent='جارٍ رفع صور الشاحنة…';
    const bookletUrl=truck.booklet?await uploadImage(truck.booklet,'truck_booklet'):(truck.old&&truck.old.booklet_photo_url),truckUrl=truck.truckPhoto?await uploadImage(truck.truckPhoto,'truck_photo'):(truck.old&&truck.old.truck_photo_url),trailerUrl=truck.trailerPhoto?await uploadImage(truck.trailerPhoto,'trailer_photo'):(truck.old&&truck.old.trailer_photo_url);
    button.textContent='جارٍ إكمال التسجيل لدى الخادم…';
-   await ensureProfileCreated();const result=await registerAccountRequest({
+   const result=await registerAccountRequest({
     user_type:'driver',full_name:name,birth_date_ms:birth.getTime(),phone:phone,
     photo_url:photoUrl,id_document_url:idDocumentUrl,
     truck:{name:truck.truckName,trailer_type_id:truck.type,
@@ -1121,7 +1121,7 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
   const update={full_name:name,phone,status:newStatus,is_complete:true,rejection_reason:firebase.firestore.FieldValue.delete()};
   if(birth)update.birth_date=firebase.firestore.Timestamp.fromDate(birth);
   if(face){
-   button.textContent='جارٍ رفع صورة الوجه…';
+   button.textContent='جارٍ إنشاء حسابك…';await ensureProfileCreated();button.textContent='جارٍ رفع صورة الوجه…';
    if(capturedFaceFile&&capturedFaceUrl)update.photo_url=capturedFaceUrl;
    else update.photo_url=await uploadImage(face,'driver_face');
   }
@@ -1194,11 +1194,11 @@ document.getElementById('traderForm').addEventListener('submit',async e=>{
   // بلا كتابة مباشرة من المتصفح. تعديل حساب مكتمل قائم
   // يبقى بمساره الحالي أسفل كما في نموذج السائق.
   if(currentData.is_complete!==true){
-   let idDocumentUrl=null;
+   let idDocumentUrl=null;button.textContent='جارٍ إنشاء حسابك…';await ensureProfileCreated();
    if(license){button.textContent='جارٍ رفع صورة السجل التجاري…';idDocumentUrl=await uploadImage(license,'trader_license')}
    else if(!traderLicenseCleared&&currentData.id_document_url)idDocumentUrl=currentData.id_document_url;
    button.textContent='جارٍ إكمال التسجيل لدى الخادم…';
-   await ensureProfileCreated();const result=await registerAccountRequest({
+   const result=await registerAccountRequest({
     user_type:'trader',full_name:name,phone:phone,
     business_name:businessName,business_type:businessType,business_location:location,
     business_latitude:Math.round(lat*1e6)/1e6,business_longitude:Math.round(lon*1e6)/1e6,
