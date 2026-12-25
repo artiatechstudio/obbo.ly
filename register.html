@@ -321,7 +321,7 @@ function preview(fileInput,previewInput,clearBtn){const sync=()=>{if(clearBtn)cl
 
 document.querySelectorAll('.role').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.role').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false')});b.classList.add('selected');b.setAttribute('aria-pressed','true');selectedRole=b.dataset.role;message.className='message hidden'}));
 document.getElementById('acceptTerms').addEventListener('change',syncConsentButton);window.addEventListener('pageshow',syncConsentButton);
-document.getElementById('consentBtn').addEventListener('click',async()=>{if(!document.getElementById('acceptTerms').checked)return;privacyConsentGiven=true;try{await routeCurrentUser()}catch(e){showMessage(safeError(e,'تعذر تحميل ملف الحساب. سجّل الخروج ثم أعد الدخول.'),'error')}});
+document.getElementById('consentBtn').addEventListener('click',async()=>{if(!document.getElementById('acceptTerms').checked)return;privacyConsentGiven=true;try{localStorage.setItem(CONSENT_KEY,JSON.stringify({version:TERMS_VERSION,acceptedAt:new Date().toISOString()}));}catch(_){}try{await routeCurrentUser()}catch(e){showMessage(safeError(e,'تعذر تحميل ملف الحساب. سجّل الخروج ثم أعد الدخول.'),'error')}});
 let googleBusy=false;
 async function googleSignIn(useRedirect){
  if(googleBusy)return;googleBusy=true;
