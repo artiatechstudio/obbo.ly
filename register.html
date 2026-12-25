@@ -213,7 +213,7 @@ async function uploadImage(file,kind){
  const cacheKey=kind+'|'+file.name+'|'+file.size+'|'+file.lastModified;
  if(uploadCache.has(cacheKey))return uploadCache.get(cacheKey);
  const compressed=await compressImage(file);
- const user=auth.currentUser;if(!user)throw new Error('انتهت جلسة تسجيل الدخول. سجّل الدخول من جديد ثم أعد المحاولة.');
+ const user=auth.currentUser;if(!user)throw new Error('انتهى تسجيل دخولك. سجّل الدخول من جديد ثم حاول مرة أخرى.');
  const token=await user.getIdToken();
  const form=new FormData();form.append('file',compressed,'image.jpg');form.append('kind',kind);
  let response;
