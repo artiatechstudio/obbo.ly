@@ -69,7 +69,7 @@
       <div class="form-grid">
         <div class="field full"><label for="driverName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="driverName" autocomplete="name" maxlength="80"></div>
         <div class="field full"><label id="faceLabel">صورة الوجه</label>
-          <small>تحدي حيوية بالكاميرا الأمامية، دون نظارة شمسية أو قبعة</small>
+          <small>تحدي حيوية بالكاميرا الأمامية، دون نظارة شمسية أو قبعة. نستخدم صورة وجهك لمطابقة هويتك مع رخصة القيادة عند توثيق حساب السائق.</small>
           <p id="faceExistingNote" class="note hidden">صورة وجهك مسجلة من قبل. إن أردت استبدالها فأعد تحدي الحيوية بالكاميرا، ولا تُقبل صورة جاهزة من الجهاز.</p>
           <img id="facePreview" class="preview hidden" alt="معاينة صورة الوجه">
           <div class="actions"><button id="faceStartBtn" class="secondary" type="button">بدء التحقق بالكاميرا</button><button id="faceRemoveBtn" class="secondary hidden" type="button">حذف الصورة الملتقطة</button></div>
@@ -99,7 +99,7 @@
         <div class="field full"><label for="birthDate">تاريخ الميلاد</label><input id="birthDate" type="date" dir="ltr"></div>
         <div class="field full">
           <div class="tips"><h3>إرشادات تصوير المستند</h3><ul><li>ضع المستند على سطح مستوٍ وواضح.</li><li>استخدم إضاءة طبيعية بلا ظلال أو انعكاس.</li><li>أظهر أطراف المستند الأربعة كاملة داخل الصورة.</li><li>تأكد أن النص والأرقام واضحة ومقروءة.</li><li>لا تقصّ الصورة ولا تغطِّ أي جزء من المستند.</li></ul></div>
-          <label for="licenseFile">صورة رخصة القيادة</label><small>صورة واضحة للرخصة (الوجه الأمامي)</small>
+          <label for="licenseFile">صورة رخصة القيادة</label><small>صورة واضحة للرخصة (الوجه الأمامي). نستخدم صورة رخصة القيادة للتحقق من فئة رخصتك وصلاحيتها ومطابقة اسمك قبل توثيقك سائقاً.</small>
           <input id="licenseFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="licensePreview" class="preview hidden" alt="معاينة رخصة القيادة"><p id="licenseExistingNote" class="note hidden">صورة رخصة القيادة مسجلة من قبل وتظهر معاينتها أعلاه. اترك الحقل فارغاً لإبقائها، أو اختر صورة جديدة لاستبدالها.</p><div class="file-actions"><button id="licenseClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div>
         </div>
         <div class="field full"><label for="driverPhone">رقم الهاتف (ليبي أو دولي بمفتاح الدولة)</label><input id="driverPhone" type="tel" inputmode="tel" dir="ltr"></div>
@@ -221,7 +221,7 @@ async function uploadImage(file,kind){
  catch(e){throw new Error(e&&e.name==='AbortError'?'انتهت مهلة رفع الصورة بسبب بطء الاتصال. أعد المحاولة، ولن تُرفع الصور التي نجح رفعها من قبل من جديد.':'تعذر رفع الصورة. راجع اتصال الإنترنت ثم أعد المحاولة.')}
  let data=null;try{data=await response.json()}catch(_){data=null}
  if(!response.ok||!data||!data.success||!data.url){
-  if(response.status===413)throw new Error('الصورة أكبر مما يقبله الخادم. اختر صورة أصغر ثم أعد المحاولة.');
+  if(response.status===413)throw new Error('الصورة أكبر من الحجم المسموح. اختر صورة أصغر ثم حاول مرة أخرى.');
   if(response.status===429)throw new Error('تكررت طلبات الرفع في وقت قصير. انتظر قليلاً ثم أعد المحاولة.');
   throw new Error(safeError(data&&data.message?new Error(data.message):null,'تعذر رفع الصورة . أعد المحاولة بعد قليل.'));
  }
