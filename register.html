@@ -51,7 +51,7 @@
 
   <div id="roleView" class="hidden">
     <div class="top-actions"><h2>إنشاء حساب جديد</h2><div class="actions"><button id="roleLogoutBtn" class="secondary hidden" type="button">تسجيل الخروج</button></div></div>
-    <p>اختر نوع الحساب. يمكنك الرجوع لتغييره قبل إتمام التسجيل، ثم يصبح نهائياً؛ فالحساب الواحد له دور واحد.</p>
+    <p>اختر نوع الحساب. يمكنك تغيير الدور أثناء إكمال البيانات، ويصبح نهائياً بعد إتمام التسجيل.</p>
     <div class="roles">
       <button class="role" type="button" data-role="trader" aria-pressed="false">تاجر<small>هذا الحساب مخصص لدور تاجر، ولا يمكن تغيير نوعه لاحقاً.</small></button>
       <button class="role" type="button" data-role="driver" aria-pressed="false">سائق<small>هذا الحساب مخصص لدور سائق، ولا يمكن تغيير نوعه لاحقاً.</small></button>
@@ -114,7 +114,7 @@
         <div class="field"><label for="plateNumber">رقم اللوحة</label><input id="plateNumber" maxlength="16" dir="ltr"><small>حروف وأرقام فقط، من 3 إلى 12 رمزاً بعد حذف المسافات والشرطات.</small></div>
         <div class="field"><label for="maxPayload">الحمولة القصوى (بالطن)</label><input id="maxPayload" type="number" min="0.1" max="100" step="0.1"></div>
         <div class="field full"><strong>صور الشاحنة</strong><small>صوّر الشاحنة والمقطورة بحيث تكون اللوحة واضحة فيهما.</small></div>
-        <div class="field"><label for="bookletFile">صورة الكتيب</label><input id="bookletFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="bookletPreview" class="preview hidden" alt="معاينة صورة الكتيب"><div class="file-actions"><button id="bookletClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div></div>
+        <div class="field"><label for="bookletFile">صورة الكتيب</label><small>نستخدم وثائق الشاحنة وصورها للتحقق من ملكيتك لها ولوحتها ونوع مقطورتها قبل توثيق الشاحنة.</small><input id="bookletFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="bookletPreview" class="preview hidden" alt="معاينة صورة الكتيب"><div class="file-actions"><button id="bookletClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div></div>
         <div class="field"><label for="truckFile">صورة الشاحنة (اللوحة واضحة)</label><input id="truckFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="truckPreview" class="preview hidden" alt="معاينة صورة الشاحنة"><div class="file-actions"><button id="truckClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div></div>
         <div class="field"><label for="trailerFile">صورة المقطورة (اللوحة واضحة)</label><input id="trailerFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="trailerPreview" class="preview hidden" alt="معاينة صورة المقطورة"><div class="file-actions"><button id="trailerClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div></div>
       </div><label class="accept"><input id="ownership" type="checkbox"><span>بإدراجك لبيانات هذه الشاحنة، فأنت تؤكد أنك تملك هذه الشاحنة أو تملك تفويضاً بالاستفادة منها</span></label>
