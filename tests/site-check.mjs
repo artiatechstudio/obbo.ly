@@ -44,7 +44,7 @@ for (const page of pages) {
 // الإنجاز وموعد الإطلاق، وغياب الكلمة المحظورة.
 const read = (page) => readFileSync(join(root, page), 'utf8');
 const checks = [
-  ['index.html', 'const PROGRESS = 85;', true],
+  ['index.html', 'const PROGRESS = 94;', true],
   ['index.html', "2027-01-07T07:00:00+02:00", true], ['index.html', '7 يناير 2027', false],
   ['register.html', 'registerAccount', true],
   ['register.html', 'الاسم الرباعي', false],
