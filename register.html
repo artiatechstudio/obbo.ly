@@ -129,9 +129,9 @@
         <div class="field full"><label for="traderName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="traderName" autocomplete="name" maxlength="80"></div>
         <div class="field"><label for="businessName">اسم النشاط</label><input id="businessName" maxlength="100"></div>
         <div class="field"><label for="businessType">نوع النشاط</label><input id="businessType" maxlength="60"></div>
-        <div class="field full"><label for="businessLocation">تحديد مكان النشاط</label><input id="businessLocation" placeholder="اختر مكان النشاط من الخريطة" maxlength="120"><div id="businessMap" role="application" aria-label="خريطة تحديد مكان النشاط"></div><p id="mapStatus" class="map-status">اضغط على الخريطة لاختيار نقطة النشاط، وستُرسل إحداثيات النقطة التي تختارها إلى خدمة OpenStreetMap/Nominatim لاستخراج اسم المكان. إن تعذرت الخريطة أو الخدمة، اكتب المكان نصاً وأدخل الإحداثيات يدوياً في الحقلين أسفل.</p><div class="actions"><button id="useMyLocationBtn" class="secondary" type="button">موقعي الحالي</button><button id="mapRetryBtn" class="secondary hidden" type="button">إعادة تحميل الخريطة</button></div></div>
-        <div class="field"><label for="latitude">خط العرض (يدوي عند الحاجة)</label><input id="latitude" type="number" step="0.000001" min="-90" max="90" dir="ltr" inputmode="decimal"></div>
-        <div class="field"><label for="longitude">خط الطول (يدوي عند الحاجة)</label><input id="longitude" type="number" step="0.000001" min="-180" max="180" dir="ltr" inputmode="decimal"></div>
+        <div class="field full"><label for="businessLocation">تحديد مكان النشاط</label><input id="businessLocation" placeholder="اختر مكان النشاط من الخريطة" maxlength="120"><div id="businessMap" role="application" aria-label="خريطة تحديد مكان النشاط"></div><p id="mapStatus" class="map-status">عند مستوى التكبير المنخفض، اضغط مرة لتكبير الخريطة، ثم اضغط مرة أخرى لتحديد النقطة.</p><div class="actions"><button id="useMyLocationBtn" class="secondary" type="button">موقعي الحالي</button><button id="mapRetryBtn" class="secondary hidden" type="button">إعادة تحميل الخريطة</button></div></div>
+        <input id="latitude" type="hidden">
+        <input id="longitude" type="hidden">
         <div class="field full"><label for="businessPage">رابط صفحة النشاط (اختياري، https فقط)</label><input id="businessPage" type="url" dir="ltr" maxlength="2048"><small>أضفه لتسريع عملية توثيق حسابك. سيُحفظ النطاق التالي بعد التحقق منه: <span id="businessPageHost">لم يُدخل رابط بعد</span></small></div>
         <div class="field full"><label for="traderPhone">رقم الهاتف (ليبي أو دولي بمفتاح الدولة)</label><input id="traderPhone" type="tel" inputmode="tel" dir="ltr"></div>
         <div class="field full">
@@ -641,7 +641,7 @@ document.getElementById('licenseClearBtn').addEventListener('click',()=>{if(curr
 
 let businessMap,businessMarker,leafletPromise=null,nominatimSeq=0;
 function showMapFallback(){
- document.getElementById('mapStatus').textContent='تعذر تحميل الخريطة في هذا المتصفح أو الاتصال. لا يمنعك هذا من التسجيل: اكتب مكان النشاط نصاً في الحقل أعلاه وأدخل خط العرض وخط الطول يدوياً، أو أعد تحميل الخريطة من الزر أسفل.';
+ document.getElementById('mapStatus').textContent='تعذر تحميل الخريطة. أعد تحميلها من الزر أسفل.';
  document.getElementById('mapRetryBtn').classList.remove('hidden');
 }
 function ensureLeaflet(){
@@ -687,10 +687,10 @@ async function reverseGeocode(lat,lon){
   const a=j.address||{};
   const place=a.city||a.town||a.village||a.state||j.display_name||'';
   if(place)document.getElementById('businessLocation').value=place;
-  document.getElementById('mapStatus').textContent=place?'حُددت نقطة النشاط واستُخرج اسم مكانها. راجع النقطة والاسم قبل الحفظ، وعدّل الاسم نصاً إن احتاج تصحيحاً.':'حُددت إحداثيات النقطة، لكن تعذر استخراج اسم المكان. اكتب اسم المدينة أو العنوان نصاً في حقل مكان النشاط قبل الحفظ.';
+  document.getElementById('mapStatus').textContent=place?'حُددت نقطة النشاط.':'حُددت نقطة النشاط.';
  }catch(_){
   if(seq!==nominatimSeq)return;
-  document.getElementById('mapStatus').textContent='حُددت إحداثيات النقطة وبقي اسم المكان كما هو، لكن تعذر الاتصال بخدمة استخراج اسم المكان. اكتب اسم المدينة أو العنوان نصاً في حقل مكان النشاط قبل الحفظ.';
+  document.getElementById('mapStatus').textContent='حُددت نقطة النشاط.';
  }
 }
 function refreshBusinessMap(){
@@ -717,7 +717,7 @@ function initBusinessMap(){
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(businessMap);
  if(hasPoint)businessMarker=L.marker([latValue,lonValue]).addTo(businessMap);
  businessMap.on('click',e=>{if(businessMap.getZoom()<10){businessMap.setView(e.latlng,11);return;}
-  setBusinessPoint(e.latlng.lat,e.latlng.lng,'جارٍ استخراج اسم المكان من إحداثيات النقطة التي اخترتها…');
+  setBusinessPoint(e.latlng.lat,e.latlng.lng,'حُددت نقطة النشاط.');
   reverseGeocode(e.latlng.lat,e.latlng.lng);
  });
  refreshBusinessMap();
@@ -725,17 +725,17 @@ function initBusinessMap(){
 window.addEventListener('resize',()=>{if(businessMap)businessMap.invalidateSize()});
 ['latitude','longitude'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{
  const lat=parseFloat(document.getElementById('latitude').value),lon=parseFloat(document.getElementById('longitude').value);
- if(isFinite(lat)&&isFinite(lon))setBusinessPoint(lat,lon,'أدخلت إحداثيات نقطة النشاط يدوياً. راجعها مع اسم المكان قبل الحفظ.');
+ if(isFinite(lat)&&isFinite(lon))setBusinessPoint(lat,lon,'حُددت نقطة النشاط.');
 }));
 document.getElementById('useMyLocationBtn').addEventListener('click',()=>{
  const status=document.getElementById('mapStatus');
- if(!navigator.geolocation){status.textContent='متصفحك لا يدعم تحديد الموقع. اختر النقطة من الخريطة أو أدخل الإحداثيات يدوياً.';return}
+ if(!navigator.geolocation){status.textContent='متصفحك لا يدعم تحديد الموقع. اختر النقطة من الخريطة.';return}
  status.textContent='جارٍ طلب موقع جهازك الحالي بعد ضغطك الزر… إن كان هذا موقع منزلك لا موقع نشاطك، فلا تحفظه واختر نقطة النشاط من الخريطة بدلاً منه.';
  navigator.geolocation.getCurrentPosition(p=>{
-  setBusinessPoint(p.coords.latitude,p.coords.longitude,'استُعمل موقع جهازك الحالي نقطةً للنشاط بطلبك. راجع النقطة قبل الحفظ وتأكد أنها موقع النشاط لا موقعك الشخصي، وستُرسل إحداثياتها إلى خدمة OpenStreetMap/Nominatim لاستخراج اسم المكان.');
+  setBusinessPoint(p.coords.latitude,p.coords.longitude,'استُعمل موقع جهازك الحالي نقطةً للنشاط.');
   reverseGeocode(p.coords.latitude,p.coords.longitude);
  },()=>{
-  status.textContent='تعذر الحصول على موقع جهازك أو رُفض الإذن. اختر نقطة النشاط من الخريطة أو أدخل الإحداثيات يدوياً.';
+  status.textContent='تعذر الحصول على موقع جهازك أو رُفض الإذن. اختر نقطة النشاط من الخريطة.';
  },{timeout:10000,maximumAge:0});
 });
 
@@ -1177,7 +1177,7 @@ document.getElementById('traderForm').addEventListener('submit',async e=>{
   if(businessType.length<2||businessType.length>60)throw new Error('اكتب نوع النشاط، من حرفين إلى 60 حرفاً.');
   if(location.length<2||location.length>120)throw new Error('اكتب مكان النشاط نصاً، أو اختر نقطته من الخريطة لاستخراج اسمه.');
   const latRaw=document.getElementById('latitude').value,lonRaw=document.getElementById('longitude').value;
-  if(latRaw===''||lonRaw==='')throw new Error('حدد نقطة النشاط من الخريطة، أو أدخل خط العرض وخط الطول يدوياً.');
+  if(latRaw===''||lonRaw==='')throw new Error('حدد نقطة النشاط من الخريطة.');
   const lat=Number(latRaw),lon=Number(lonRaw);
   if(!isFinite(lat)||lat<-90||lat>90||!isFinite(lon)||lon<-180||lon>180||(lat===0&&lon===0))throw new Error('إحداثيات مكان النشاط غير صحيحة. حدد النقطة من جديد.');
   const inLibya=lat>=19&&lat<=33.6&&lon>=9&&lon<=25.6;
