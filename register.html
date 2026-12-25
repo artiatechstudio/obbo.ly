@@ -162,7 +162,7 @@ provider.setCustomParameters({prompt:'select_account'});
 auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
 let selectedRole='', currentUser=null, currentData=null;
 const message=document.getElementById('message'),loadingView=document.getElementById('loadingView'),consentView=document.getElementById('consentView'),loginView=document.getElementById('loginView'),roleView=document.getElementById('roleView'),accountView=document.getElementById('accountView');
-let loadingWatchdog=setTimeout(()=>{if(!loadingView.classList.contains('hidden'))showMessage('تأخر تجهيز صفحة التسجيل. راجع اتصال الإنترنت ثم أعد تحميل الصفحة، وإن استمر التأخر افتح الصفحة في متصفح الجهاز لا داخل تطبيق تواصل.','error')},25000);
+let loadingWatchdog=setTimeout(()=>{if(!loadingView.classList.contains('hidden'))document.getElementById('loadingTimeout').classList.remove('hidden');showMessage('تأخر تجهيز صفحة التسجيل. راجع اتصال الإنترنت ثم أعد تحميل الصفحة، وإن استمر التأخر افتح الصفحة في متصفح الجهاز لا داخل تطبيق تواصل.','error')},12000);
 function showOnly(view){[loadingView,consentView,loginView,roleView,accountView].forEach(v=>v.classList.toggle('hidden',v!==view));if(view!==loadingView&&loadingWatchdog){clearTimeout(loadingWatchdog);loadingWatchdog=null}if(view===consentView)syncConsentButton()}
 const PRIVACY_VERSION=4;
 // موافقة الخصوصية شرط استمرار في هذه الجلسة وحدها ولا تُحفظ
