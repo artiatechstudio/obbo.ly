@@ -107,7 +107,7 @@
       <p id="truckNote" class="status hidden">شاحنتك مسجلة من قبل، فلا حاجة لإدخال بياناتها من جديد. إدارة الشاحنات وتعديلها من داخل التطبيق.</p>
       <div id="truckLoading" class="status">جارٍ التحقق من شاحنتك المسجلة… قسم الشاحنة مقفل حتى ينجح التحقق حتى لا تُنشأ شاحنة مكررة.</div>
       <div id="truckError" class="status hidden"><p id="truckErrorText">تعذر التحقق من شاحنتك المسجلة.</p><div class="actions"><button id="truckRetryBtn" class="secondary" type="button">إعادة التحقق من الشاحنة</button></div></div>
-      <div id="truckSection" class="hidden"><h2>إضافة شاحنة</h2><div class="form-grid">
+      <div id="truckSection" class="hidden"><h2>إضافة شاحنة</h2>       <p class="note">راجع بيانات الشاحنة جيداً قبل الإرسال. أثناء انتظار التوثيق يمكنك تعديلها، وبعد التوثيق تُحذف الشاحنة وتُضاف من جديد عند الحاجة إلى تغيير بياناتها، باستثناء اسمها الرمزي الذي يمكن تغييره.</p><div class="form-grid">
         <div class="field"><label for="truckName">اسم الشاحنة (يميز شاحناتك)</label><input id="truckName" maxlength="60"></div>
         <div class="field"><label for="trailerType">نوع المقطورة</label><select id="trailerType"><option value="">اختر النوع</option></select><small id="truckTypesStatus"></small><div class="file-actions"><button id="truckTypesRetryBtn" class="secondary hidden" type="button">إعادة تحميل أنواع المقطورات</button></div></div>
         <div class="field hidden" id="otherTypeField"><label for="otherType">اكتب نوع المقطورة</label><input id="otherType" maxlength="60"></div>
@@ -118,7 +118,7 @@
         <div class="field"><label for="truckFile">صورة الشاحنة (اللوحة واضحة)</label><input id="truckFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="truckPreview" class="preview hidden" alt="معاينة صورة الشاحنة"><div class="file-actions"><button id="truckClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div></div>
         <div class="field"><label for="trailerFile">صورة المقطورة (اللوحة واضحة)</label><input id="trailerFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="trailerPreview" class="preview hidden" alt="معاينة صورة المقطورة"><div class="file-actions"><button id="trailerClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div></div>
       </div><label class="accept"><input id="ownership" type="checkbox"><span>بإدراجك لبيانات هذه الشاحنة، فأنت تؤكد أنك تملك هذه الشاحنة أو تملك تفويضاً بالاستفادة منها</span></label>
-      <p class="note">تنبيه: بعد الحفظ لا يمكن تعديل بيانات الشاحنة؛ يكون التصحيح بحذفها وكتابتها من جديد.</p></div>
+      </div>
       <div class="actions"><button id="saveDriver" class="primary" type="submit">حفظ ومتابعة</button></div>
     </form>
 
