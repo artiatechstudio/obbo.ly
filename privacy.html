@@ -242,5 +242,6 @@
     <p><a href="terms.html">شروط الاستخدام</a> · <a href="delete-account.html">حذف الحساب</a> · <a href="register.html">التسجيل</a> · <a href="index.html">الصفحة الرئيسية</a></p>
     </article>
   </main>
+<script>(function(){var article=document.querySelector('article');if(!article)return;var pattern=/(Artiatech Studio|ArtiaTech Studio|Artiatech|ArtiaTech|أرتياتك|OBBO|عبو)/g;var walker=document.createTreeWalker(article,NodeFilter.SHOW_TEXT,{acceptNode:function(node){return node.parentElement.closest('a,h1,h2,h3,h4,h5,h6,script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(function(node){pattern.lastIndex=0;if(!pattern.test(node.nodeValue))return;pattern.lastIndex=0;var fragment=document.createDocumentFragment();var last=0;var match;while((match=pattern.exec(node.nodeValue))!==null){fragment.appendChild(document.createTextNode(node.nodeValue.slice(last,match.index)));var link=document.createElement('a');link.href=/Artiatech|ArtiaTech|أرتياتك/.test(match[0])?'https://artiatech.ly':'https://obbo.ly/';link.textContent=match[0];fragment.appendChild(link);last=match.index+match[0].length;}fragment.appendChild(document.createTextNode(node.nodeValue.slice(last)));node.parentNode.replaceChild(fragment,node);});})();</script>
 </body>
 </html>
