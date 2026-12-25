@@ -129,7 +129,7 @@
         <div class="field full"><label for="traderName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="traderName" autocomplete="name" maxlength="80"></div>
         <div class="field"><label for="businessName">اسم النشاط</label><input id="businessName" maxlength="100"></div>
         <div class="field"><label for="businessType">نوع النشاط</label><input id="businessType" maxlength="60"></div>
-        <div class="field full"><label for="businessLocation">مكان النشاط (المدينة أو العنوان)</label><input id="businessLocation" placeholder="اكتب المدينة أو العنوان، أو اختر النقطة من الخريطة" maxlength="120"><div id="businessMap" role="application" aria-label="خريطة تحديد مكان النشاط"></div><p id="mapStatus" class="map-status">اضغط على الخريطة لاختيار نقطة النشاط، وستُرسل إحداثيات النقطة التي تختارها إلى خدمة OpenStreetMap/Nominatim لاستخراج اسم المكان. إن تعذرت الخريطة أو الخدمة، اكتب المكان نصاً وأدخل الإحداثيات يدوياً في الحقلين أسفل.</p><div class="actions"><button id="useMyLocationBtn" class="secondary" type="button">استخدام موقعي الحالي نقطةً للنشاط</button><button id="mapRetryBtn" class="secondary hidden" type="button">إعادة تحميل الخريطة</button></div></div>
+        <div class="field full"><label for="businessLocation">تحديد مكان النشاط</label><input id="businessLocation" placeholder="اختر مكان النشاط من الخريطة" maxlength="120"><div id="businessMap" role="application" aria-label="خريطة تحديد مكان النشاط"></div><p id="mapStatus" class="map-status">اضغط على الخريطة لاختيار نقطة النشاط، وستُرسل إحداثيات النقطة التي تختارها إلى خدمة OpenStreetMap/Nominatim لاستخراج اسم المكان. إن تعذرت الخريطة أو الخدمة، اكتب المكان نصاً وأدخل الإحداثيات يدوياً في الحقلين أسفل.</p><div class="actions"><button id="useMyLocationBtn" class="secondary" type="button">موقعي الحالي</button><button id="mapRetryBtn" class="secondary hidden" type="button">إعادة تحميل الخريطة</button></div></div>
         <div class="field"><label for="latitude">خط العرض (يدوي عند الحاجة)</label><input id="latitude" type="number" step="0.000001" min="-90" max="90" dir="ltr" inputmode="decimal"></div>
         <div class="field"><label for="longitude">خط الطول (يدوي عند الحاجة)</label><input id="longitude" type="number" step="0.000001" min="-180" max="180" dir="ltr" inputmode="decimal"></div>
         <div class="field full"><label for="businessPage">رابط صفحة النشاط (اختياري، https فقط)</label><input id="businessPage" type="url" dir="ltr" maxlength="2048"><small>أضفه لتسريع عملية توثيق حسابك. سيُحفظ النطاق التالي بعد التحقق منه: <span id="businessPageHost">لم يُدخل رابط بعد</span></small></div>
@@ -488,9 +488,9 @@ async function startCompletion(role){const user=currentUser;const deletion=await
 function updateStatusView(status,banned){
  const statusView=document.getElementById('statusView');statusView.classList.remove('hidden');
  if(status==='suspended')statusView.textContent=banned?'حُظر هذا الحساب من استخدام OBBO بسبب إيقاف سابق، ولا يمكنك إنشاء حساب جديد أو استعمال الخدمة بهذه الهوية ما دام الحظر قائماً. إن كنت ترى أن هذا خطأ، أو أردت الاستئناف، تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.':'حسابك موقوف من الإدارة، فلا يمكنك تعديل الملف من الموقع. أمامك 60 يوماً من تاريخ الإيقاف لمراجعة أسباب الإيقاف والاستئناف عبر البريد الإلكتروني obbolibya@gmail.com، وبعد انقضاء هذه المهلة تُحذف سجلاتك وتبقى بصمة هويتك محظورة. ويستطيع صاحب الحساب الموقوف أن يطلب حذف حسابه بنفسه من صفحة حذف الحساب.';
- else if(status==='rejected')statusView.textContent='تم رفض حسابك: '+(currentData.rejection_reason||'لم يحدد سبب الرفض.')+' أصلح البيانات المطلوبة ثم أعد التقديم، ويمكنك استعمال التطبيق في هذه الأثناء فالتوثيق شارة ثقة لا تحجب العمل.';
- else if(status==='pending')statusView.textContent='حالة التوثيق: قيد المراجعة. سنعلمك عند اكتمال المراجعة، وإن رُفض أي عنصر سنوضح السبب وما يلزم تصحيحه.';
- else if(status==='verified')statusView.textContent='حالة التوثيق: موثق. سنعلمك عند اكتمال المراجعة، وإن رُفض أي عنصر سنوضح السبب وما يلزم تصحيحه.';
+ else if(status==='rejected')statusView.textContent='مرفوض: '+(currentData.rejection_reason||'لم يحدد سبب الرفض.')+'';
+ else if(status==='pending')statusView.textContent='في الانتظار';
+ else if(status==='verified')statusView.textContent='موثق';
  else statusView.textContent='حالة حسابك غير معروفة في الموقع، فلا يمكن تعديل الملف من هنا حتى تراجعها الإدارة. سجّل الخروج، أو تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.';
  return statusView;
 }
@@ -672,7 +672,7 @@ function setBusinessPoint(lat,lon,sourceText){
  if(businessMap&&typeof L!=='undefined'){
   if(businessMarker)businessMarker.setLatLng([lat,lon]);
   else businessMarker=L.marker([lat,lon]).addTo(businessMap);
-  businessMap.setView([lat,lon],Math.max(businessMap.getZoom(),13));
+  businessMap.setView([lat,lon],Math.max(businessMap.getZoom(),16));
  }
  if(sourceText)document.getElementById('mapStatus').textContent=sourceText;
 }
@@ -701,7 +701,7 @@ function refreshBusinessMap(){
   if(isFinite(lat)&&isFinite(lon)){
    if(businessMarker)businessMarker.setLatLng([lat,lon]);
    else businessMarker=L.marker([lat,lon]).addTo(businessMap);
-   businessMap.setView([lat,lon],Math.max(businessMap.getZoom(),13));
+   businessMap.setView([lat,lon],Math.max(businessMap.getZoom(),16));
   }
  });
  setTimeout(()=>businessMap&&businessMap.invalidateSize(),350);
@@ -713,10 +713,10 @@ function initBusinessMap(){
  if(!mapEl||mapEl.offsetParent===null)return;
  const latValue=parseFloat(document.getElementById('latitude').value),lonValue=parseFloat(document.getElementById('longitude').value);
  const hasPoint=isFinite(latValue)&&isFinite(lonValue);
- businessMap=L.map('businessMap').setView(hasPoint?[latValue,lonValue]:[27.1,17.5],hasPoint?13:6);
+ businessMap=L.map('businessMap').setView(hasPoint?[latValue,lonValue]:[27,17],hasPoint?13:6);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(businessMap);
  if(hasPoint)businessMarker=L.marker([latValue,lonValue]).addTo(businessMap);
- businessMap.on('click',e=>{
+ businessMap.on('click',e=>{if(businessMap.getZoom()<10){businessMap.setView(e.latlng,11);return;}
   setBusinessPoint(e.latlng.lat,e.latlng.lng,'جارٍ استخراج اسم المكان من إحداثيات النقطة التي اخترتها…');
   reverseGeocode(e.latlng.lat,e.latlng.lng);
  });
