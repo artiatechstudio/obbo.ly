@@ -330,7 +330,7 @@ document.getElementById('googleBtn').addEventListener('click',()=>googleSignIn(f
 document.getElementById('googleRedirectBtn').addEventListener('click',()=>googleSignIn(true));
 document.getElementById('switchAccountBtn').addEventListener('click',async()=>{try{await auth.signOut()}catch(_){}googleSignIn(false)});
 auth.getRedirectResult().catch(e=>{if(e&&e.code)showMessage(window.ObboCommon.authErrorMessage(e),'error')});
-async function logoutAndReload(){accountNotice=editingComplete?'حُفظت تعديلاتك بنجاح.':'';justCompleted=!editingComplete;editingComplete=false;clearDraft();draftPhotoClear();privacyConsentGiven=false;try{localStorage.removeItem(CONSENT_KEY);}catch(_){}try{await auth.signOut()}catch(_){}location.reload()}
+async function logoutAndReload(){accountNotice=editingComplete?'حُفظت تعديلاتك بنجاح.':'';justCompleted=!editingComplete;editingComplete=false;clearDraft();draftPhotoClear();if(currentData&&currentData.is_complete===true)renderAccountSummary();privacyConsentGiven=false;try{localStorage.removeItem(CONSENT_KEY);}catch(_){}try{await auth.signOut()}catch(_){}location.reload()}
 document.getElementById('logoutBtn').addEventListener('click',logoutAndReload);
  let editingComplete=false,justCompleted=false,accountNotice='';let hasTruck=false,truckTypesLoaded=false,pendingDeletion=false,trucksCache=[],editingTruckId=null,addingTruck=false,profileCreated=true;let truckStatusKnown=false,truckBlocked=false,formDirty=false,traderLicenseCleared=false;const DRAFT_FIELDS=['driverName','truckName','trailerType','otherType','maxPayload','traderName','businessName','businessType','businessLocation','latitude','longitude','businessPage'];function draftKey(role){return currentUser?'obbo_draft_'+currentUser.uid+'_'+(role||selectedRole||'new'):null}
 function draftDb(){return new Promise((res,rej)=>{const r=indexedDB.open('obbo-drafts',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}async function draftPhotoPut(id,file){if(!currentUser||!file)return;try{const small=(file.type==='image/jpeg'&&file.size<=900000)?file:await compressImage(file,{maxSide:id==='livenessFace'?720:(id.startsWith('truck')?1280:1600),quality:.82});const db=await draftDb();await new Promise((res,rej)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(small,currentUser.uid+':'+id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});showDraftError('')}catch(e){showDraftError('تعذّر حفظ الصورة في مسودة الجهاز. الصورة ظاهرة الآن، لكنها قد تضيع إن أُغلقت الصفحة؛ حرّر مساحة على الجهاز ثم اخترها من جديد.');throw e}}
@@ -435,7 +435,7 @@ async function loadAccount(user){showOnly(loadingView);
 }
 // بدء التسجيل بعد اختيار الدور: فحص الحظر وإنشاء الملف عند
 // الخادم وحده، كما في التطبيق، فالمحظور يُنشأ موقوفاً.
-async function enterCompletion(role){if(selectedRole&&selectedRole!==role)saveDraft();selectedRole=role;profileCreated=false;currentData={uid:currentUser.uid,email:currentUser.email||'',user_type:role,status:'pending',is_complete:false};try{localStorage.setItem('obbo_draft_role_'+currentUser.uid,role)}catch(_){}await proceedExistingAccount(currentUser,true)} document.querySelectorAll('#roleSwitch [data-role]').forEach(btn=>btn.addEventListener('click',()=>{if(profileCreated||(currentData&&currentData.is_complete))return;if(btn.dataset.role!==selectedRole)enterCompletion(btn.dataset.role)})); async function startCompletion(role){const user=currentUser;const deletion=await accountDeletionRequest('check',user.uid);if(deletion&&deletion.pending){await handlePendingDeletionOnLogin(deletion);return}profileCreated=false;currentData={uid:user.uid,email:user.email||'',user_type:role,status:'pending',is_complete:false};await proceedExistingAccount(user,true)}async function ensureProfileCreated(){if(profileCreated)return;await userAccessRequest('create_profile',{userType:selectedRole},currentUser.uid);profileCreated=true;await reloadCurrentData();await proceedExistingAccount(currentUser,false);if(currentData.status==='suspended')throw new Error('حسابك موقوف. تواصل مع الدعم.')}async function beginOnboarding(role){
+async function enterCompletion(role){if(selectedRole&&selectedRole!==role)saveDraft();selectedRole=role;profileCreated=false;currentData={uid:currentUser.uid,email:currentUser.email||'',user_type:role,status:'pending',is_complete:false};try{localStorage.setItem('obbo_draft_role_'+currentUser.uid,role)}catch(_){}await proceedExistingAccount(currentUser,true)} document.querySelectorAll('#roleSwitch [data-role]').forEach(btn=>btn.addEventListener('click',()=>{if(profileCreated||(currentData&&currentData.is_complete))return;if(btn.dataset.role!==selectedRole)enterCompletion(btn.dataset.role)})); async function startCompletion(role){const user=currentUser;const deletion=await accountDeletionRequest('check',user.uid);if(deletion&&deletion.pending){await handlePendingDeletionOnLogin(deletion);return}profileCreated=false;currentData={uid:user.uid,email:user.email||'',user_type:role,status:'pending',is_complete:false};await proceedExistingAccount(user,true)}async function ensureProfileCreated(){if(profileCreated)return;await userAccessRequest('create_profile',{userType:selectedRole},currentUser.uid);profileCreated=true;await reloadCurrentData();if(currentData.status==='suspended')throw new Error('حسابك موقوف. تواصل مع الدعم.')}async function beginOnboarding(role){
  const user=auth.currentUser;
  if(!user)throw new Error('سجّل الدخول عبر Google أولاً');
  if(role!=='driver'&&role!=='trader')throw new Error('اختر نوع الحساب للمتابعة');
@@ -1088,7 +1088,7 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
    clearFileField('truckFile','truckPreview','truckClearBtn');
    clearFileField('trailerFile','trailerPreview','trailerClearBtn');
    updateStatusView(currentData.status||'pending',false);
-   accountNotice=editingComplete?'حُفظت تعديلاتك بنجاح.':'';justCompleted=!editingComplete;editingComplete=false;clearDraft();draftPhotoClear();
+   accountNotice=editingComplete?'حُفظت تعديلاتك بنجاح.':'';justCompleted=!editingComplete;editingComplete=false;clearDraft();draftPhotoClear();if(currentData&&currentData.is_complete===true)renderAccountSummary();
    showMessage(result.already_registered?'حسابك مسجل مكتملاً من قبل، فلم تُكتب بيانات جديدة.':'تم إكمال تسجيلك سائقاً وإرسال بياناتك وشاحنتك للمراجعة.','success');
    return;
   }
@@ -1130,7 +1130,7 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
   clearFileField('truckFile','truckPreview','truckClearBtn');
   clearFileField('trailerFile','trailerPreview','trailerClearBtn');
   updateStatusView(newStatus,false);
-  accountNotice=editingComplete?'حُفظت تعديلاتك بنجاح.':'';justCompleted=!editingComplete;editingComplete=false;clearDraft();draftPhotoClear();
+  accountNotice=editingComplete?'حُفظت تعديلاتك بنجاح.':'';justCompleted=!editingComplete;editingComplete=false;clearDraft();draftPhotoClear();if(currentData&&currentData.is_complete===true)renderAccountSummary();
   showMessage((newStatus==='verified'?'تم حفظ التعديل وبقي حسابك موثّقاً.':'تم حفظ بيانات السائق وإرسالها للمراجعة.')+(birthOmitted?' تاريخ ميلادك المسجل ناقص أو بصيغة لا يقرأها الموقع، فحُفظ تعديلك دون تغييره؛ تواصل مع الإدارة لتصحيحه.':''),'success');
  }catch(e){showMessage(safeError(e,'تعذر حفظ البيانات. راجع الحقول وأعد المحاولة.'),'error')}
  finally{button.disabled=false;button.textContent=originalText}
@@ -1184,7 +1184,7 @@ document.getElementById('traderForm').addEventListener('submit',async e=>{
    clearFileField('traderLicense',null,'traderLicenseClearBtn');
    if(currentData.id_document_url){setPreview(document.getElementById('traderLicensePreview'),currentData.id_document_url);setPhotoNote('traderLicenseExistingNote','stored')}
    updateStatusView(currentData.status||'pending',false);
-   accountNotice=editingComplete?'حُفظت تعديلاتك بنجاح.':'';justCompleted=!editingComplete;editingComplete=false;clearDraft();draftPhotoClear();
+   accountNotice=editingComplete?'حُفظت تعديلاتك بنجاح.':'';justCompleted=!editingComplete;editingComplete=false;clearDraft();draftPhotoClear();if(currentData&&currentData.is_complete===true)renderAccountSummary();
    showMessage(result.already_registered?'حسابك مسجل مكتملاً من قبل، فلم تُكتب بيانات جديدة.':'تم إكمال تسجيلك تاجراً وإرسال بياناتك للمراجعة.','success');
    return;
   }
@@ -1201,7 +1201,7 @@ document.getElementById('traderForm').addEventListener('submit',async e=>{
   clearFileField('traderLicense',null,'traderLicenseClearBtn');
   if(currentData.id_document_url){setPreview(document.getElementById('traderLicensePreview'),currentData.id_document_url);setPhotoNote('traderLicenseExistingNote','stored')}
   updateStatusView(newStatus,false);
-  accountNotice=editingComplete?'حُفظت تعديلاتك بنجاح.':'';justCompleted=!editingComplete;editingComplete=false;clearDraft();draftPhotoClear();
+  accountNotice=editingComplete?'حُفظت تعديلاتك بنجاح.':'';justCompleted=!editingComplete;editingComplete=false;clearDraft();draftPhotoClear();if(currentData&&currentData.is_complete===true)renderAccountSummary();
   showMessage(newStatus==='verified'?'تم حفظ التعديل وبقي حسابك موثّقاً.':'تم حفظ بيانات التاجر وإرسالها للمراجعة.','success');
  }catch(e){showMessage(safeError(e,'تعذر حفظ البيانات. راجع الحقول وأعد المحاولة.'),'error')}
  finally{button.disabled=false;button.textContent=originalText}
