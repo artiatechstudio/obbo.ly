@@ -51,7 +51,7 @@
 
   <div id="roleView" class="hidden">
     <div class="top-actions"><h2>إنشاء حساب جديد</h2><div class="actions"><button id="roleLogoutBtn" class="secondary hidden" type="button">تسجيل الخروج</button></div></div>
-    <p>اختر نوع الحساب. يمكنك تغيير الدور أثناء إكمال بياناتك، ويصبح نهائياً بعد إتمام التسجيل؛ فالحساب الواحد له دور واحد فقط.</p>
+    <p>اختر نوع الحساب. يمكنك الرجوع لتغييره قبل إتمام التسجيل، ثم يصبح نهائياً؛ فالحساب الواحد له دور واحد.</p>
     <div class="roles">
       <button class="role" type="button" data-role="trader" aria-pressed="false">تاجر<small>هذا الحساب مخصص لدور تاجر، ولا يمكن تغيير نوعه لاحقاً.</small></button>
       <button class="role" type="button" data-role="driver" aria-pressed="false">سائق<small>هذا الحساب مخصص لدور سائق، ولا يمكن تغيير نوعه لاحقاً.</small></button>
@@ -59,8 +59,8 @@
     <div class="actions"><button id="roleContinueBtn" class="primary" type="button">متابعة</button></div>
   </div>
 
-  <div id="accountView" class="hidden"><div id="roleSwitch" class="hidden"><p>نوع الحساب — يمكنك تغييره أثناء إكمال بياناتك، ويصبح نهائياً بعد إتمام التسجيل.</p><div class="roles"><button class="role" type="button" data-switch-role="trader">تاجر</button><button class="role" type="button" data-switch-role="driver">سائق</button></div></div>
-    <div class="top-actions"><h2 id="accountTitle">إكمال بيانات الحساب</h2><div class="actions"><a class="btn-link" href="delete-account.html">حذف الحساب</a><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button></div></div>
+  <div id="accountView" class="hidden">
+    <div class="top-actions"><h2 id="accountTitle">إكمال بيانات الحساب</h2><div class="actions"><a class="btn-link" href="delete-account.html">حذف الحساب</a><button id="backToRoleBtn" class="secondary hidden" type="button">تغيير نوع الحساب</button><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button></div></div>
     <div id="statusView" class="status hidden"></div>
 
     <form id="driverForm" class="hidden" novalidate>
@@ -460,7 +460,7 @@ async function loadAccount(user){
 }
 // بدء التسجيل بعد اختيار الدور: فحص الحظر وإنشاء الملف عند
 // الخادم وحده، كما في التطبيق، فالمحظور يُنشأ موقوفاً.
-async function startCompletion(role){const user=currentUser;const deletion=await accountDeletionRequest('check',user.uid);if(deletion&&deletion.pending){await handlePendingDeletionOnLogin(deletion);return}profileCreated=false;currentData={uid:user.uid,email:user.email||'',user_type:role,status:'pending',is_complete:false};await proceedExistingAccount(user,true)}async function ensureProfileCreated(){if(profileCreated)return;await userAccessRequest('create_profile',{userType:selectedRole},currentUser.uid);profileCreated=true;await reloadCurrentData();if(currentData.status==='suspended')throw new Error('حسابك موقوف. تواصل مع الدعم.')}document.querySelectorAll('[data-switch-role]').forEach(b=>b.addEventListener('click',async()=>{if(profileCreated||!currentUser||currentData.is_complete===true)return;selectedRole=b.dataset.switchRole;currentData.user_type=selectedRole;await proceedExistingAccount(currentUser,true)}));async function beginOnboarding(role){
+async function startCompletion(role){const user=currentUser;const deletion=await accountDeletionRequest('check',user.uid);if(deletion&&deletion.pending){await handlePendingDeletionOnLogin(deletion);return}profileCreated=false;currentData={uid:user.uid,email:user.email||'',user_type:role,status:'pending',is_complete:false};await proceedExistingAccount(user,true)}async function ensureProfileCreated(){if(profileCreated)return;await userAccessRequest('create_profile',{userType:selectedRole},currentUser.uid);profileCreated=true;await reloadCurrentData();if(currentData.status==='suspended')throw new Error('حسابك موقوف. تواصل مع الدعم.')}document.getElementById('backToRoleBtn').addEventListener('click',()=>{if(profileCreated||currentData.is_complete===true)return;showOnly(roleView)});async function beginOnboarding(role){
  const user=auth.currentUser;
  if(!user)throw new Error('سجّل الدخول عبر Google أولاً');
  if(role!=='driver'&&role!=='trader')throw new Error('اختر نوع الحساب للمتابعة');
@@ -496,7 +496,7 @@ function updateStatusView(status,banned){
 }
 async function proceedExistingAccount(user,isNewAccount){
  showOnly(accountView);
- let banned=false,deletionCheck=null;document.getElementById('logoutBtn').classList.add('hidden');const rs=document.getElementById('roleSwitch');rs.classList.toggle('hidden',profileCreated||currentData.is_complete===true);rs.querySelectorAll('[data-switch-role]').forEach(b=>{b.disabled=false;b.classList.toggle('selected',b.dataset.switchRole===currentData.user_type)});
+ let banned=false,deletionCheck=null;document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('backToRoleBtn').classList.toggle('hidden',profileCreated||currentData.is_complete===true);
  if(!isNewAccount){
   try{await userAccessRequest('sync',null,user.uid);}catch(_){}
   try{deletionCheck=await accountDeletionRequest('check',user.uid);banned=!!(deletionCheck&&deletionCheck.banned===true);}catch(e){}
