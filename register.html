@@ -136,7 +136,7 @@
         <div class="field full"><label for="traderPhone">رقم الهاتف (ليبي أو دولي بمفتاح الدولة)</label><input id="traderPhone" type="tel" inputmode="tel" dir="ltr"></div>
         <div class="field full">
           <div class="tips"><h3>إرشادات تصوير المستند</h3><ul><li>ضع المستند على سطح مستوٍ وواضح.</li><li>استخدم إضاءة طبيعية بلا ظلال أو انعكاس.</li><li>أظهر أطراف المستند الأربعة كاملة داخل الصورة.</li><li>تأكد أن النص والأرقام واضحة ومقروءة.</li><li>لا تقصّ الصورة ولا تغطِّ أي جزء من المستند.</li></ul></div>
-          <label for="traderLicense">السجل التجاري (اختياري)</label>
+          <label for="traderLicense">السجل التجاري (اختياري)</label><small>نستخدم صورة السجل التجاري للتحقق من اسم نشاطك ورقم سجله قبل توثيقك تاجراً.</small>
           <input id="traderLicense" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="traderLicensePreview" class="preview hidden" alt="معاينة رخصة السجل"><p id="traderLicenseExistingNote" class="note hidden">صورة السجل التجاري مسجلة من قبل وتظهر معاينتها أعلاه. اترك الحقل فارغاً لإبقائها، أو اختر صورة جديدة لاستبدالها، أو امسحها من زر المسح أسفل إن لم تعد تريد إرفاق سجل.</p><div class="file-actions"><button id="traderLicenseClearBtn" class="secondary hidden" type="button">مسح السجل المختار أو المسجل</button></div>
         </div>
       </div>
@@ -294,7 +294,7 @@ async function registerAccountRequest(body,expectedUid){
  let response;
  try{
   response=await window.ObboCommon.fetchWithTimeout(REGISTER_ACCOUNT_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(registerBodyWithKey(body))},60000);
- }catch(_){throw new Error('تعذر الاتصال بالخادم لإكمال التسجيل. راجع اتصال الإنترنت ثم أعد المحاولة، وإعادة الإرسال آمنة فلن يتكرر حسابك.');}
+ }catch(_){throw new Error('تعذّر الاتصال لإكمال التسجيل. تحقق من الإنترنت ثم حاول مرة أخرى؛ إعادة الإرسال آمنة ولن يتكرر حسابك.');}
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
  if(!response.ok||!data||data.success===false||data.registered!==true){
