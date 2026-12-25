@@ -519,7 +519,7 @@ function escHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
   }else if(unknown){
    truckBlocked=true;
    document.getElementById('truckErrorText').textContent='حالة شاحنتك المسجلة غير معروفة في الموقع، فقسم الشاحنة مقفل حتى لا تُنشأ شاحنة مكررة. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.';
-   errordocument.getElementById('accountSkeleton').classList.add('hidden');box.classList.remove('hidden');
+   errorBox.classList.remove('hidden');
   }else{
    hasTruck=false;
    document.getElementById('truckSection').classList.remove('hidden');
@@ -532,7 +532,7 @@ function escHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
  }catch(e){
   loading.classList.add('hidden');
   document.getElementById('truckErrorText').textContent='تعذر التحقق من شاحنتك المسجلة، فقسم الشاحنة والحفظ مقفلان حتى ينجح التحقق حتى لا تُنشأ شاحنة مكررة. راجع الاتصال ثم أعد التحقق.';
-  errordocument.getElementById('accountSkeleton').classList.add('hidden');box.classList.remove('hidden');
+  errorBox.classList.remove('hidden');
  }
 }
 document.getElementById('truckRetryBtn').addEventListener('click',()=>{if(currentUser)loadTruckStatus(currentUser)});
@@ -801,7 +801,7 @@ async function beginLiveness(){
  const generation=++livenessGeneration;
  setLivenessBusy(true);
  stopLivenessCamera();livenessState=null;
- livenessEls.livenessdocument.getElementById('accountSkeleton').classList.add('hidden');box.classList.remove('hidden');
+ livenessEls.livenessBox.classList.remove('hidden');
  livenessStage('stage');
  setLivenessText('الكاميرا…','جارٍ تجهيز فحص الوجه على جهازك…','');
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
@@ -974,7 +974,7 @@ function captureFacePhoto(m){
  },'image/jpeg',0.9);
 }
 livenessEls.faceStartBtn.addEventListener('click',()=>{
- livenessEls.livenessdocument.getElementById('accountSkeleton').classList.add('hidden');box.classList.remove('hidden');
+ livenessEls.livenessBox.classList.remove('hidden');
  livenessStage('intro');
  livenessEls.livenessBox.scrollIntoView({behavior:'smooth',block:'center'});
 });
