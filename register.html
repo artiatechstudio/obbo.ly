@@ -49,19 +49,10 @@
     <div class="actions"><button id="googleBtn" class="primary" type="button">المتابعة باستخدام Google</button><button id="googleRedirectBtn" class="secondary hidden" type="button">الدخول بإعادة التوجيه إن حُجبت النافذة</button><button id="switchAccountBtn" class="secondary hidden" type="button">تبديل حساب جوجل</button></div>
   </div>
 
-  <div id="roleView" class="hidden">
-    <div class="top-actions"><h2>إنشاء حساب جديد</h2><div class="actions"><button id="roleLogoutBtn" class="secondary hidden" type="button">تسجيل الخروج</button></div></div>
-    <p>اختر نوع الحساب. يمكنك تغيير الدور أثناء إكمال البيانات، ويصبح نهائياً بعد إتمام التسجيل.</p>
-    <div class="roles">
-      <button class="role" type="button" data-role="trader" aria-pressed="false">تاجر<small>هذا الحساب مخصص لدور تاجر، ولا يمكن تغيير نوعه لاحقاً.</small></button>
-      <button class="role" type="button" data-role="driver" aria-pressed="false">سائق<small>هذا الحساب مخصص لدور سائق، ولا يمكن تغيير نوعه لاحقاً.</small></button>
-    </div>
-    <div class="actions"><button id="roleContinueBtn" class="primary" type="button">متابعة</button></div>
-  </div>
-
+  
   <div id="accountView" class="hidden">
-    <div class="top-actions"><h2 id="accountTitle">إكمال بيانات الحساب</h2><div class="actions"><button id="backToRoleBtn" class="secondary hidden" type="button">تغيير نوع الحساب</button><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button></div><p id="draftStatus" class="note hidden" role="status"></p></div>
-    <div id="statusView" class="status hidden"></div>
+    <div class="top-actions"><h2 id="accountTitle">إكمال بيانات الحساب</h2><div class="actions"><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button></div><p id="draftStatus" class="note hidden" role="status"></p></div>
+    <div id="roleSwitch" class="roles hidden" role="group" aria-label="نوع الحساب"><button class="role" type="button" data-role="trader" aria-pressed="false">تاجر<small>هذا الحساب مخصص لدور تاجر، ولا يمكن تغيير نوعه لاحقاً.</small></button><button class="role" type="button" data-role="driver" aria-pressed="false">سائق<small>هذا الحساب مخصص لدور سائق، ولا يمكن تغيير نوعه لاحقاً.</small></button></div><div id="statusView" class="status hidden"></div>
 
     <form id="driverForm" class="hidden" novalidate>
       <h2>أكمل بياناتك كسائق</h2>
@@ -161,9 +152,9 @@ const auth=firebase.auth(),db=firebase.firestore(),provider=new firebase.auth.Go
 provider.setCustomParameters({prompt:'select_account'});
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 let selectedRole='', currentUser=null, currentData=null;
-const message=document.getElementById('message'),loadingView=document.getElementById('loadingView'),consentView=document.getElementById('consentView'),loginView=document.getElementById('loginView'),roleView=document.getElementById('roleView'),accountView=document.getElementById('accountView');
+const message=document.getElementById('message'),loadingView=document.getElementById('loadingView'),consentView=document.getElementById('consentView'),loginView=document.getElementById('loginView'),accountView=document.getElementById('accountView');
 let loadingWatchdog=setTimeout(()=>{if(!loadingView.classList.contains('hidden'))document.getElementById('loadingTimeout').classList.remove('hidden');showMessage('تأخر تجهيز صفحة التسجيل. راجع اتصال الإنترنت ثم أعد تحميل الصفحة، وإن استمر التأخر افتح الصفحة في متصفح الجهاز لا داخل تطبيق تواصل.','error')},12000);
-function showOnly(view){[loadingView,consentView,loginView,roleView,accountView].forEach(v=>v.classList.toggle('hidden',v!==view));if(view!==loadingView&&loadingWatchdog){clearTimeout(loadingWatchdog);loadingWatchdog=null}if(view===consentView)syncConsentButton()}
+function showOnly(view){[loadingView,consentView,loginView,accountView].forEach(v=>v.classList.toggle('hidden',v!==view));if(view!==loadingView&&loadingWatchdog){clearTimeout(loadingWatchdog);loadingWatchdog=null}if(view===consentView)syncConsentButton()}
 const PRIVACY_VERSION=4;
 // موافقة الخصوصية شرط استمرار في هذه الجلسة وحدها ولا تُحفظ
 // في الجهاز ولا عند الخادم: تُطلب عند كل فتح جديد للصفحة،
@@ -451,18 +442,12 @@ async function loadAccount(user){
   if(await handlePendingDeletionOnLogin(check))return;
   // أُلغي الطلب بإعادة تسجيل الدخول: يكمل التوجيه عادياً أسفل.
  }
- if(!currentData||!currentData.user_type){
-  selectedRole='';
-  document.querySelectorAll('.role').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false')});
-  showOnly(roleView);
-  return;
- }
- selectedRole=currentData.user_type;
+ if(!currentData||!currentData.user_type){profileCreated=false;let savedRole='trader';try{savedRole=localStorage.getItem('obbo_draft_role_'+user.uid)||savedRole}catch(_){}await startCompletion(savedRole==='driver'?'driver':'trader');return;} selectedRole=currentData.user_type;
  await proceedExistingAccount(user,false);
 }
 // بدء التسجيل بعد اختيار الدور: فحص الحظر وإنشاء الملف عند
 // الخادم وحده، كما في التطبيق، فالمحظور يُنشأ موقوفاً.
-async function startCompletion(role){const user=currentUser;const deletion=await accountDeletionRequest('check',user.uid);if(deletion&&deletion.pending){await handlePendingDeletionOnLogin(deletion);return}profileCreated=false;currentData={uid:user.uid,email:user.email||'',user_type:role,status:'pending',is_complete:false};await proceedExistingAccount(user,true)}async function ensureProfileCreated(){if(profileCreated)return;await userAccessRequest('create_profile',{userType:selectedRole},currentUser.uid);profileCreated=true;await reloadCurrentData();if(currentData.status==='suspended')throw new Error('حسابك موقوف. تواصل مع الدعم.')}document.getElementById('backToRoleBtn').addEventListener('click',()=>{if(profileCreated||currentData.is_complete===true)return;showOnly(roleView)});async function beginOnboarding(role){
+async function enterCompletion(role){if(selectedRole&&selectedRole!==role)saveDraft();selectedRole=role;profileCreated=false;currentData={uid:currentUser.uid,email:currentUser.email||'',user_type:role,status:'pending',is_complete:false};try{localStorage.setItem('obbo_draft_role_'+currentUser.uid,role)}catch(_){}await proceedExistingAccount(currentUser,true)} document.querySelectorAll('#roleSwitch [data-role]').forEach(btn=>btn.addEventListener('click',()=>{if(profileCreated||(currentData&&currentData.is_complete))return;if(btn.dataset.role!==selectedRole)enterCompletion(btn.dataset.role)})); async function startCompletion(role){const user=currentUser;const deletion=await accountDeletionRequest('check',user.uid);if(deletion&&deletion.pending){await handlePendingDeletionOnLogin(deletion);return}profileCreated=false;currentData={uid:user.uid,email:user.email||'',user_type:role,status:'pending',is_complete:false};await proceedExistingAccount(user,true)}async function ensureProfileCreated(){if(profileCreated)return;await userAccessRequest('create_profile',{userType:selectedRole},currentUser.uid);profileCreated=true;await reloadCurrentData();if(currentData.status==='suspended')throw new Error('حسابك موقوف. تواصل مع الدعم.')}async function beginOnboarding(role){
  const user=auth.currentUser;
  if(!user)throw new Error('سجّل الدخول عبر Google أولاً');
  if(role!=='driver'&&role!=='trader')throw new Error('اختر نوع الحساب للمتابعة');
@@ -498,7 +483,7 @@ function updateStatusView(status,banned){
 }
 async function proceedExistingAccount(user,isNewAccount){
  showOnly(accountView);
- let banned=false,deletionCheck=null;document.getElementById('logoutBtn').classList.add('hidden');document.getElementById('backToRoleBtn').classList.toggle('hidden',profileCreated||currentData.is_complete===true);
+ let banned=false,deletionCheck=null;document.getElementById('logoutBtn').classList.add('hidden');const roleSwitch=document.getElementById('roleSwitch');roleSwitch.classList.toggle('hidden',profileCreated||currentData.is_complete===true);roleSwitch.querySelectorAll('[data-role]').forEach(b=>{b.classList.toggle('selected',b.dataset.role===selectedRole);b.setAttribute('aria-pressed',b.dataset.role===selectedRole?'true':'false')});
  if(!isNewAccount){
   try{await userAccessRequest('sync',null,user.uid);}catch(_){}
   try{deletionCheck=await accountDeletionRequest('check',user.uid);banned=!!(deletionCheck&&deletionCheck.banned===true);}catch(e){}
