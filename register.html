@@ -51,7 +51,7 @@
 
   <div id="roleView" class="hidden">
     <div class="top-actions"><h2>إنشاء حساب جديد</h2><div class="actions"><button id="roleLogoutBtn" class="secondary" type="button">تسجيل الخروج</button></div></div>
-    <p>اختر نوع الحساب. عند الضغط على «متابعة» يُنشأ حسابك في عبو فوراً بهذا الدور، والدور نهائي لا يتغير لاحقاً؛ وإن توقفت بعدها بقي حسابك ناقص البيانات حتى تكمله.</p>
+    <p>اختر نوع الحساب. يمكنك تغيير الدور أثناء إكمال بياناتك، ويصبح نهائياً بعد إتمام التسجيل؛ فالحساب الواحد له دور واحد فقط.</p>
     <div class="roles">
       <button class="role" type="button" data-role="trader" aria-pressed="false">تاجر<small>هذا الحساب مخصص لدور تاجر، ولا يمكن تغيير نوعه لاحقاً.</small></button>
       <button class="role" type="button" data-role="driver" aria-pressed="false">سائق<small>هذا الحساب مخصص لدور سائق، ولا يمكن تغيير نوعه لاحقاً.</small></button>
@@ -59,7 +59,7 @@
     <div class="actions"><button id="roleContinueBtn" class="primary" type="button">متابعة</button></div>
   </div>
 
-  <div id="accountView" class="hidden">
+  <div id="accountView" class="hidden"><div id="roleSwitch" class="hidden"><p>نوع الحساب — يمكنك تغييره أثناء إكمال بياناتك، ويصبح نهائياً بعد إتمام التسجيل.</p><div class="roles"><button class="role" type="button" data-switch-role="trader">تاجر</button><button class="role" type="button" data-switch-role="driver">سائق</button></div></div>
     <div class="top-actions"><h2 id="accountTitle">إكمال بيانات الحساب</h2><div class="actions"><a class="btn-link" href="delete-account.html">حذف الحساب</a><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button></div></div>
     <div id="statusView" class="status hidden"></div>
 
@@ -346,10 +346,10 @@ document.getElementById('roleContinueBtn').addEventListener('click',async()=>{
  const btn=document.getElementById('roleContinueBtn');btn.disabled=true;
  document.querySelectorAll('.role').forEach(x=>x.disabled=true);
  document.getElementById('roleLogoutBtn').disabled=true;
- try{await beginOnboarding(selectedRole)}catch(e){showMessage(safeError(e,'تعذّر بدء التسجيل، حاول مرة أخرى'),'error')}finally{btn.disabled=false;document.querySelectorAll('.role').forEach(x=>x.disabled=false);document.getElementById('roleLogoutBtn').disabled=false}
+ try{await startCompletion(selectedRole)}catch(e){showMessage(safeError(e,'تعذّر بدء التسجيل، حاول مرة أخرى'),'error')}finally{btn.disabled=false;document.querySelectorAll('.role').forEach(x=>x.disabled=false);document.getElementById('roleLogoutBtn').disabled=false}
 });
 
-let hasTruck=false, truckTypesLoaded=false, pendingDeletion=false, trucksCache=[], editingTruckId=null, addingTruck=false;
+let hasTruck=false, truckTypesLoaded=false, pendingDeletion=false, trucksCache=[], editingTruckId=null, addingTruck=false, profileCreated=true;
 let truckStatusKnown=false, truckBlocked=false, formDirty=false, traderLicenseCleared=false;
 const DRAFT_FIELDS=['driverName','truckName','trailerType','otherType','maxPayload','traderName','businessName','businessType','businessLocation','latitude','longitude','businessPage'];
 function draftKey(){return currentUser?'obbo_draft_'+currentUser.uid:null}
@@ -460,7 +460,7 @@ async function loadAccount(user){
 }
 // بدء التسجيل بعد اختيار الدور: فحص الحظر وإنشاء الملف عند
 // الخادم وحده، كما في التطبيق، فالمحظور يُنشأ موقوفاً.
-async function beginOnboarding(role){
+async function startCompletion(role){const user=currentUser;const deletion=await accountDeletionRequest('check',{},user.uid);if(deletion&&deletion.pending){await handlePendingDeletion(user,deletion);return}profileCreated=false;currentData={uid:user.uid,email:user.email||'',user_type:role,status:'pending',is_complete:false};await proceedExistingAccount(user,true)}async function ensureProfileCreated(){if(profileCreated)return;await userAccessRequest('create_profile',{userType:selectedRole},currentUser.uid);profileCreated=true;await reloadCurrentData();if(currentData.status==='suspended')throw new Error('حسابك موقوف. تواصل مع الدعم.')}document.querySelectorAll('[data-switch-role]').forEach(b=>b.addEventListener('click',async()=>{if(profileCreated||!currentUser||currentData.is_complete===true)return;selectedRole=b.dataset.switchRole;currentData.user_type=selectedRole;await proceedExistingAccount(currentUser,true)}));async function beginOnboarding(role){
  const user=auth.currentUser;
  if(!user)throw new Error('سجّل الدخول عبر Google أولاً');
  if(role!=='driver'&&role!=='trader')throw new Error('اختر نوع الحساب للمتابعة');
@@ -522,7 +522,7 @@ async function proceedExistingAccount(user,isNewAccount){
   requestAnimationFrame(()=>{ensureLeaflet().then(()=>initBusinessMap()).catch(()=>showMapFallback())});
  }
 }
-function escHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderTrucks(){const list=document.getElementById('trucksList');list.innerHTML=trucksCache.map(t=>{const st=t.status==='verified'?['موثّقة','verified']:t.status==='rejected'?['مرفوضة','rejected']:['قيد المراجعة','pending'];return `<div class="truck-card"><h3>${escHtml(t.name||'شاحنة')}</h3><span class="truck-badge ${st[1]}">${st[0]}</span><p>اللوحة: ${escHtml(t.plate_number||'—')} · نوع المقطورة: ${escHtml(t.trailer_type_name||t.trailer_type_other||'—')} · أقصى حمولة: ${escHtml(t.max_payload_kg??'—')} كجم</p>${t.status==='rejected'&&t.rejection_reason?`<p class="note">سبب الرفض: ${escHtml(t.rejection_reason)}</p>`:''}<div class="truck-actions"><button type="button" class="secondary" data-truck-act="rename" data-truck-id="${t.id}">تغيير الاسم الرمزي</button>${st[1]!=='verified'?`<button type="button" class="secondary" data-truck-act="edit" data-truck-id="${t.id}">تعديل وإعادة تقديم</button>`:''}<button type="button" class="danger" data-truck-act="delete" data-truck-id="${t.id}">حذف الشاحنة</button></div></div>`}).join('');document.getElementById('trucksListSection').classList.toggle('hidden',!trucksCache.length);if(trucksCache.length&&!editingTruckId&&!addingTruck)document.getElementById('truckSection').classList.add('hidden');if(!trucksCache.length)document.getElementById('truckSection').classList.remove('hidden')}async function truckAction(act,id){const t=trucksCache.find(x=>x.id===id);if(!t||!currentUser)return;try{if(act==='rename'){const n=prompt('الاسم الرمزي للشاحنة',t.name||'');if(n&&n.trim()){await db.collection('trucks').doc(id).update({name:n.trim(),updated_at:firebase.firestore.FieldValue.serverTimestamp()});await loadTruckStatus(currentUser)}}else if(act==='delete'){if(!confirm('حذف هذه الشاحنة؟ يمكنك كتابتها من جديد بعد الحذف.'))return;const b=db.batch();b.delete(db.collection('trucks').doc(id));if(t.plate_number)b.delete(db.collection('plate_numbers').doc(t.plate_number));await b.commit();editingTruckId=null;addingTruck=false;await loadTruckStatus(currentUser);showMessage('حُذفت الشاحنة. يمكنك إضافتها من جديد.','success')}else if(act==='edit'){editingTruckId=id;addingTruck=false;document.getElementById('truckName').value=t.name||'';document.getElementById('plate').value=t.plate_number||'';document.getElementById('maxPayload').value=t.max_payload_kg?t.max_payload_kg/1000:'';const sel=document.getElementById('trailerType');if(t.trailer_type_id&&[...sel.options].some(o=>o.value===t.trailer_type_id)){sel.value=t.trailer_type_id;document.getElementById('otherTrailerType').value=''}else{sel.value='other';document.getElementById('otherTrailerType').value=t.trailer_type_other||t.trailer_type_name||''}document.getElementById('ownership').checked=true;document.getElementById('truckSection').classList.remove('hidden');document.getElementById('truckSection').scrollIntoView({behavior:'smooth'});showMessage('عدّل بيانات الشاحنة ثم اضغط حفظ التعديلات لإعادة تقديمها للمراجعة. الصور اختيارية عند التعديل إن لم تتغير.','success')}}catch(e){console.error(e);showMessage('تعذّر تنفيذ العملية على الشاحنة. حاول مرة أخرى.','error')}}document.getElementById('trucksList').addEventListener('click',e=>{const b=e.target.closest('[data-truck-act]');if(b)truckAction(b.dataset.truckAct,b.dataset.truckId)});document.getElementById('addTruckBtn').addEventListener('click',()=>{editingTruckId=null;addingTruck=true;['truckName','plate','maxPayload','otherTrailerType'].forEach(id=>document.getElementById(id).value='');document.getElementById('ownership').checked=false;['bookletFile','truckFile','trailerFile'].forEach(id=>document.getElementById(id).value='');document.getElementById('truckSection').classList.remove('hidden');document.getElementById('truckSection').scrollIntoView({behavior:'smooth'})});async function loadTruckStatus(user){
+function escHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function renderTrucks(){const list=document.getElementById('trucksList');list.innerHTML=trucksCache.map(t=>{const st=t.status==='verified'?['موثّقة','verified']:t.status==='rejected'?['مرفوضة','rejected']:['قيد المراجعة','pending'];return `<div class="truck-card"><h3>${escHtml(t.name||'شاحنة')}</h3><span class="truck-badge ${st[1]}">${st[0]}</span><p>اللوحة: ${escHtml(t.plate_number||'—')} · نوع المقطورة: ${escHtml(t.trailer_type_name||t.trailer_type_other||'—')} · أقصى حمولة: ${escHtml(t.max_payload_kg??'—')} كجم</p>${t.status==='rejected'&&t.rejection_reason?`<p class="note">سبب الرفض: ${escHtml(t.rejection_reason)}</p>`:''}<div class="truck-actions"><button type="button" class="secondary" data-truck-act="rename" data-truck-id="${t.id}">تغيير الاسم الرمزي</button>${st[1]!=='verified'?`<button type="button" class="secondary" data-truck-act="edit" data-truck-id="${t.id}">تعديل وإعادة تقديم</button>`:''}<button type="button" class="danger" data-truck-act="delete" data-truck-id="${t.id}">حذف الشاحنة</button></div></div>`}).join('');document.getElementById('trucksListSection').classList.toggle('hidden',!trucksCache.length);if(trucksCache.length&&!editingTruckId&&!addingTruck)document.getElementById('truckSection').classList.add('hidden');if(!trucksCache.length)document.getElementById('truckSection').classList.remove('hidden')}async function truckAction(act,id){const t=trucksCache.find(x=>x.id===id);if(!t||!currentUser)return;try{if(act==='rename'){const n=prompt('الاسم الرمزي للشاحنة',t.name||'');if(n&&n.trim()){await db.collection('trucks').doc(id).update({name:n.trim(),updated_at:firebase.firestore.FieldValue.serverTimestamp()});await loadTruckStatus(currentUser)}}else if(act==='delete'){if(!confirm('حذف هذه الشاحنة؟ يمكنك كتابتها من جديد بعد الحذف.'))return;const b=db.batch();b.delete(db.collection('trucks').doc(id));if(t.plate_number)b.delete(db.collection('plate_numbers').doc(t.plate_number));await b.commit();editingTruckId=null;addingTruck=false, profileCreated=true;await loadTruckStatus(currentUser);showMessage('حُذفت الشاحنة. يمكنك إضافتها من جديد.','success')}else if(act==='edit'){editingTruckId=id;addingTruck=false, profileCreated=true;document.getElementById('truckName').value=t.name||'';document.getElementById('plate').value=t.plate_number||'';document.getElementById('maxPayload').value=t.max_payload_kg?t.max_payload_kg/1000:'';const sel=document.getElementById('trailerType');if(t.trailer_type_id&&[...sel.options].some(o=>o.value===t.trailer_type_id)){sel.value=t.trailer_type_id;document.getElementById('otherTrailerType').value=''}else{sel.value='other';document.getElementById('otherTrailerType').value=t.trailer_type_other||t.trailer_type_name||''}document.getElementById('ownership').checked=true;document.getElementById('truckSection').classList.remove('hidden');document.getElementById('truckSection').scrollIntoView({behavior:'smooth'});showMessage('عدّل بيانات الشاحنة ثم اضغط حفظ التعديلات لإعادة تقديمها للمراجعة. الصور اختيارية عند التعديل إن لم تتغير.','success')}}catch(e){console.error(e);showMessage('تعذّر تنفيذ العملية على الشاحنة. حاول مرة أخرى.','error')}}document.getElementById('trucksList').addEventListener('click',e=>{const b=e.target.closest('[data-truck-act]');if(b)truckAction(b.dataset.truckAct,b.dataset.truckId)});document.getElementById('addTruckBtn').addEventListener('click',()=>{editingTruckId=null;addingTruck=true;['truckName','plate','maxPayload','otherTrailerType'].forEach(id=>document.getElementById(id).value='');document.getElementById('ownership').checked=false;['bookletFile','truckFile','trailerFile'].forEach(id=>document.getElementById(id).value='');document.getElementById('truckSection').classList.remove('hidden');document.getElementById('truckSection').scrollIntoView({behavior:'smooth'})});async function loadTruckStatus(user){
  truckStatusKnown=false;truckBlocked=false;hasTruck=false;
  const loading=document.getElementById('truckLoading'),errorBox=document.getElementById('truckError');
  loading.classList.remove('hidden');errorBox.classList.add('hidden');
@@ -1089,7 +1089,7 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
    button.textContent='جارٍ رفع صور الشاحنة…';
    const bookletUrl=truck.booklet?await uploadImage(truck.booklet,'truck_booklet'):(truck.old&&truck.old.booklet_photo_url),truckUrl=truck.truckPhoto?await uploadImage(truck.truckPhoto,'truck_photo'):(truck.old&&truck.old.truck_photo_url),trailerUrl=truck.trailerPhoto?await uploadImage(truck.trailerPhoto,'trailer_photo'):(truck.old&&truck.old.trailer_photo_url);
    button.textContent='جارٍ إكمال التسجيل لدى الخادم…';
-   const result=await registerAccountRequest({
+   await ensureProfileCreated();const result=await registerAccountRequest({
     user_type:'driver',full_name:name,birth_date_ms:birth.getTime(),phone:phone,
     photo_url:photoUrl,id_document_url:idDocumentUrl,
     truck:{name:truck.truckName,trailer_type_id:truck.type,
@@ -1102,7 +1102,7 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
    await reloadCurrentData();
    hasTruck=true;truckStatusKnown=true;
    document.getElementById('truckSection').classList.add('hidden');
-   const note=document.getElementById('truckNote');note.textContent='';editingTruckId=null;addingTruck=false;await loadTruckStatus(currentUser);note.classList.remove('hidden');
+   const note=document.getElementById('truckNote');note.textContent='';editingTruckId=null;addingTruck=false, profileCreated=true;await loadTruckStatus(currentUser);note.classList.remove('hidden');
    capturedFaceFile=null;capturedFaceUrl=null;
    document.getElementById('faceRemoveBtn').classList.add('hidden');
    document.getElementById('faceExistingNote').classList.remove('hidden');
@@ -1138,7 +1138,7 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
    try{await batch.commit()}catch(batchError){throw new Error('تعذر حفظ الشاحنة. تحقق من رقم اللوحة ومن اتصالك ثم أعد المحاولة؛ وإن كان الرقم محجوزاً لشاحنة أخرى فستحتاج إلى تصحيحه أو التواصل مع الإدارة.')}
    hasTruck=true;truckStatusKnown=true;
    document.getElementById('truckSection').classList.add('hidden');
-   const note=document.getElementById('truckNote');note.textContent='';editingTruckId=null;addingTruck=false;await loadTruckStatus(currentUser);note.classList.remove('hidden');
+   const note=document.getElementById('truckNote');note.textContent='';editingTruckId=null;addingTruck=false, profileCreated=true;await loadTruckStatus(currentUser);note.classList.remove('hidden');
    const userSnap=await db.collection('users').doc(currentUser.uid).get();
    
   }
@@ -1198,7 +1198,7 @@ document.getElementById('traderForm').addEventListener('submit',async e=>{
    if(license){button.textContent='جارٍ رفع صورة السجل التجاري…';idDocumentUrl=await uploadImage(license,'trader_license')}
    else if(!traderLicenseCleared&&currentData.id_document_url)idDocumentUrl=currentData.id_document_url;
    button.textContent='جارٍ إكمال التسجيل لدى الخادم…';
-   const result=await registerAccountRequest({
+   await ensureProfileCreated();const result=await registerAccountRequest({
     user_type:'trader',full_name:name,phone:phone,
     business_name:businessName,business_type:businessType,business_location:location,
     business_latitude:Math.round(lat*1e6)/1e6,business_longitude:Math.round(lon*1e6)/1e6,
