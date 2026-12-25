@@ -496,7 +496,7 @@ function updateStatusView(status,banned){
 }
 async function proceedExistingAccount(user,isNewAccount){
  showOnly(accountView);
- let banned=false,deletionCheck=null;document.getElementById('logoutBtn').classList.toggle('hidden',currentData.is_complete!==true);const rs=document.getElementById('roleSwitch');rs.classList.toggle('hidden',profileCreated||currentData.is_complete===true);rs.querySelectorAll('[data-switch-role]').forEach(b=>{b.disabled=false;b.classList.toggle('selected',b.dataset.switchRole===currentData.user_type)});
+ let banned=false,deletionCheck=null;document.getElementById('logoutBtn').classList.add('hidden');const rs=document.getElementById('roleSwitch');rs.classList.toggle('hidden',profileCreated||currentData.is_complete===true);rs.querySelectorAll('[data-switch-role]').forEach(b=>{b.disabled=false;b.classList.toggle('selected',b.dataset.switchRole===currentData.user_type)});
  if(!isNewAccount){
   try{await userAccessRequest('sync',null,user.uid);}catch(_){}
   try{deletionCheck=await accountDeletionRequest('check',user.uid);banned=!!(deletionCheck&&deletionCheck.banned===true);}catch(e){}
