@@ -460,7 +460,7 @@ async function loadAccount(user){
 }
 // بدء التسجيل بعد اختيار الدور: فحص الحظر وإنشاء الملف عند
 // الخادم وحده، كما في التطبيق، فالمحظور يُنشأ موقوفاً.
-async function startCompletion(role){const user=currentUser;const deletion=await accountDeletionRequest('check',{},user.uid);if(deletion&&deletion.pending){await handlePendingDeletion(user,deletion);return}profileCreated=false;currentData={uid:user.uid,email:user.email||'',user_type:role,status:'pending',is_complete:false};await proceedExistingAccount(user,true)}async function ensureProfileCreated(){if(profileCreated)return;await userAccessRequest('create_profile',{userType:selectedRole},currentUser.uid);profileCreated=true;await reloadCurrentData();if(currentData.status==='suspended')throw new Error('حسابك موقوف. تواصل مع الدعم.')}document.querySelectorAll('[data-switch-role]').forEach(b=>b.addEventListener('click',async()=>{if(profileCreated||!currentUser||currentData.is_complete===true)return;selectedRole=b.dataset.switchRole;currentData.user_type=selectedRole;await proceedExistingAccount(currentUser,true)}));async function beginOnboarding(role){
+async function startCompletion(role){const user=currentUser;const deletion=await accountDeletionRequest('check',user.uid);if(deletion&&deletion.pending){await handlePendingDeletionOnLogin(deletion);return}profileCreated=false;currentData={uid:user.uid,email:user.email||'',user_type:role,status:'pending',is_complete:false};await proceedExistingAccount(user,true)}async function ensureProfileCreated(){if(profileCreated)return;await userAccessRequest('create_profile',{userType:selectedRole},currentUser.uid);profileCreated=true;await reloadCurrentData();if(currentData.status==='suspended')throw new Error('حسابك موقوف. تواصل مع الدعم.')}document.querySelectorAll('[data-switch-role]').forEach(b=>b.addEventListener('click',async()=>{if(profileCreated||!currentUser||currentData.is_complete===true)return;selectedRole=b.dataset.switchRole;currentData.user_type=selectedRole;await proceedExistingAccount(currentUser,true)}));async function beginOnboarding(role){
  const user=auth.currentUser;
  if(!user)throw new Error('سجّل الدخول عبر Google أولاً');
  if(role!=='driver'&&role!=='trader')throw new Error('اختر نوع الحساب للمتابعة');
@@ -496,7 +496,7 @@ function updateStatusView(status,banned){
 }
 async function proceedExistingAccount(user,isNewAccount){
  showOnly(accountView);
- let banned=false,deletionCheck=null;
+ let banned=false,deletionCheck=null;const rs=document.getElementById('roleSwitch');rs.classList.toggle('hidden',profileCreated||currentData.is_complete===true);rs.querySelectorAll('[data-switch-role]').forEach(b=>b.classList.toggle('selected',b.dataset.switchRole===currentData.user_type));
  if(!isNewAccount){
   try{await userAccessRequest('sync',null,user.uid);}catch(_){}
   try{deletionCheck=await accountDeletionRequest('check',user.uid);banned=!!(deletionCheck&&deletionCheck.banned===true);}catch(e){}
