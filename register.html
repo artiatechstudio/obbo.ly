@@ -223,7 +223,7 @@ async function uploadImage(file,kind){
  if(!response.ok||!data||!data.success||!data.url){
   if(response.status===413)throw new Error('الصورة أكبر مما يقبله الخادم. اختر صورة أصغر ثم أعد المحاولة.');
   if(response.status===429)throw new Error('تكررت طلبات الرفع في وقت قصير. انتظر قليلاً ثم أعد المحاولة.');
-  throw new Error(safeError(data&&data.message?new Error(data.message):null,'تعذر رفع الصورة لدى الخادم. أعد المحاولة بعد قليل.'));
+  throw new Error(safeError(data&&data.message?new Error(data.message):null,'تعذر رفع الصورة . أعد المحاولة بعد قليل.'));
  }
  uploadCache.set(cacheKey,data.url);
  return data.url;
@@ -232,7 +232,7 @@ const ACCOUNT_DELETION_URL='https://artiatech-obbo-api.netlify.app/.netlify/func
 // طلب الحذف الذاتي وإلغاؤه بإعادة تسجيل الدخول والتحقق من
 // الحظر كلها عند الخادم:
 // العميل لا يكتب طوابع الحذف في قاعدة البيانات مباشرة،
-// والمهلة تُحسب بساعة الخادم.
+// والمهلة تُحسب.
 async function accountDeletionRequest(action,expectedUid){
  const user=auth.currentUser;
  if(expectedUid&&(!user||user.uid!==expectedUid))throw new Error('تغيّر حساب جوجل أثناء التنفيذ، فأُوقف الطلب. أعد المحاولة بالحساب نفسه.');
@@ -245,7 +245,7 @@ async function accountDeletionRequest(action,expectedUid){
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
  if(!response.ok||(data&&data.success===false)){
-  throw new Error(safeError(data&&data.message?new Error(data.message):null,'تعذر تنفيذ الطلب لدى الخادم. أعد المحاولة بعد قليل.'));
+  throw new Error(safeError(data&&data.message?new Error(data.message):null,'تعذر تنفيذ الطلب . أعد المحاولة بعد قليل.'));
  }
  return data||{};
 }
@@ -266,7 +266,7 @@ async function userAccessRequest(action,extra,expectedUid){
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
  if(!response.ok||(data&&data.success===false)){
-  throw new Error(safeError(data&&data.message?new Error(data.message):null,'تعذر تنفيذ الطلب لدى الخادم. أعد المحاولة بعد قليل.'));
+  throw new Error(safeError(data&&data.message?new Error(data.message):null,'تعذر تنفيذ الطلب . أعد المحاولة بعد قليل.'));
  }
  return data||{};
 }
@@ -298,7 +298,7 @@ async function registerAccountRequest(body,expectedUid){
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
  if(!response.ok||!data||data.success===false||data.registered!==true){
-  throw new Error(safeError(data&&data.message?new Error(data.message):null,'تعذّر إكمال التسجيل لدى الخادم. أعد المحاولة بعد قليل.'));
+  throw new Error(safeError(data&&data.message?new Error(data.message):null,'تعذّر إكمال التسجيل . أعد المحاولة بعد قليل.'));
  }
  return data;
 }
@@ -364,11 +364,11 @@ function restrictPendingDeletion(scheduled,expired,requiresInteractive){
  statusView.classList.remove('hidden');
  const dateText=deletionDateText(scheduled);
  // شاشة انتظار صريحة: الطلب ما زال معلقاً ولم يُلغَ، وفتح
- // الصفحة بجلسة محفوظة لا يلغيه؛ الإلغاء بإعادة تسجيل
+ // الصفحة دون إعادة تسجيل الدخول لا يلغيه؛ الإلغاء بإعادة تسجيل
  // الدخول فعلياً بحساب جوجل خلال المهلة.
  statusView.textContent=expired
-  ?'انتهت مهلة انتظار حذف حسابك، والحذف النهائي قيد التنفيذ لدى الخادم. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'
-  :('طلب حذف حسابك ما زال معلّقاً ولم يُلغَ'+(dateText?'، وسيُحذف حسابك نهائياً بعد '+dateText+' بساعة الخادم':'، وسيُحذف حسابك نهائياً عند انقضاء مهلة الانتظار بساعة الخادم')+'. فتح الصفحة بجلسة محفوظة لا يلغي الطلب، فلا يمكنك تعديل ملفك الآن. لإلغاء الحذف سجّل الخروج ثم أعد تسجيل الدخول فعلياً بحساب جوجل نفسه خلال مهلة الانتظار، فيُلغى طلب الحذف تلقائياً، أو تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'+((currentData&&currentData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''));
+  ?'انتهت مهلة انتظار حذف حسابك، والحذف النهائي قيد التنفيذ . تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'
+  :('طلب حذف حسابك ما زال معلّقاً ولم يُلغَ'+(dateText?'، وسيُحذف حسابك نهائياً بعد '+dateText+'':'، وسيُحذف حسابك نهائياً عند انقضاء مهلة الانتظار')+'. فتح الصفحة دون إعادة تسجيل الدخول لا يلغي الطلب، فلا يمكنك تعديل ملفك الآن. لإلغاء الحذف سجّل الخروج ثم أعد تسجيل الدخول فعلياً بحساب جوجل نفسه خلال مهلة الانتظار، فيُلغى طلب الحذف تلقائياً، أو تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'+((currentData&&currentData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''));
  if(!expired){
   const actions=document.createElement('div');actions.className='actions';
   const btn=document.createElement('button');btn.className='primary';btn.type='button';
@@ -1040,7 +1040,7 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
  const originalText=button.textContent;
  try{
   if(livenessState||livenessBusy)throw new Error('أكمل تحدي الحيوية واقبل صورة وجهك أو ألغِ التحدي أولاً.');
-  if(pendingDeletion||(currentData&&currentData.deletion_status==='pending'))throw new Error('لديك طلب حذف حساب معلّق، فلا يمكنك تعديل ملفك. سجّل الخروج ثم أعد تسجيل الدخول فعلياً بحساب جوجل خلال مهلة الانتظار لإلغاء الطلب تلقائياً، ففتح الصفحة بجلسة محفوظة لا يلغيه.');
+  if(pendingDeletion||(currentData&&currentData.deletion_status==='pending'))throw new Error('لديك طلب حذف حساب معلّق، فلا يمكنك تعديل ملفك. سجّل الخروج ثم أعد تسجيل الدخول فعلياً بحساب جوجل خلال مهلة الانتظار لإلغاء الطلب تلقائياً، ففتح الصفحة دون إعادة تسجيل الدخول لا يلغيه.');
   if(currentData&&currentData.status==='suspended')throw new Error('حسابك موقوف. لا يمكنك تعديل الملف من الموقع.');
   if(!truckStatusKnown||truckBlocked)throw new Error('لم ينجح التحقق من شاحنتك المسجلة بعد، فالحفظ مقفل حتى لا تُنشأ شاحنة مكررة. أعد التحقق من الشاحنة ثم احفظ.');
   const verified=currentData.status==='verified';
@@ -1088,7 +1088,7 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
    const idDocumentUrl=license?await uploadImage(license,'driver_license'):currentData.id_document_url;
    button.textContent='جارٍ رفع صور الشاحنة…';
    const bookletUrl=truck.booklet?await uploadImage(truck.booklet,'truck_booklet'):(truck.old&&truck.old.booklet_photo_url),truckUrl=truck.truckPhoto?await uploadImage(truck.truckPhoto,'truck_photo'):(truck.old&&truck.old.truck_photo_url),trailerUrl=truck.trailerPhoto?await uploadImage(truck.trailerPhoto,'trailer_photo'):(truck.old&&truck.old.trailer_photo_url);
-   button.textContent='جارٍ إكمال التسجيل لدى الخادم…';
+   button.textContent='جارٍ إكمال التسجيل …';
    const result=await registerAccountRequest({
     user_type:'driver',full_name:name,birth_date_ms:birth.getTime(),phone:phone,
     photo_url:photoUrl,id_document_url:idDocumentUrl,
@@ -1165,7 +1165,7 @@ document.getElementById('traderForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=document.getElementById('saveTrader');button.disabled=true;
  const originalText=button.textContent;
  try{
-  if(pendingDeletion||(currentData&&currentData.deletion_status==='pending'))throw new Error('لديك طلب حذف حساب معلّق، فلا يمكنك تعديل ملفك. سجّل الخروج ثم أعد تسجيل الدخول فعلياً بحساب جوجل خلال مهلة الانتظار لإلغاء الطلب تلقائياً، ففتح الصفحة بجلسة محفوظة لا يلغيه.');
+  if(pendingDeletion||(currentData&&currentData.deletion_status==='pending'))throw new Error('لديك طلب حذف حساب معلّق، فلا يمكنك تعديل ملفك. سجّل الخروج ثم أعد تسجيل الدخول فعلياً بحساب جوجل خلال مهلة الانتظار لإلغاء الطلب تلقائياً، ففتح الصفحة دون إعادة تسجيل الدخول لا يلغيه.');
   if(currentData&&currentData.status==='suspended')throw new Error('حسابك موقوف. لا يمكنك تعديل الملف من الموقع.');
   const verified=currentData.status==='verified';
   const name=(verified&&currentData.full_name)?currentData.full_name:nameParts(document.getElementById('traderName').value,3);
@@ -1197,7 +1197,7 @@ document.getElementById('traderForm').addEventListener('submit',async e=>{
    let idDocumentUrl=null;button.textContent='جارٍ إنشاء حسابك…';await ensureProfileCreated();
    if(license){button.textContent='جارٍ رفع صورة السجل التجاري…';idDocumentUrl=await uploadImage(license,'trader_license')}
    else if(!traderLicenseCleared&&currentData.id_document_url)idDocumentUrl=currentData.id_document_url;
-   button.textContent='جارٍ إكمال التسجيل لدى الخادم…';
+   button.textContent='جارٍ إكمال التسجيل …';
    const result=await registerAccountRequest({
     user_type:'trader',full_name:name,phone:phone,
     business_name:businessName,business_type:businessType,business_location:location,
