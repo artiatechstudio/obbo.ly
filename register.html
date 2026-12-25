@@ -31,7 +31,7 @@
 <main><div class="card">
   <div id="loadingView">
     <h1>التسجيل المسبق</h1>
-    <div class="skeleton" aria-hidden="true"><div class="sk sk-title"></div><div class="sk"></div><div class="sk"></div><div class="sk sk-btn"></div></div><p class="loading-text" aria-live="polite">جارٍ تجهيز صفحة التسجيل<span class="dots"><span>.</span><span>.</span><span>.</span></span></p><div id="loadingTimeout" class="status hidden"><p>طال تجهيز الصفحة أكثر من المعتاد. قد تكون المشكلة في الاتصال أو في تحميل خدمة تسجيل الدخول، لا في حسابك.</p><div class="actions"><button class="primary" type="button" onclick="location.reload()">إعادة المحاولة</button></div></div>
+    <div class="skeleton" aria-hidden="true"><div class="sk sk-title"></div><div class="sk"></div><div class="sk"></div><div class="sk sk-btn"></div></div><p class="loading-text" aria-live="polite">جارٍ التحميل<span class="dots"><span>.</span><span>.</span><span>.</span></span></p><div id="loadingTimeout" class="status hidden"><p>طال تجهيز الصفحة أكثر من المعتاد. قد تكون المشكلة في الاتصال أو في تحميل خدمة تسجيل الدخول، لا في حسابك.</p><div class="actions"><button class="primary" type="button" onclick="location.reload()">إعادة المحاولة</button></div></div>
     <div class="actions"><a class="btn-link" href="index.html">العودة إلى الرئيسية</a></div>
     <noscript><p>صفحة التسجيل تحتاج إلى تفعيل الجافاسكربت في المتصفح لإكمال التسجيل بحساب جوجل.</p></noscript>
   </div>
@@ -45,7 +45,7 @@
   <div id="loginView" class="hidden">
     <h2>مرحباً بك</h2>
     <p>تابع باستخدام حساب جوجل</p>
-    <p class="shared-warning">إن كنت تستعمل جهازاً مشتركاً، فتأكد أن حساب جوجل الذي ستختاره حسابك أنت، وسجّل الخروج بعد إكمال التسجيل. جلسة الموقع تنتهي بإغلاق المتصفح.</p>
+    <p class="shared-warning">على جهاز مشترك، تأكد أن حساب جوجل حسابك، وسجّل الخروج منه بعد الانتهاء.</p>
     <div class="actions"><button id="googleBtn" class="primary" type="button">المتابعة باستخدام Google</button><button id="googleRedirectBtn" class="secondary hidden" type="button">الدخول بإعادة التوجيه إن حُجبت النافذة</button><button id="switchAccountBtn" class="secondary hidden" type="button">تبديل حساب جوجل</button></div>
   </div>
 
@@ -65,7 +65,7 @@
 
     <form id="driverForm" class="hidden" novalidate>
       <h2>أكمل بياناتك كسائق</h2>
-      <p>نحتاج إلى هذه المعلومات حتى يصبح حسابك جاهزاً.</p>
+      
       <div class="form-grid">
         <div class="field full"><label for="driverName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="driverName" autocomplete="name" maxlength="80"></div>
         <div class="field full"><label id="faceLabel">صورة الوجه</label>
@@ -124,7 +124,7 @@
 
     <form id="traderForm" class="hidden" novalidate>
       <h2>أكمل بيانات نشاطك</h2>
-      <p>نحتاج إلى هذه المعلومات حتى يصبح حسابك جاهزاً.</p>
+      
       <div class="form-grid">
         <div class="field full"><label for="traderName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="traderName" autocomplete="name" maxlength="80"></div>
         <div class="field"><label for="businessName">اسم النشاط</label><input id="businessName" maxlength="100"></div>
