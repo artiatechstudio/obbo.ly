@@ -162,11 +162,11 @@ async function accountDeletionRequest(action,expectedUid){
  let response;
  try{
   response=await window.ObboCommon.fetchWithTimeout(ACCOUNT_DELETION_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,source:'website'})},30000);
- }catch(_){throw new Error('تعذر الاتصال بالخادم. راجع اتصال الإنترنت ثم أعد المحاولة.');}
+ }catch(_){throw new Error('تعذّر الاتصال. تحقق من الإنترنت ثم حاول مرة أخرى.');}
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
  if(!response.ok||(data&&data.success===false)){
-  throw new Error(safeError(data&&data.message?new Error(data.message):null,'تعذر تنفيذ الطلب . أعد المحاولة بعد قليل.'));
+  throw new Error(safeError(data&&data.message?new Error(data.message):null,'حدث خطأ غير متوقع. حاول مرة أخرى بعد قليل.'));
  }
  return data||{};
 }
@@ -194,7 +194,7 @@ function showPendingDeletion(scheduled,expired,requiresInteractive){
  // بجلسة محفوظة لا يلغيه؛ الإلغاء بإعادة تسجيل الدخول
  // فعلياً بحساب جوجل خلال المهلة.
  view.textContent=expired
-  ?'انتهت مهلة الانتظار وحذف حسابك قيد التنفيذ ، ولا يمكن إلغاؤه من هنا. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'
+  ?'انتهت مهلة الانتظار وحذف حسابك قيد التنفيذ، ولا يمكن إلغاؤه من هنا. تواصل مع إدارة OBBO عبر البريد الإلكتروني obbolibya@gmail.com.'
   :('طلب حذف حسابك ما زال معلّقاً ولم يُلغَ'+(dateText?'، وسيُحذف حسابك نهائياً بعد '+dateText+'':'، وسيُحذف حسابك نهائياً عند انقضاء مهلة الانتظار')+'. فتح الصفحة بجلسة محفوظة لا يلغي الطلب. لإلغاء الحذف سجّل الخروج ثم أعد تسجيل الدخول فعلياً بحساب جوجل نفسه خلال مهلة الانتظار، فيُلغى طلب الحذف تلقائياً.'+((accountData&&accountData.status==='suspended')?' حسابك موقوف أيضاً من الإدارة، وإلغاء طلب الحذف لا يرفع الإيقاف.':''));
  if(!expired){
   const actions=document.createElement('div');actions.className='actions';
@@ -381,7 +381,7 @@ async function handleAuthUser(user){
      }catch(e){
       showPendingDeletion(scheduled,false);
       document.getElementById('retryBtn').classList.remove('hidden');
-      showMessage(safeError(e,'تعذر إلغاء طلب حذف حسابك  الآن. أعد المحاولة من زر إعادة التحقق، أو أعد تسجيل الدخول.'),'error');
+      showMessage(safeError(e,'تعذر إلغاء طلب حذف حسابك الآن. أعد المحاولة من زر إعادة التحقق، أو أعد تسجيل الدخول.'),'error');
      }
     }
    }else if(checkFailed){
@@ -424,7 +424,7 @@ document.getElementById('deleteBtn').addEventListener('click',async()=>{
   const result=await accountDeletionRequest('request',confirmed.uid);
   const scheduled=deletionScheduledAt(result);
   showPendingDeletion(scheduled,false);
-  showMessage('سُجّل طلب حذف حسابك  وبدأت مهلة الانتظار لمدة 15 يوماً تُحسب'+(scheduled?'، وينفَّذ الحذف النهائي بعد '+deletionDateText(scheduled):'')+'. إذا أعدت تسجيل الدخول فعلياً بحساب جوجل خلال هذه الفترة، فسوف يتم إلغاء حذف حسابك تلقائياً، أما مجرد فتح الصفحة بجلسة محفوظة فلا يلغيه. سجّل الخروج الآن إن لم ترد إلغاء طلبك دون قصد عند إعادة الدخول.','success');
+  showMessage('سُجّل طلب حذف حسابك وبدأت مهلة الانتظار لمدة 15 يوماً تُحسب'+(scheduled?'، وينفَّذ الحذف النهائي بعد '+deletionDateText(scheduled):'')+'. إذا أعدت تسجيل الدخول فعلياً بحساب جوجل خلال هذه الفترة، فسوف يتم إلغاء حذف حسابك تلقائياً، أما مجرد فتح الصفحة بجلسة محفوظة فلا يلغيه. سجّل الخروج الآن إن لم ترد إلغاء طلبك دون قصد عند إعادة الدخول.','success');
  }catch(e){
   showMessage(e&&e.code?window.ObboCommon.authErrorMessage(e,'تعذر إثبات الهوية بحساب جوجل، فلم يُسجَّل أي طلب حذف. أعد المحاولة بالحساب نفسه.'):safeError(e,'تعذر تنفيذ الطلب. تأكد من تسجيل الدخول بحساب جوجل نفسه واتصال الإنترنت، ثم أعد المحاولة.'),'error');
  }finally{
