@@ -60,7 +60,7 @@
   </div>
 
   <div id="accountView" class="hidden">
-    <div class="top-actions"><h2 id="accountTitle">إكمال بيانات الحساب</h2><div class="actions"><button id="backToRoleBtn" class="secondary hidden" type="button">تغيير نوع الحساب</button><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button></div></div>
+    <div class="top-actions"><h2 id="accountTitle">إكمال بيانات الحساب</h2><div class="actions"><button id="backToRoleBtn" class="secondary hidden" type="button">تغيير نوع الحساب</button><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button></div><p id="draftStatus" class="note hidden" role="status"></p></div>
     <div id="statusView" class="status hidden"></div>
 
     <form id="driverForm" class="hidden" novalidate>
@@ -185,7 +185,7 @@ function normalizePlate(value){return String(value||'').replace(/[٠-٩]/g,d=>'�
 function validPlate(value){const plate=normalizePlate(value);if(!/^[A-Z0-9\u0600-\u06FF]{3,12}$/.test(plate)||!/[0-9]/.test(plate))throw new Error('رقم اللوحة غير صحيح الصيغة: حروف وأرقام فقط، من 3 إلى 12 رمزاً، وفيه رقم واحد على الأقل، بلا شرطات مائلة أو نقاط.');return plate}
 function validBusinessPage(value){let page=String(value||'').trim();if(!page)return{page:'',host:''};if(page.length>2048||/\s/.test(page))throw new Error('رابط صفحة النشاط غير صحيح أو أطول من اللازم.');if(/^http:\/\//i.test(page))throw new Error('رابط صفحة النشاط يجب أن يبدأ بـ https لا http.');if(!/^https:\/\//i.test(page)){if(/^[a-z][a-z0-9+.-]*:/i.test(page))throw new Error('رابط صفحة النشاط غير صحيح: استعمل رابط https فقط.');page='https://'+page}let url;try{url=new URL(page)}catch(_){throw new Error('رابط صفحة النشاط غير صحيح.')}if(url.username||url.password)throw new Error('رابط صفحة النشاط لا يجوز أن يحتوي على اسم مستخدم أو كلمة مرور داخله.');if(url.port&&url.port!=='443')throw new Error('رابط صفحة النشاط بمنفذ غير معتاد غير مقبول.');const host=url.hostname.toLowerCase();const parts=host.split('.');if(parts.length<2||parts.some(part=>!part)||parts[parts.length-1].length<2||host==='localhost'||host.endsWith('.local')||host.endsWith('.internal')||/^\d{1,3}(\.\d{1,3}){3}$/.test(host)||host.includes(':'))throw new Error('رابط صفحة النشاط يجب أن يكون نطاقاً عاماً معروفاً، لا عنواناً رقمياً أو داخلياً.');return{page:url.href,host}}
 async function imageMagicOk(file){try{const bytes=new Uint8Array(await file.slice(0,12).arrayBuffer());const jpeg=bytes[0]===0xFF&&bytes[1]===0xD8&&bytes[2]===0xFF;const png=bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4E&&bytes[3]===0x47;const webp=bytes[0]===0x52&&bytes[1]===0x49&&bytes[2]===0x46&&bytes[3]===0x46&&bytes[8]===0x57&&bytes[9]===0x45&&bytes[10]===0x42&&bytes[11]===0x50;return jpeg||png||webp}catch(_){return false}}
-async function compressImage(file){
+async function compressImage(file,opts={}){
  const name=String(file.name||'').toLowerCase();
  if(file.type==='image/heic'||file.type==='image/heif'||/\.(heic|heif)$/.test(name))throw new Error('صيغة الصورة هذه غير مقبولة هنا. حوّل الصورة أولاً إلى JPG أو PNG أو WebP ثم اخترها من جديد.');
  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('الصورة يجب أن تكون بصيغة JPG أو PNG أو WebP.');
@@ -194,7 +194,7 @@ async function compressImage(file){
  let bitmap;
  try{bitmap=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(_){try{bitmap=await createImageBitmap(file)}catch(__){throw new Error('تعذر قراءة الصورة في هذا المتصفح. اختر صورة أخرى بصيغة JPG أو PNG أو WebP.')}}
  if(!bitmap.width||!bitmap.height||bitmap.width>8000||bitmap.height>8000||bitmap.width*bitmap.height>40000000){if(bitmap.close)bitmap.close();throw new Error('أبعاد الصورة أكبر من اللازم. اختر صورة بأبعاد أصغر.')}
- let maxSide=1600,quality=0.88,blob=null;
+ let maxSide=opts.maxSide||1600,quality=opts.quality||0.88,blob=null;
  for(let attempt=0;attempt<4;attempt++){
   const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
@@ -318,7 +318,7 @@ const deletionExpired=window.ObboCommon.deletionExpired;
 const previewUrls=new WeakMap();
 function setPreview(previewInput,src){const old=previewUrls.get(previewInput);if(old&&old.startsWith('blob:'))URL.revokeObjectURL(old);if(src){previewUrls.set(previewInput,src);previewInput.src=src;previewInput.classList.remove('hidden')}else{previewUrls.delete(previewInput);previewInput.removeAttribute('src');previewInput.classList.add('hidden')}}
 function setPhotoNote(id,source){const n=document.getElementById(id);if(!n)return;if(!source){n.classList.add('hidden');return}n.textContent=source==='draft'?'صورة من مسودة جهازك، لم تُرسل بعد. لاستبدالها اختر صورة جديدة، أو امسحها من زر المسح أسفل.':(id==='faceExistingNote'?'صورة وجهك المحفوظة ظاهرة أعلاه. لاستبدالها أعد تحدي الحيوية.':'الصورة المحفوظة ظاهرة أعلاه. لاستبدالها اختر صورة جديدة، أو امسحها من زر المسح أسفل.');n.classList.remove('hidden')}
-function preview(fileInput,previewInput,clearBtn){const sync=()=>{if(clearBtn)clearBtn.classList.toggle('hidden',!fileInput.files[0]&&previewInput.classList.contains('hidden'));};fileInput.addEventListener('change',()=>{if(fileInput.files[0])setPreview(previewInput,URL.createObjectURL(fileInput.files[0]));sync()});if(clearBtn)clearBtn.addEventListener('click',()=>{fileInput.value='';setPreview(previewInput,null);clearBtn.classList.add('hidden')});sync()}
+function preview(fileInput,previewInput,clearBtn){const sync=()=>{if(clearBtn)clearBtn.classList.toggle('hidden',!fileInput.files[0]&&previewInput.classList.contains('hidden'));};fileInput.addEventListener('change',async()=>{let file=fileInput.files&&fileInput.files[0];if(file){try{const small=await compressImage(file,{maxSide:fileInput.id.startsWith('truck')?1280:1600,quality:.82});if(small&&small!==file){try{const dt=new DataTransfer();dt.items.add(small);fileInput.files=dt.files}catch(_){}file=small}await draftPhotoPut(fileInput.id,file);const noteId={licenseFile:'licenseExistingNote',traderLicense:'traderLicenseExistingNote'}[fileInput.id];if(noteId)setPhotoNote(noteId,'draft')}catch(e){showDraftError('تعذّر حفظ الصورة في مسودة الجهاز. الصورة ظاهرة الآن، لكنها قد تضيع إن أُغلقت الصفحة.')}setPreview(previewInput,URL.createObjectURL(file))}sync()});if(clearBtn)clearBtn.addEventListener('click',()=>{fileInput.value='';setPreview(previewInput,null);clearBtn.classList.add('hidden');draftPhotoDelete(fileInput.id);const noteId={licenseFile:'licenseExistingNote',traderLicense:'traderLicenseExistingNote'}[fileInput.id];if(noteId)setPhotoNote(noteId,null)});sync()}
 
 document.querySelectorAll('.role').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.role').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false')});b.classList.add('selected');b.setAttribute('aria-pressed','true');selectedRole=b.dataset.role;message.className='message hidden'}));
 document.getElementById('acceptTerms').addEventListener('change',syncConsentButton);window.addEventListener('pageshow',syncConsentButton);
@@ -339,7 +339,7 @@ document.getElementById('googleBtn').addEventListener('click',()=>googleSignIn(f
 document.getElementById('googleRedirectBtn').addEventListener('click',()=>googleSignIn(true));
 document.getElementById('switchAccountBtn').addEventListener('click',async()=>{try{await auth.signOut()}catch(_){}googleSignIn(false)});
 auth.getRedirectResult().catch(e=>{if(e&&e.code)showMessage(window.ObboCommon.authErrorMessage(e),'error')});
-async function logoutAndReload(){clearDraft();privacyConsentGiven=false;try{localStorage.removeItem(CONSENT_KEY);}catch(_){}try{await auth.signOut()}catch(_){}location.reload()}
+async function logoutAndReload(){clearDraft();draftPhotoClear();privacyConsentGiven=false;try{localStorage.removeItem(CONSENT_KEY);}catch(_){}try{await auth.signOut()}catch(_){}location.reload()}
 document.getElementById('logoutBtn').addEventListener('click',logoutAndReload);
 document.getElementById('roleLogoutBtn').addEventListener('click',logoutAndReload);
 document.getElementById('roleContinueBtn').addEventListener('click',async()=>{
@@ -353,12 +353,13 @@ document.getElementById('roleContinueBtn').addEventListener('click',async()=>{
 let hasTruck=false, truckTypesLoaded=false, pendingDeletion=false, trucksCache=[], editingTruckId=null, addingTruck=false, profileCreated=true;
 let truckStatusKnown=false, truckBlocked=false, formDirty=false, traderLicenseCleared=false;
 const DRAFT_FIELDS=['driverName','truckName','trailerType','otherType','maxPayload','traderName','businessName','businessType','businessLocation','latitude','longitude','businessPage'];
-function draftKey(){return currentUser?'obbo_draft_'+currentUser.uid:null}
-function draftDb(){return new Promise((res,rej)=>{const r=indexedDB.open('obbo-drafts',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}async function draftPhotoPut(id,file){if(!currentUser||!file)return;try{const db=await draftDb();await new Promise((res,rej)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(file,currentUser.uid+':'+id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){console.warn(e)}}async function draftPhotoGet(id){try{const db=await draftDb();return await new Promise((res,rej)=>{const q=db.transaction('photos').objectStore('photos').get(currentUser.uid+':'+id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}catch(e){return null}}async function clearDraftPhotos(uid){try{const db=await draftDb();const store=db.transaction('photos','readwrite').objectStore('photos');const keys=await new Promise(res=>{const q=store.getAllKeys();q.onsuccess=()=>res(q.result);q.onerror=()=>res([])});keys.filter(k=>String(k).startsWith(uid+':')).forEach(k=>store.delete(k))}catch(e){}}async function restoreDraftPhotos(){if(!currentUser)return;for(const id of draftFileIds){const f=await draftPhotoGet(id);const input=document.getElementById(id);if(f&&input&&!input.files[0]){try{const dt=new DataTransfer();dt.items.add(f instanceof File?f:new File([f],id+'.jpg',{type:f.type||'image/jpeg'}));input.files=dt.files;input.dispatchEvent(new Event('change'))}catch(e){}}}const lf=await draftPhotoGet('livenessFace');if(lf&&!pendingFaceFile){pendingFaceFile=lf instanceof File?lf:new File([lf],'face.jpg',{type:lf.type||'image/jpeg'});const pv=document.getElementById('facePreview');pv.src=URL.createObjectURL(pendingFaceFile);pv.classList.remove('hidden')}}function saveDraft(){const key=draftKey();if(!key)return;try{const data={};DRAFT_FIELDS.forEach(id=>{const el=document.getElementById(id);if(el&&el.value)data[id]=el.value});sessionStorage.setItem(key,JSON.stringify(data))}catch(_){}}
-function restoreDraft(){const key=draftKey();if(!key)return;try{const data=JSON.parse(sessionStorage.getItem(key)||'{}');DRAFT_FIELDS.forEach(id=>{const el=document.getElementById(id);if(el&&!el.value&&data[id])el.value=data[id]});if(data.trailerType==='other')document.getElementById('otherTypeField').classList.remove('hidden')}catch(_){}}
-function clearDraft(){const key=draftKey();try{if(key)sessionStorage.removeItem(key)}catch(_){}formDirty=false}
+function draftKey(role){return currentUser?'obbo_draft_'+currentUser.uid+'_'+(role||selectedRole||'new'):null}
+function draftDb(){return new Promise((res,rej)=>{const r=indexedDB.open('obbo-drafts',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}async function draftPhotoPut(id,file){if(!currentUser||!file)return;try{const small=(file.type==='image/jpeg'&&file.size<=900000)?file:await compressImage(file,{maxSide:id==='livenessFace'?720:(id.startsWith('truck')?1280:1600),quality:.82});const db=await draftDb();await new Promise((res,rej)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').put(small,currentUser.uid+':'+id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});showDraftError('')}catch(e){showDraftError('تعذّر حفظ الصورة في مسودة الجهاز. الصورة ظاهرة الآن، لكنها قد تضيع إن أُغلقت الصفحة؛ حرّر مساحة على الجهاز ثم اخترها من جديد.');throw e}}
+async function draftPhotoGet(id){if(!currentUser)return null;try{const db=await draftDb();return await new Promise((res,rej)=>{const rq=db.transaction('photos').objectStore('photos').get(currentUser.uid+':'+id);rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>rej(rq.error)})}catch(e){return null}} async function draftPhotoDelete(id){if(!currentUser)return;try{const db=await draftDb();await new Promise((res,rej)=>{const tx=db.transaction('photos','readwrite');tx.objectStore('photos').delete(currentUser.uid+':'+id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}} async function draftPhotoClear(){if(!currentUser)return;try{const db=await draftDb();const keys=await new Promise((res,rej)=>{const rq=db.transaction('photos').objectStore('photos').getAllKeys();rq.onsuccess=()=>res(rq.result||[]);rq.onerror=()=>rej(rq.error)});await Promise.all(keys.filter(k=>String(k).startsWith(currentUser.uid+':')).map(k=>draftPhotoDelete(String(k).slice(currentUser.uid.length+1))))}catch(e){}} async function restoreDraftFiles(){const form=document.getElementById(selectedRole==='driver'?'driverForm':'traderForm');if(form)for(const input of form.querySelectorAll('input[type="file"]')){if(input.files&&input.files[0])continue;const file=await draftPhotoGet(input.id);if(!file)continue;try{const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){showDraftError('تعذّرت استعادة صورة من مسودة الجهاز؛ اخترها من جديد.')}} if(selectedRole==='driver'&&!capturedFaceFile){const face=await draftPhotoGet('livenessFace');if(face){capturedFaceFile=face;if(capturedFaceUrl)URL.revokeObjectURL(capturedFaceUrl);capturedFaceUrl=URL.createObjectURL(face);const pv=livenessEls.facePreview;if(pv){pv.src=capturedFaceUrl;pv.classList.remove('hidden')}livenessEls.faceRemoveBtn.classList.remove('hidden');setPhotoNote('faceExistingNote','draft')}}} function showDraftError(msg){const s=document.getElementById('draftStatus');if(!s)return;s.textContent=msg||'';s.classList.toggle('hidden',!msg)} function saveDraft(){const key=draftKey();if(!key||pendingDeletion||!selectedRole)return;try{const data={_role:selectedRole,_savedAt:Date.now()};const form=document.getElementById(selectedRole==='driver'?'driverForm':'traderForm');if(form)form.querySelectorAll('input,select,textarea').forEach(el=>{if(el.id&&el.type!=='file'&&el.type!=='password')data[el.id]=el.type==='checkbox'?el.checked:el.value});localStorage.setItem(key,JSON.stringify(data));localStorage.setItem('obbo_draft_role_'+currentUser.uid,selectedRole);showDraftError('')}catch(e){showDraftError('تعذّر حفظ المسودة على هذا الجهاز. بياناتك ظاهرة الآن، لكنها قد تضيع إن أُغلقت الصفحة؛ حرّر مساحة على الجهاز ثم عدّل أي حقل لإعادة الحفظ.')}}
+function restoreDraft(){const key=draftKey();if(!key)return;try{const raw=localStorage.getItem(key)||sessionStorage.getItem(key)||sessionStorage.getItem('obbo_draft_'+currentUser.uid);if(!raw)return;const data=JSON.parse(raw);const form=document.getElementById(selectedRole==='driver'?'driverForm':'traderForm');if(form)form.querySelectorAll('input,select,textarea').forEach(el=>{if(!el.id||el.type==='file'||!(el.id in data))return;if(el.type==='checkbox')el.checked=!!data[el.id];else el.value=data[el.id]});if(data.trailerType==='other')document.getElementById('otherTypeField').classList.remove('hidden')}catch(e){showDraftError('تعذّرت قراءة مسودة هذا الجهاز. أكمل البيانات من جديد، ولن تُرسل إلا عند الضغط على حفظ.')}}
+function clearDraft(){if(currentUser)try{['driver','trader','new'].forEach(r=>{localStorage.removeItem('obbo_draft_'+currentUser.uid+'_'+r);sessionStorage.removeItem('obbo_draft_'+currentUser.uid+'_'+r)});localStorage.removeItem('obbo_draft_role_'+currentUser.uid);sessionStorage.removeItem('obbo_draft_'+currentUser.uid);showDraftError('')}catch(_){}formDirty=false}
 ['driverForm','traderForm'].forEach(formId=>{const form=document.getElementById(formId);form.addEventListener('input',()=>{formDirty=true;saveDraft()});form.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.tagName!=='TEXTAREA'&&e.target.tagName!=='BUTTON')e.preventDefault()})});
-window.addEventListener('beforeunload',e=>{if(formDirty){e.preventDefault();e.returnValue=''}});
+window.addEventListener('pagehide',saveDraft);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveDraft()});
 function restrictPendingDeletion(scheduled,expired,requiresInteractive){
  pendingDeletion=true;
  const statusView=document.getElementById('statusView');
@@ -515,11 +516,11 @@ async function proceedExistingAccount(user,isNewAccount){
  if(!['suspended','rejected','pending','verified'].includes(status))return;
  if(status==='suspended')return;
  if(role==='driver'){
-  document.getElementById('driverForm').classList.remove('hidden');fillDriver();restoreDraft();
+  document.getElementById('driverForm').classList.remove('hidden');fillDriver();restoreDraft();restoreDraftFiles();
   loadTruckTypes();
   await loadTruckStatus(user);
  }else{
-  document.getElementById('traderForm').classList.remove('hidden');fillTrader();restoreDraft();updateBusinessPageHost();
+  document.getElementById('traderForm').classList.remove('hidden');fillTrader();restoreDraft();restoreDraftFiles();updateBusinessPageHost();
   requestAnimationFrame(()=>{ensureLeaflet().then(()=>initBusinessMap()).catch(()=>showMapFallback())});
  }
 }
@@ -638,7 +639,7 @@ preview(document.getElementById('truckFile'),document.getElementById('truckPrevi
 preview(document.getElementById('trailerFile'),document.getElementById('trailerPreview'),document.getElementById('trailerClearBtn'));
 preview(document.getElementById('traderLicense'),document.getElementById('traderLicensePreview'),document.getElementById('traderLicenseClearBtn'));
 document.getElementById('traderLicenseClearBtn').addEventListener('click',()=>{traderLicenseCleared=true;document.getElementById('traderLicenseExistingNote').classList.add('hidden')});
-document.getElementById('licenseClearBtn').addEventListener('click',()=>{if(currentData&&currentData.id_document_url&&!document.getElementById('licenseFile').files[0]){setPreview(document.getElementById('licensePreview'),currentData.id_document_url);document.getElementById('licenseExistingNote').classList.remove('hidden')}});
+document.getElementById('licenseClearBtn').addEventListener('click',()=>{if(currentData&&currentData.id_document_url&&!document.getElementById('licenseFile').files[0]){setPreview(document.getElementById('licensePreview'),currentData.id_document_url);setPhotoNote('licenseExistingNote','stored')}});
 
 let businessMap,businessMarker,leafletPromise=null,nominatimSeq=0;
 function showMapFallback(){
@@ -1005,7 +1006,7 @@ livenessEls.faceStartBtn.addEventListener('click',()=>{
  livenessEls.livenessBox.scrollIntoView({behavior:'smooth',block:'center'});
 });
 livenessEls.faceRemoveBtn.addEventListener('click',()=>{
- capturedFaceFile=null;capturedFaceUrl=null;
+ capturedFaceFile=null;if(capturedFaceUrl)URL.revokeObjectURL(capturedFaceUrl);capturedFaceUrl=null;draftPhotoDelete('livenessFace');
  if(currentData&&currentData.photo_url){setPreview(livenessEls.facePreview,currentData.photo_url);setPhotoNote('faceExistingNote','stored')}
  else{livenessEls.facePreview.classList.add('hidden');setPhotoNote('faceExistingNote',null)}
  livenessEls.faceRemoveBtn.classList.add('hidden');
@@ -1018,8 +1019,8 @@ document.getElementById('livenessBackBtn').addEventListener('click',closeLivenes
 document.getElementById('livenessStopBtn').addEventListener('click',closeLiveness);
 document.getElementById('livenessAcceptBtn').addEventListener('click',()=>{
  if(!pendingFaceFile)return;
- capturedFaceFile=pendingFaceFile;capturedFaceUrl=null;pendingFaceFile=null;
- livenessEls.facePreview.src=livenessPreviewUrl;if(pendingFaceFile)draftPhotoPut('livenessFace',pendingFaceFile);
+ capturedFaceFile=pendingFaceFile;capturedFaceUrl=livenessPreviewUrl;pendingFaceFile=null;
+ livenessEls.facePreview.src=livenessPreviewUrl;if(capturedFaceFile)draftPhotoPut('livenessFace',capturedFaceFile).catch(()=>{});
  livenessEls.facePreview.classList.remove('hidden');
  livenessEls.faceRemoveBtn.classList.remove('hidden');
  setPhotoNote('faceExistingNote','draft');
@@ -1032,7 +1033,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',stopLivenessCamera);
 
 function clearFileField(inputId,previewId,clearId){
- const input=document.getElementById(inputId);input.value='';
+ const input=document.getElementById(inputId);input.value='';draftPhotoDelete(inputId);
  if(previewId)setPreview(document.getElementById(previewId),null);
  if(clearId)document.getElementById(clearId).classList.add('hidden');
 }
@@ -1104,17 +1105,17 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
    hasTruck=true;truckStatusKnown=true;
    document.getElementById('truckSection').classList.add('hidden');
    const note=document.getElementById('truckNote');note.textContent='';editingTruckId=null;addingTruck=false, profileCreated=true;await loadTruckStatus(currentUser);note.classList.remove('hidden');
-   capturedFaceFile=null;capturedFaceUrl=null;
+   capturedFaceFile=null;if(capturedFaceUrl)URL.revokeObjectURL(capturedFaceUrl);capturedFaceUrl=null;draftPhotoDelete('livenessFace');
    document.getElementById('faceRemoveBtn').classList.add('hidden');
    setPhotoNote('faceExistingNote','stored');
    if(currentData.photo_url)setPreview(document.getElementById('facePreview'),currentData.photo_url);
    clearFileField('licenseFile',null,'licenseClearBtn');
-   if(currentData.id_document_url){setPreview(document.getElementById('licensePreview'),currentData.id_document_url);document.getElementById('licenseExistingNote').classList.remove('hidden')}
+   if(currentData.id_document_url){setPreview(document.getElementById('licensePreview'),currentData.id_document_url);setPhotoNote('licenseExistingNote','stored')}
    clearFileField('bookletFile','bookletPreview','bookletClearBtn');
    clearFileField('truckFile','truckPreview','truckClearBtn');
    clearFileField('trailerFile','trailerPreview','trailerClearBtn');
    updateStatusView(currentData.status||'pending',false);
-   clearDraft();
+   clearDraft();draftPhotoClear();
    showMessage(result.already_registered?'حسابك مسجل مكتملاً من قبل، فلم تُكتب بيانات جديدة.':'تم إكمال تسجيلك سائقاً وإرسال بياناتك وشاحنتك للمراجعة.','success');
    return;
   }
@@ -1146,17 +1147,17 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
   await ensureWallet(currentUser.uid);
   await db.collection('public_verification').doc(currentUser.uid).set({verified:newStatus==='verified'});
   currentData={...currentData,...update,status:newStatus};
-  capturedFaceFile=null;capturedFaceUrl=null;
+  capturedFaceFile=null;if(capturedFaceUrl)URL.revokeObjectURL(capturedFaceUrl);capturedFaceUrl=null;draftPhotoDelete('livenessFace');
   document.getElementById('faceRemoveBtn').classList.add('hidden');
   setPhotoNote('faceExistingNote','stored');
   if(currentData.photo_url)setPreview(document.getElementById('facePreview'),currentData.photo_url);
   clearFileField('licenseFile',null,'licenseClearBtn');
-  if(currentData.id_document_url){setPreview(document.getElementById('licensePreview'),currentData.id_document_url);document.getElementById('licenseExistingNote').classList.remove('hidden')}
+  if(currentData.id_document_url){setPreview(document.getElementById('licensePreview'),currentData.id_document_url);setPhotoNote('licenseExistingNote','stored')}
   clearFileField('bookletFile','bookletPreview','bookletClearBtn');
   clearFileField('truckFile','truckPreview','truckClearBtn');
   clearFileField('trailerFile','trailerPreview','trailerClearBtn');
   updateStatusView(newStatus,false);
-  clearDraft();
+  clearDraft();draftPhotoClear();
   showMessage((newStatus==='verified'?'تم حفظ التعديل وبقي حسابك موثّقاً.':'تم حفظ بيانات السائق وإرسالها للمراجعة.')+(birthOmitted?' تاريخ ميلادك المسجل ناقص أو بصيغة لا يقرأها الموقع، فحُفظ تعديلك دون تغييره؛ تواصل مع الإدارة لتصحيحه.':''),'success');
  }catch(e){showMessage(safeError(e,'تعذر حفظ البيانات. راجع الحقول وأعد المحاولة.'),'error')}
  finally{button.disabled=false;button.textContent=originalText}
@@ -1208,9 +1209,9 @@ document.getElementById('traderForm').addEventListener('submit',async e=>{
    await reloadCurrentData();
    traderLicenseCleared=false;
    clearFileField('traderLicense',null,'traderLicenseClearBtn');
-   if(currentData.id_document_url){setPreview(document.getElementById('traderLicensePreview'),currentData.id_document_url);document.getElementById('traderLicenseExistingNote').classList.remove('hidden')}
+   if(currentData.id_document_url){setPreview(document.getElementById('traderLicensePreview'),currentData.id_document_url);setPhotoNote('traderLicenseExistingNote','stored')}
    updateStatusView(currentData.status||'pending',false);
-   clearDraft();
+   clearDraft();draftPhotoClear();
    showMessage(result.already_registered?'حسابك مسجل مكتملاً من قبل، فلم تُكتب بيانات جديدة.':'تم إكمال تسجيلك تاجراً وإرسال بياناتك للمراجعة.','success');
    return;
   }
@@ -1225,9 +1226,9 @@ document.getElementById('traderForm').addEventListener('submit',async e=>{
   if(traderLicenseCleared&&!license){delete currentData.id_document_url;setPreview(document.getElementById('traderLicensePreview'),null);document.getElementById('traderLicenseExistingNote').classList.add('hidden')}
   traderLicenseCleared=false;
   clearFileField('traderLicense',null,'traderLicenseClearBtn');
-  if(currentData.id_document_url){setPreview(document.getElementById('traderLicensePreview'),currentData.id_document_url);document.getElementById('traderLicenseExistingNote').classList.remove('hidden')}
+  if(currentData.id_document_url){setPreview(document.getElementById('traderLicensePreview'),currentData.id_document_url);setPhotoNote('traderLicenseExistingNote','stored')}
   updateStatusView(newStatus,false);
-  clearDraft();
+  clearDraft();draftPhotoClear();
   showMessage(newStatus==='verified'?'تم حفظ التعديل وبقي حسابك موثّقاً.':'تم حفظ بيانات التاجر وإرسالها للمراجعة.','success');
  }catch(e){showMessage(safeError(e,'تعذر حفظ البيانات. راجع الحقول وأعد المحاولة.'),'error')}
  finally{button.disabled=false;button.textContent=originalText}
