@@ -1071,8 +1071,8 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
    if(!isFinite(payload)||payload<0.1||payload>100)throw new Error('الحمولة القصوى يجب أن تكون بين 0.1 و100 طن.');
    if(!document.getElementById('ownership').checked)throw new Error('قم بتأكيد ملكية الشاحنة أو التفويض بالاستفادة منها.');
    if(type==='other'&&(other.length<2||other.length>60))throw new Error('اكتب نوع المقطورة عند اختيار «أخرى».');
-   if(!booklet||!truckPhoto||!trailerPhoto)throw new Error('أرفق صورة الكتيّب وصورة الشاحنة وصورة المقطورة.');
-   truck={truckName,plate,type,other,payload,booklet,truckPhoto,trailerPhoto};
+   if(!editingTruckId&&(!booklet||!truckPhoto||!trailerPhoto))throw new Error('أرفق صورة الكتيّب وصورة الشاحنة وصورة المقطورة.');
+   truck={truckName,plate,type,other,payload,booklet,truckPhoto,trailerPhoto,old:trucksCache.find(t=>t.id===editingTruckId)||null};
   }
   // التسجيل الأول (حساب غير مكتمل) عند الخادم وحده بدالة
   // registerAccount، بلا أي كتابة مباشرة من المتصفح: لا
