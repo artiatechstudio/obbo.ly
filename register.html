@@ -70,7 +70,7 @@
         <div class="field full"><label for="driverName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="driverName" autocomplete="name" maxlength="80"></div>
         <div class="field full"><label id="faceLabel">صورة الوجه</label>
           <small>تحدي حيوية بالكاميرا الأمامية، دون نظارة شمسية أو قبعة. نستخدم صورة وجهك لمطابقة هويتك مع رخصة القيادة عند توثيق حساب السائق.</small>
-          <p id="faceExistingNote" class="note hidden">صورة وجهك مسجلة من قبل. إن أردت استبدالها فأعد تحدي الحيوية بالكاميرا، ولا تُقبل صورة جاهزة من الجهاز.</p>
+          <p id="faceExistingNote" class="note hidden">صورة وجهك المحفوظة ظاهرة أعلاه. لاستبدالها أعد تحدي الحيوية.</p>
           <img id="facePreview" class="preview hidden" alt="معاينة صورة الوجه">
           <div class="actions"><button id="faceStartBtn" class="secondary" type="button">بدء التحقق بالكاميرا</button><button id="faceRemoveBtn" class="secondary hidden" type="button">حذف الصورة الملتقطة</button></div>
           <div id="livenessBox" class="liveness hidden" aria-live="polite">
@@ -100,7 +100,7 @@
         <div class="field full">
           <div class="tips"><h3>إرشادات تصوير المستند</h3><ul><li>ضع المستند على سطح مستوٍ وواضح.</li><li>استخدم إضاءة طبيعية بلا ظلال أو انعكاس.</li><li>أظهر أطراف المستند الأربعة كاملة داخل الصورة.</li><li>تأكد أن النص والأرقام واضحة ومقروءة.</li><li>لا تقصّ الصورة ولا تغطِّ أي جزء من المستند.</li></ul></div>
           <label for="licenseFile">صورة رخصة القيادة</label><small>صورة واضحة للرخصة (الوجه الأمامي). نستخدم صورة رخصة القيادة للتحقق من فئة رخصتك وصلاحيتها ومطابقة اسمك قبل توثيقك سائقاً.</small>
-          <input id="licenseFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="licensePreview" class="preview hidden" alt="معاينة رخصة القيادة"><p id="licenseExistingNote" class="note hidden">صورة رخصة القيادة مسجلة من قبل وتظهر معاينتها أعلاه. اترك الحقل فارغاً لإبقائها، أو اختر صورة جديدة لاستبدالها.</p><div class="file-actions"><button id="licenseClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div>
+          <input id="licenseFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="licensePreview" class="preview hidden" alt="معاينة رخصة القيادة"><p id="licenseExistingNote" class="note hidden">الصورة المحفوظة ظاهرة أعلاه. لاستبدالها اختر صورة جديدة، أو امسحها من زر المسح أسفل.</p><div class="file-actions"><button id="licenseClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div>
         </div>
         <div class="field full"><label for="driverPhone">رقم الهاتف (ليبي أو دولي بمفتاح الدولة)</label><input id="driverPhone" type="tel" inputmode="tel" dir="ltr"></div>
       </div>
@@ -137,7 +137,7 @@
         <div class="field full">
           <div class="tips"><h3>إرشادات تصوير المستند</h3><ul><li>ضع المستند على سطح مستوٍ وواضح.</li><li>استخدم إضاءة طبيعية بلا ظلال أو انعكاس.</li><li>أظهر أطراف المستند الأربعة كاملة داخل الصورة.</li><li>تأكد أن النص والأرقام واضحة ومقروءة.</li><li>لا تقصّ الصورة ولا تغطِّ أي جزء من المستند.</li></ul></div>
           <label for="traderLicense">السجل التجاري (اختياري)</label><small>نستخدم صورة السجل التجاري للتحقق من اسم نشاطك ورقم سجله قبل توثيقك تاجراً.</small>
-          <input id="traderLicense" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="traderLicensePreview" class="preview hidden" alt="معاينة رخصة السجل"><p id="traderLicenseExistingNote" class="note hidden">صورة السجل التجاري مسجلة من قبل وتظهر معاينتها أعلاه. اترك الحقل فارغاً لإبقائها، أو اختر صورة جديدة لاستبدالها، أو امسحها من زر المسح أسفل إن لم تعد تريد إرفاق سجل.</p><div class="file-actions"><button id="traderLicenseClearBtn" class="secondary hidden" type="button">مسح السجل المختار أو المسجل</button></div>
+          <input id="traderLicense" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="traderLicensePreview" class="preview hidden" alt="معاينة رخصة السجل"><p id="traderLicenseExistingNote" class="note hidden">الصورة المحفوظة ظاهرة أعلاه. لاستبدالها اختر صورة جديدة، أو امسحها من زر المسح أسفل.</p><div class="file-actions"><button id="traderLicenseClearBtn" class="secondary hidden" type="button">مسح السجل المختار أو المسجل</button></div>
         </div>
       </div>
       <div class="actions"><button id="saveTrader" class="primary" type="submit">حفظ ومتابعة</button></div>
@@ -317,6 +317,7 @@ const deletionDateText=window.ObboCommon.deletionDateText;
 const deletionExpired=window.ObboCommon.deletionExpired;
 const previewUrls=new WeakMap();
 function setPreview(previewInput,src){const old=previewUrls.get(previewInput);if(old&&old.startsWith('blob:'))URL.revokeObjectURL(old);if(src){previewUrls.set(previewInput,src);previewInput.src=src;previewInput.classList.remove('hidden')}else{previewUrls.delete(previewInput);previewInput.removeAttribute('src');previewInput.classList.add('hidden')}}
+function setPhotoNote(id,source){const n=document.getElementById(id);if(!n)return;if(!source){n.classList.add('hidden');return}n.textContent=source==='draft'?'صورة من مسودة جهازك، لم تُرسل بعد. لاستبدالها اختر صورة جديدة، أو امسحها من زر المسح أسفل.':(id==='faceExistingNote'?'صورة وجهك المحفوظة ظاهرة أعلاه. لاستبدالها أعد تحدي الحيوية.':'الصورة المحفوظة ظاهرة أعلاه. لاستبدالها اختر صورة جديدة، أو امسحها من زر المسح أسفل.');n.classList.remove('hidden')}
 function preview(fileInput,previewInput,clearBtn){const sync=()=>{if(clearBtn)clearBtn.classList.toggle('hidden',!fileInput.files[0]&&previewInput.classList.contains('hidden'));};fileInput.addEventListener('change',()=>{if(fileInput.files[0])setPreview(previewInput,URL.createObjectURL(fileInput.files[0]));sync()});if(clearBtn)clearBtn.addEventListener('click',()=>{fileInput.value='';setPreview(previewInput,null);clearBtn.classList.add('hidden')});sync()}
 
 document.querySelectorAll('.role').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.role').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false')});b.classList.add('selected');b.setAttribute('aria-pressed','true');selectedRole=b.dataset.role;message.className='message hidden'}));
@@ -563,7 +564,7 @@ function escHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 document.getElementById('truckRetryBtn').addEventListener('click',()=>{if(currentUser)loadTruckStatus(currentUser)});
 function fillDriver(){
  const verified=currentData.status==='verified';
- document.getElementById('faceExistingNote').classList.toggle('hidden',!currentData.photo_url);
+ setPhotoNote('faceExistingNote',currentData.photo_url?'stored':null);
  if(currentData.photo_url)setPreview(document.getElementById('facePreview'),currentData.photo_url);
  const now=new Date();
  const birthInput=document.getElementById('birthDate');
@@ -576,7 +577,7 @@ function fillDriver(){
  document.getElementById('driverPhone').value=currentData.phone||'';
  if(currentData.id_document_url){
   setPreview(document.getElementById('licensePreview'),currentData.id_document_url);
-  document.getElementById('licenseExistingNote').classList.remove('hidden');
+  setPhotoNote('licenseExistingNote','stored');
   document.getElementById('licenseClearBtn').classList.remove('hidden');
  }
 }
@@ -594,7 +595,7 @@ function fillTrader(){
  traderLicenseCleared=false;
  if(currentData.id_document_url){
   setPreview(document.getElementById('traderLicensePreview'),currentData.id_document_url);
-  document.getElementById('traderLicenseExistingNote').classList.remove('hidden');
+  setPhotoNote('traderLicenseExistingNote','stored');
   document.getElementById('traderLicenseClearBtn').classList.remove('hidden');
  }
 }
@@ -1005,8 +1006,8 @@ livenessEls.faceStartBtn.addEventListener('click',()=>{
 });
 livenessEls.faceRemoveBtn.addEventListener('click',()=>{
  capturedFaceFile=null;capturedFaceUrl=null;
- if(currentData&&currentData.photo_url){setPreview(livenessEls.facePreview,currentData.photo_url);livenessEls.faceExistingNote.classList.remove('hidden')}
- else livenessEls.facePreview.classList.add('hidden');
+ if(currentData&&currentData.photo_url){setPreview(livenessEls.facePreview,currentData.photo_url);setPhotoNote('faceExistingNote','stored')}
+ else{livenessEls.facePreview.classList.add('hidden');setPhotoNote('faceExistingNote',null)}
  livenessEls.faceRemoveBtn.classList.add('hidden');
 });
 document.getElementById('livenessBeginBtn').addEventListener('click',beginLiveness);
@@ -1021,7 +1022,7 @@ document.getElementById('livenessAcceptBtn').addEventListener('click',()=>{
  livenessEls.facePreview.src=livenessPreviewUrl;if(pendingFaceFile)draftPhotoPut('livenessFace',pendingFaceFile);
  livenessEls.facePreview.classList.remove('hidden');
  livenessEls.faceRemoveBtn.classList.remove('hidden');
- livenessEls.faceExistingNote.classList.add('hidden');
+ setPhotoNote('faceExistingNote','draft');
  closeLiveness();
  showMessage('قُبلت صورة وجهك الملتقطة. ستُرفع عند حفظ بياناتك وإرسالها للمراجعة.','success');
 });
@@ -1105,7 +1106,7 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
    const note=document.getElementById('truckNote');note.textContent='';editingTruckId=null;addingTruck=false, profileCreated=true;await loadTruckStatus(currentUser);note.classList.remove('hidden');
    capturedFaceFile=null;capturedFaceUrl=null;
    document.getElementById('faceRemoveBtn').classList.add('hidden');
-   document.getElementById('faceExistingNote').classList.remove('hidden');
+   setPhotoNote('faceExistingNote','stored');
    if(currentData.photo_url)setPreview(document.getElementById('facePreview'),currentData.photo_url);
    clearFileField('licenseFile',null,'licenseClearBtn');
    if(currentData.id_document_url){setPreview(document.getElementById('licensePreview'),currentData.id_document_url);document.getElementById('licenseExistingNote').classList.remove('hidden')}
@@ -1147,7 +1148,7 @@ document.getElementById('driverForm').addEventListener('submit',async e=>{
   currentData={...currentData,...update,status:newStatus};
   capturedFaceFile=null;capturedFaceUrl=null;
   document.getElementById('faceRemoveBtn').classList.add('hidden');
-  document.getElementById('faceExistingNote').classList.remove('hidden');
+  setPhotoNote('faceExistingNote','stored');
   if(currentData.photo_url)setPreview(document.getElementById('facePreview'),currentData.photo_url);
   clearFileField('licenseFile',null,'licenseClearBtn');
   if(currentData.id_document_url){setPreview(document.getElementById('licensePreview'),currentData.id_document_url);document.getElementById('licenseExistingNote').classList.remove('hidden')}
