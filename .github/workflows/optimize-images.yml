@@ -1,0 +1,28 @@
+name: Optimize hero images
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  webp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate WebP variants
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq webp
+          cwebp -quiet -q 80 -resize 1600 0 assets/hero-truck.png -o assets/hero-truck.webp
+          cwebp -quiet -q 80 -resize 800 0 assets/hero-truck.png -o assets/hero-truck-800.webp
+          for f in carousel-hub carousel-driver carousel-highway carousel-loading; do
+            src=$(ls assets/$f.* | grep -v webp | head -1)
+            cwebp -quiet -q 80 -resize 1000 0 "$src" -o "assets/$f.webp"
+            cwebp -quiet -q 80 -resize 600 0 "$src" -o "assets/$f-600.webp"
+          done
+          ls -l assets/*.webp
+      - name: Commit variants
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/*.webp
+          git diff --cached --quiet || git commit -m "perf(home): add optimized WebP hero and carousel images"
+          git push
