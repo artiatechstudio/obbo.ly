@@ -50,7 +50,7 @@
   </div>
 
   <div id="roleView" class="hidden">
-    <div class="top-actions"><h2>إنشاء حساب جديد</h2><div class="actions"><button id="roleLogoutBtn" class="secondary" type="button">تسجيل الخروج</button></div></div>
+    <div class="top-actions"><h2>إنشاء حساب جديد</h2><div class="actions"><button id="roleLogoutBtn" class="secondary hidden" type="button">تسجيل الخروج</button></div></div>
     <p>اختر نوع الحساب. يمكنك تغيير الدور أثناء إكمال بياناتك، ويصبح نهائياً بعد إتمام التسجيل؛ فالحساب الواحد له دور واحد فقط.</p>
     <div class="roles">
       <button class="role" type="button" data-role="trader" aria-pressed="false">تاجر<small>هذا الحساب مخصص لدور تاجر، ولا يمكن تغيير نوعه لاحقاً.</small></button>
@@ -159,7 +159,7 @@ const auth=firebase.auth(),db=firebase.firestore(),provider=new firebase.auth.Go
 // على جهاز مشترك، وإعادة الدخول الفعلية بعدها هي ما يلغي طلب
 // حذف معلّقاً. اختيار الحساب صريح عند كل دخول جديد.
 provider.setCustomParameters({prompt:'select_account'});
-auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(()=>{});
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 let selectedRole='', currentUser=null, currentData=null;
 const message=document.getElementById('message'),loadingView=document.getElementById('loadingView'),consentView=document.getElementById('consentView'),loginView=document.getElementById('loginView'),roleView=document.getElementById('roleView'),accountView=document.getElementById('accountView');
 let loadingWatchdog=setTimeout(()=>{if(!loadingView.classList.contains('hidden'))document.getElementById('loadingTimeout').classList.remove('hidden');showMessage('تأخر تجهيز صفحة التسجيل. راجع اتصال الإنترنت ثم أعد تحميل الصفحة، وإن استمر التأخر افتح الصفحة في متصفح الجهاز لا داخل تطبيق تواصل.','error')},12000);
@@ -496,7 +496,7 @@ function updateStatusView(status,banned){
 }
 async function proceedExistingAccount(user,isNewAccount){
  showOnly(accountView);
- let banned=false,deletionCheck=null;const rs=document.getElementById('roleSwitch');rs.classList.toggle('hidden',profileCreated||currentData.is_complete===true);rs.querySelectorAll('[data-switch-role]').forEach(b=>{b.disabled=false;b.classList.toggle('selected',b.dataset.switchRole===currentData.user_type)});
+ let banned=false,deletionCheck=null;document.getElementById('logoutBtn').classList.toggle('hidden',currentData.is_complete!==true);const rs=document.getElementById('roleSwitch');rs.classList.toggle('hidden',profileCreated||currentData.is_complete===true);rs.querySelectorAll('[data-switch-role]').forEach(b=>{b.disabled=false;b.classList.toggle('selected',b.dataset.switchRole===currentData.user_type)});
  if(!isNewAccount){
   try{await userAccessRequest('sync',null,user.uid);}catch(_){}
   try{deletionCheck=await accountDeletionRequest('check',user.uid);banned=!!(deletionCheck&&deletionCheck.banned===true);}catch(e){}
