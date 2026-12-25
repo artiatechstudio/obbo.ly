@@ -168,7 +168,7 @@ const PRIVACY_VERSION=4;
 // موافقة الخصوصية شرط استمرار في هذه الجلسة وحدها ولا تُحفظ
 // في الجهاز ولا عند الخادم: تُطلب عند كل فتح جديد للصفحة،
 // فلا يرثها شخص آخر على الجهاز نفسه.
-let privacyConsentGiven=false;
+let privacyConsentGiven=localStorage.getItem('obbo_privacy_consent')==='1';
 function privacyAccepted(){return privacyConsentGiven===true}
 function syncConsentButton(){const box=document.getElementById('acceptTerms');document.getElementById('consentBtn').disabled=!box.checked}
 function showMessage(text,type='error'){message.textContent=text;message.className='message '+(type==='success'?'success':type==='info'?'info':'error');if(type==='error'){message.scrollIntoView({behavior:'smooth',block:'center'})}}
@@ -321,15 +321,15 @@ function preview(fileInput,previewInput,clearBtn){const sync=()=>{if(clearBtn)cl
 
 document.querySelectorAll('.role').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.role').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false')});b.classList.add('selected');b.setAttribute('aria-pressed','true');selectedRole=b.dataset.role;message.className='message hidden'}));
 document.getElementById('acceptTerms').addEventListener('change',syncConsentButton);window.addEventListener('pageshow',syncConsentButton);
-document.getElementById('consentBtn').addEventListener('click',async()=>{if(!document.getElementById('acceptTerms').checked)return;privacyConsentGiven=true;try{await routeCurrentUser()}catch(e){showMessage(safeError(e,'تعذر تحميل ملف الحساب. سجّل الخروج ثم أعد الدخول.'),'error')}});
+document.getElementById('consentBtn').addEventListener('click',async()=>{if(!document.getElementById('acceptTerms').checked)return;privacyConsentGiven=true;localStorage.setItem('obbo_privacy_consent','1');try{await routeCurrentUser()}catch(e){showMessage(safeError(e,'تعذر تحميل ملف الحساب. سجّل الخروج ثم أعد الدخول.'),'error')}});
 let googleBusy=false;
 async function googleSignIn(useRedirect){
  if(googleBusy)return;googleBusy=true;
  const btn=document.getElementById('googleBtn'),redirectBtn=document.getElementById('googleRedirectBtn');
  btn.disabled=true;redirectBtn.disabled=true;btn.textContent='جارٍ المتابعة...';
  try{
-  if(useRedirect){await auth.signInWithRedirect(provider);return}
-  await auth.signInWithPopup(provider);
+  if(useRedirect){await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithRedirect(provider);return}
+  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithPopup(provider);
  }catch(e){
   if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')showMessage(window.ObboCommon.authErrorMessage(e),'error');
  }finally{googleBusy=false;btn.disabled=false;redirectBtn.disabled=false;btn.textContent='المتابعة باستخدام Google'}
