@@ -1,482 +1,752 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OBBO | عبو — قريباً</title>
-<meta name="description" content="عبو — منصة لوجستية ليبية تربط التجار بأصحاب الشاحنات. قريباً.">
-<link rel="icon" href="assets/logo.png">
-  <link rel="preload" as="image" href="assets/hero-truck.webp" imagesrcset="assets/hero-truck-800.webp 800w, assets/hero-truck.webp 1600w" imagesizes="100vw" fetchpriority="high">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --navy: #0B1F3A;
-    --orange: #FF7A00;
-    --white: #FFFFFF;
-    --grey: #F3F4F6;
-    --text: #111827;
-  }
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: 'Amiri', serif;
-    background: var(--navy);
-    color: var(--white);
-    overflow-x: hidden;
-  }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OBBO | عبو — قريباً</title>
+  <meta name="description" content="عبو — منصة لوجستية ليبية تربط التجار بأصحاب الشاحنات. قريباً.">
+  <link rel="icon" href="assets/logo.png">
+  <link rel="preload" as="image" href="assets/hero-truck.webp"
+    imagesrcset="assets/hero-truck-800.webp 800w, assets/hero-truck.webp 1600w" imagesizes="100vw" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --orange: #FF7A00;
+      --white: #FFFFFF;
+      --grey: #F3F4F6;
+      --text: #111827;
+    }
 
-  /* ===== الهيدر البرتقالي — يظهر عند النزول وفوات صورة الهيرو ===== */
-  #siteHeader {
-    position: fixed;
-    top: 0; right: 0; left: 0;
-    z-index: 100;
-    background: var(--orange);
-    transform: translateY(-110%);
-    transition: transform .45s ease;
-    box-shadow: 0 4px 20px rgba(0,0,0,.35);
-  }
-  #siteHeader.visible { transform: translateY(0); }
-  .header-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 10px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .header-brand { display: flex; align-items: center; gap: 12px; }
-  .header-brand img {
-    height: 46px; width: 46px;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.25);
-    display: block;
-  }
-  .header-brand span {
-    font-weight: 700; font-size: 20px; color: #fff;
-    line-height: 1.2;
-  }
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-  /* ===== الهيرو — كاروسيل صور كل 3 ثوان ===== */
-  .hero {
-    position: relative;
-    height: 85vh;
-    min-height: 560px;
-    overflow: hidden;
-  }
-  .hero .slide {
-    position: absolute; inset: 0;
-    opacity: 0;
-    transition: opacity 1.1s ease;
-  }
-  .hero .slide.active { opacity: 1; }
-  .hero .slide img {
-    width: 100%; height: 100%;
-    object-fit: cover; display: block;
-  }
-  .hero::after {
-    content: "";
-    position: absolute; inset: 0;
-    background: linear-gradient(to top, rgba(11,31,58,.88) 0%, rgba(11,31,58,.25) 45%, rgba(11,31,58,.15) 100%);
-  }
-  .hero .slide .word {
-    position: absolute; inset: 0; z-index: 2;
-    display: flex; align-items: center; justify-content: center;
-    text-align: center; padding: 0 20px;
-    font-size: clamp(40px, 6.5vw, 76px);
-    font-weight: 900; color: #fff;
-    text-shadow: 0 6px 30px rgba(0,0,0,.65);
-  }
+    html {
+      scroll-behavior: smooth;
+    }
 
-  /* ===== زر سجل الآن في الهيرو ===== */
-  .hero-cta {
-    position: absolute; z-index: 3;
-    bottom: 48px; left: 50%;
-    transform: translateX(-50%);
-    background: var(--orange); color: #fff;
-    font-family: 'Amiri', serif; font-size: 22px; font-weight: 700;
-    padding: 12px 40px; border-radius: 12px;
-    text-decoration: none; white-space: nowrap;
-    box-shadow: 0 6px 20px rgba(0,0,0,.35);
-  }
-  .hero-cta:hover { filter: brightness(1.08); }
+    body {
+      font-family: 'Amiri', serif;
+      background: var(--navy);
+      color: var(--white);
+      overflow-x: hidden;
+    }
 
-  /* ===== عبارة الشعار ===== */
-  .slogan {
-    background: var(--navy);
-    padding: 90px 20px;
-    text-align: right;
-  }
-  .slogan-inner { max-width: 1100px; margin: 0 auto; }
-  .slogan .kicker {
-    color: var(--orange); font-weight: 800; font-size: 18px;
-    margin-bottom: 14px;
-  }
-  .slogan h2 {
-    font-size: clamp(30px, 5.5vw, 54px);
-    font-weight: 900; line-height: 1.5;
-  }
-  .slogan h2 .orange { color: var(--orange); }
+    /* ===== الهيدر البرتقالي — يظهر عند النزول وفوات صورة الهيرو ===== */
+    #siteHeader {
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      z-index: 100;
+      background: var(--orange);
+      transform: translateY(-110%);
+      transition: transform .45s ease;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, .35);
+    }
 
-  /* ===== العد التنازلي ===== */
-  .countdown-section {
-    background: var(--white);
-    color: var(--navy);
-    padding: 80px 20px 90px;
-    text-align: center;
-  }
-  .countdown-section h2 {
-    font-family: 'Amiri', serif;
-    font-size: clamp(30px, 5vw, 48px);
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-  .countdown-section .sub {
-    color: #4B5563; font-size: 17px; font-weight: 600;
-    margin-bottom: 44px;
-  }
-  .countdown {
-    display: flex; justify-content: center; gap: 18px;
-    flex-wrap: wrap; direction: ltr;
-  }
-  .unit { width: 132px; }
-  /* بطاقات سكور تنقلب — نمط split-flap */
-  .flip-card {
-    display: block;
-    position: relative;
-    padding-bottom: 0.72em;
-    font-size: 56px;
-    line-height: 0.95;
-    perspective: 400px;
-    margin: 0 auto;
-    width: 1.8em;
-    border-radius: 0.15em;
-    box-shadow: 0 10px 30px rgba(11,31,58,.35);
-  }
-  .flip-card .card__top,
-  .flip-card .card__bottom,
-  .flip-card .card__back::before,
-  .flip-card .card__back::after {
-    display: block;
-    height: 0.72em;
-    color: #fff;
-    background: #0B1F3A;
-    padding: 0.25em 0.25em;
-    border-radius: 0.15em 0.15em 0 0;
-    backface-visibility: hidden;
-    transform-style: preserve-3d;
-    width: 1.8em;
-    transform: translateZ(0);
-  }
-  .flip-card .card__bottom {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    border-top: solid 1px rgba(255,255,255,.25);
-    background: #12294D;
-    border-radius: 0 0 0.15em 0.15em;
-    pointer-events: none;
-    overflow: hidden;
-  }
-  .flip-card .card__bottom::after {
-    display: block;
-    margin-top: -0.72em;
-  }
-  .flip-card .card__back::before,
-  .flip-card .card__bottom::after {
-    content: attr(data-value);
-  }
-  .flip-card .card__back {
-    position: absolute;
-    top: 0;
-    height: 100%;
-    left: 0;
-    pointer-events: none;
-  }
-  .flip-card .card__back::before {
-    position: relative;
-    z-index: -1;
-    overflow: hidden;
-  }
-  .flip-card.flip .card__back::before {
-    animation: flipTop 0.3s cubic-bezier(.37,.01,.94,.35);
-    animation-fill-mode: both;
-    transform-origin: center bottom;
-  }
-  .flip-card.flip .card__back .card__bottom {
-    transform-origin: center top;
-    animation-fill-mode: both;
-    animation: flipBottom 0.6s cubic-bezier(.15,.45,.28,1);
-  }
-  @keyframes flipTop {
-    0% { transform: rotateX(0deg); z-index: 2; }
-    0%, 99% { opacity: 0.99; }
-    100% { transform: rotateX(-90deg); opacity: 0; }
-  }
-  @keyframes flipBottom {
-    0%, 50% { z-index: -1; transform: rotateX(90deg); opacity: 0; }
-    51% { opacity: 0.99; }
-    100% { opacity: 0.99; transform: rotateX(0deg); z-index: 5; }
-  }
-  .unit-label {
-    margin-top: 12px;
-    font-size: 17px; font-weight: 800; color: var(--navy);
-  }
+    #siteHeader.visible {
+      transform: translateY(0);
+    }
 
-  /* ===== شريط الإنجاز ===== */
-  .progress-wrap {
-    max-width: 720px; margin: 64px auto 0; text-align: right;
-  }
-  .progress-head {
-    display: flex; justify-content: space-between; align-items: baseline;
-    margin-bottom: 12px;
-  }
-  .progress-head .title { font-size: 20px; font-weight: 800; color: var(--navy); }
-  .progress-head .value { font-size: 26px; font-weight: 900; color: var(--orange); }
-  .progress-track {
-    height: 18px; border-radius: 999px;
-    background: #E5E7EB; overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%; width: 0%;
-    background: linear-gradient(90deg, var(--orange), #FF9A3D);
-    border-radius: 999px;
-    transition: width 1.2s ease;
-  }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
 
-  /* ===== الفوتر — مستوحى من فوتر sajelni.artiatech.ly — روابط التواصل فقط ===== */
-  footer {
-    background: #fff;
-    color: #374151;
-    border-top: 1px solid #E8EDF3;
-    padding: 26px 20px 22px;
-  }
-  .footer-inner { max-width: 1200px; margin: 0 auto; }
-  .footer-top {
-    display: flex; justify-content: space-between; align-items: flex-start;
-    flex-wrap: wrap; gap: 16px;
-  }
-  .footer-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 18px; font-weight: 700; }
-  .footer-nav span, .footer-nav a {
-    color: #1F2A44;
-    font-size: 16px; padding: 0 4px;
-  }
-  .footer-nav a { text-decoration: underline; text-underline-offset: 4px; }
-  .footer-powered { text-align: left; }
-  .footer-powered p { font-size: 15px; color: #374151; }
-  .footer-powered p strong { color: #1F2A44; font-weight: 700; }
-  .footer-social {
-    display: flex; gap: 16px; margin-top: 10px;
-  }
-  .footer-social a { display: inline-flex; color: #6B7A90; }
-  .footer-social a:hover { color: var(--orange); }
-  .footer-social svg { width: 22px; height: 22px; }
-  .footer-divider { border: none; border-top: 1px solid #E8EDF3; margin: 20px 0 16px; }
-  .footer-copy {
-    text-align: center;
-    color: #8A96A8; font-size: 14px;
-  }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-  @media (max-width: 640px) {
-    .unit { width: 74px; }
-    .flip-card { font-size: 34px; }
-    .footer-top { flex-direction: column; }
-    .footer-powered { text-align: right; }
-  }
-</style>
+    .header-brand img {
+      height: 46px;
+      width: 46px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+      display: block;
+    }
+
+    .header-brand span {
+      font-weight: 700;
+      font-size: 20px;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    /* ===== الهيرو — كاروسيل صور كل 3 ثوان ===== */
+    .hero {
+      position: relative;
+      height: 85vh;
+      min-height: 560px;
+      overflow: hidden;
+    }
+
+    .hero .slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1.1s ease;
+    }
+
+    .hero .slide.active {
+      opacity: 1;
+    }
+
+    .hero .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(11, 31, 58, .88) 0%, rgba(11, 31, 58, .25) 45%, rgba(11, 31, 58, .15) 100%);
+    }
+
+    .hero .slide .word {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 20px;
+      font-size: clamp(40px, 6.5vw, 76px);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 6px 30px rgba(0, 0, 0, .65);
+    }
+
+    /* ===== زر سجل الآن في الهيرو ===== */
+    .hero-cta {
+      position: absolute;
+      z-index: 3;
+      bottom: 48px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--orange);
+      color: #fff;
+      font-family: 'Amiri', serif;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 12px 40px;
+      border-radius: 12px;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
+    }
+
+    .hero-cta:hover {
+      filter: brightness(1.08);
+    }
+
+    /* ===== عبارة الشعار ===== */
+    .slogan {
+      background: var(--navy);
+      padding: 90px 20px;
+      text-align: right;
+    }
+
+    .slogan-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .slogan .kicker {
+      color: var(--orange);
+      font-weight: 800;
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+
+    .slogan h2 {
+      font-size: clamp(30px, 5.5vw, 54px);
+      font-weight: 900;
+      line-height: 1.5;
+    }
+
+    .slogan h2 .orange {
+      color: var(--orange);
+    }
+
+
+/* هدا تعديللللل السكشن بعد العداد*/
+    .countdown-section .intro-title {
+      font-size: clamp(56px, 11vw, 96px);
+      line-height: 1.3;
+    }
+
+    .intro-lead {
+      font-size: clamp(22px, 4vw, 32px);
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .intro-small {
+      font-size: 16px;
+      color: #4B5563;
+      margin-top: 8px;
+    }
+
+    .stats-title {
+      font-size: 30px;
+      margin: 48px 0 20px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .stat {
+      flex: 1;
+      min-width: 0;
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 18px;
+      padding: 22px 8px;
+    }
+
+    .stat b {
+      display: block;
+      font-size: clamp(34px, 8vw, 56px);
+      color: var(--orange);
+    }
+
+    .stat[hidden] {
+      display: none;
+      
+    }
+      .stat b { height: 1.3em; line-height: 1.3em; overflow: hidden; }
+  .roll { display: block; }
+  .roll i { display: block; height: 1.3em; font-style: normal; }
+
+    /* ===== العد التنازلي ===== */
+    .countdown-section {
+      background: var(--white);
+      color: var(--navy);
+      padding: 80px 20px 90px;
+      text-align: center;
+    }
+
+    .countdown-section h2 {
+      font-family: 'Amiri', serif;
+      font-size: clamp(30px, 5vw, 48px);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .countdown-section .sub {
+      color: #4B5563;
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 44px;
+    }
+
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      direction: ltr;
+    }
+
+    .unit {
+      width: 132px;
+    }
+
+    /* بطاقات سكور تنقلب — نمط split-flap */
+    .flip-card {
+      display: block;
+      position: relative;
+      padding-bottom: 0.72em;
+      font-size: 56px;
+      line-height: 0.95;
+      perspective: 400px;
+      margin: 0 auto;
+      width: 1.8em;
+      border-radius: 0.15em;
+      box-shadow: 0 10px 30px rgba(11, 31, 58, .35);
+    }
+
+    .flip-card .card__top,
+    .flip-card .card__bottom,
+    .flip-card .card__back::before,
+    .flip-card .card__back::after {
+      display: block;
+      height: 0.72em;
+      color: #fff;
+      background: #0B1F3A;
+      padding: 0.25em 0.25em;
+      border-radius: 0.15em 0.15em 0 0;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+      width: 1.8em;
+      transform: translateZ(0);
+    }
+
+    .flip-card .card__bottom {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      border-top: solid 1px rgba(255, 255, 255, .25);
+      background: #12294D;
+      border-radius: 0 0 0.15em 0.15em;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .flip-card .card__bottom::after {
+      display: block;
+      margin-top: -0.72em;
+    }
+
+    .flip-card .card__back::before,
+    .flip-card .card__bottom::after {
+      content: attr(data-value);
+    }
+
+    .flip-card .card__back {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      left: 0;
+      pointer-events: none;
+    }
+
+    .flip-card .card__back::before {
+      position: relative;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .flip-card.flip .card__back::before {
+      animation: flipTop 0.3s cubic-bezier(.37, .01, .94, .35);
+      animation-fill-mode: both;
+      transform-origin: center bottom;
+    }
+
+    .flip-card.flip .card__back .card__bottom {
+      transform-origin: center top;
+      animation-fill-mode: both;
+      animation: flipBottom 0.6s cubic-bezier(.15, .45, .28, 1);
+    }
+
+    @keyframes flipTop {
+      0% {
+        transform: rotateX(0deg);
+        z-index: 2;
+      }
+
+      0%,
+      99% {
+        opacity: 0.99;
+      }
+
+      100% {
+        transform: rotateX(-90deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes flipBottom {
+
+      0%,
+      50% {
+        z-index: -1;
+        transform: rotateX(90deg);
+        opacity: 0;
+      }
+
+      51% {
+        opacity: 0.99;
+      }
+
+      100% {
+        opacity: 0.99;
+        transform: rotateX(0deg);
+        z-index: 5;
+      }
+    }
+
+    .unit-label {
+      margin-top: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    /* ===== شريط الإنجاز ===== */
+    .progress-wrap {
+      max-width: 720px;
+      margin: 64px auto 0;
+      text-align: right;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .progress-head .title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .progress-head .value {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--orange);
+    }
+
+    .progress-track {
+      height: 18px;
+      border-radius: 999px;
+      background: #E5E7EB;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--orange), #FF9A3D);
+      border-radius: 999px;
+      transition: width 1.2s ease;
+    }
+
+    /* ===== الفوتر — مستوحى من فوتر sajelni.artiatech.ly — روابط التواصل فقط ===== */
+    footer {
+      background: #fff;
+      color: #374151;
+      border-top: 1px solid #E8EDF3;
+      padding: 26px 20px 22px;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-weight: 700;
+    }
+
+    .footer-nav span,
+    .footer-nav a {
+      color: #1F2A44;
+      font-size: 16px;
+      padding: 0 4px;
+    }
+
+    .footer-nav a {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .footer-powered {
+      text-align: left;
+    }
+
+    .footer-powered p {
+      font-size: 15px;
+      color: #374151;
+    }
+
+    .footer-powered p strong {
+      color: #1F2A44;
+      font-weight: 700;
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .footer-social a {
+      display: inline-flex;
+      color: #6B7A90;
+    }
+
+    .footer-social a:hover {
+      color: var(--orange);
+    }
+
+    .footer-social svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .footer-divider {
+      border: none;
+      border-top: 1px solid #E8EDF3;
+      margin: 20px 0 16px;
+    }
+
+    .footer-copy {
+      text-align: center;
+      color: #8A96A8;
+      font-size: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .unit {
+        width: 74px;
+      }
+
+      .flip-card {
+        font-size: 34px;
+      }
+
+      .footer-top {
+        flex-direction: column;
+      }
+
+      .footer-powered {
+        text-align: right;
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<!-- الهيدر البرتقالي: يظهر بعد النزول وفوات صورة الهيرو -->
-<header id="siteHeader">
-  <div class="header-inner">
-    <div class="header-brand">
-      <img src="assets/logo.png" alt="OBBO — عبو" width="44" height="44">
-      <span>عبو للخدمات اللوجستية</span>
+  <!-- الهيدر البرتقالي: يظهر بعد النزول وفوات صورة الهيرو -->
+  <header id="siteHeader">
+    <div class="header-inner">
+      <div class="header-brand">
+        <img src="assets/logo.png" alt="OBBO — عبو" width="44" height="44">
+        <span>عبو للخدمات اللوجستية</span>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
-<!-- الهيرو: كاروسيل — كلمة واحدة على كل صورة كل 3 ثوان -->
-<section class="hero" id="hero">
-  <div class="slide active"><img src="assets/hero-truck.webp" srcset="assets/hero-truck-800.webp 800w, assets/hero-truck.webp 1600w" sizes="100vw" width="1600" height="1067" fetchpriority="high" decoding="async" alt="شاحنات عبو على الطريق الصحراوي"><div class="word">سجّل في عبو</div></div>
-  <div class="slide"><img src="assets/carousel-highway.webp" srcset="assets/carousel-highway-600.webp 600w, assets/carousel-highway.webp 1000w" sizes="100vw" width="1000" height="668" loading="lazy" decoding="async" alt="قافلة شاحنات على الطريق الصحراوي"><div class="word">سرعة</div></div>
-  <div class="slide"><img src="assets/carousel-loading.webp" srcset="assets/carousel-loading-600.webp 600w, assets/carousel-loading.webp 1000w" sizes="100vw" width="1000" height="561" loading="lazy" decoding="async" alt="تحميل بضائع في المستودع"><div class="word">عبي</div></div>
-  <div class="slide"><img src="assets/carousel-driver.webp" srcset="assets/carousel-driver-600.webp 600w, assets/carousel-driver.webp 1000w" sizes="100vw" width="1000" height="667" loading="lazy" decoding="async" alt="سائق أمام شاحنته"><div class="word">ثقة</div></div>
-  <div class="slide"><img src="assets/carousel-hub.webp" srcset="assets/carousel-hub-600.webp 600w, assets/carousel-hub.webp 1000w" sizes="100vw" width="1000" height="545" loading="lazy" decoding="async" alt="مركز لوجستي عند الفجر"><div class="word">اطلب</div></div>
-  <a class="hero-cta" href="register.html">سجّل الآن</a>
-</section>
+  <!-- الهيرو: كاروسيل — كلمة واحدة على كل صورة كل 3 ثوان -->
+  <section class="hero" id="hero">
+    <div class="slide active"><img src="assets/hero-truck.webp"
+        srcset="assets/hero-truck-800.webp 800w, assets/hero-truck.webp 1600w" sizes="100vw" width="1600" height="1067"
+        fetchpriority="high" decoding="async" alt="شاحنات عبو على الطريق الصحراوي">
+      <div class="word">سجّل في عبو</div>
+    </div>
+    <div class="slide"><img src="assets/carousel-highway.webp"
+        srcset="assets/carousel-highway-600.webp 600w, assets/carousel-highway.webp 1000w" sizes="100vw" width="1000"
+        height="668" loading="lazy" decoding="async" alt="قافلة شاحنات على الطريق الصحراوي">
+      <div class="word">سرعة</div>
+    </div>
+    <div class="slide"><img src="assets/carousel-loading.webp"
+        srcset="assets/carousel-loading-600.webp 600w, assets/carousel-loading.webp 1000w" sizes="100vw" width="1000"
+        height="561" loading="lazy" decoding="async" alt="تحميل بضائع في المستودع">
+      <div class="word">عبي</div>
+    </div>
+    <div class="slide"><img src="assets/carousel-driver.webp"
+        srcset="assets/carousel-driver-600.webp 600w, assets/carousel-driver.webp 1000w" sizes="100vw" width="1000"
+        height="667" loading="lazy" decoding="async" alt="سائق أمام شاحنته">
+      <div class="word">ثقة</div>
+    </div>
+    <div class="slide"><img src="assets/carousel-hub.webp"
+        srcset="assets/carousel-hub-600.webp 600w, assets/carousel-hub.webp 1000w" sizes="100vw" width="1000"
+        height="545" loading="lazy" decoding="async" alt="مركز لوجستي عند الفجر">
+      <div class="word">اطلب</div>
+    </div>
+    <a class="hero-cta" href="register.html">سجّل الآن</a>
+  </section>
 
-<!-- عبارة الشعار -->
-<section class="slogan">
-  <div class="slogan-inner">
-    <div class="kicker">قريباً..</div>
-    <h2>عبي عبوتك وانت ماشي<br><span class="orange">وعبي وانت جاي</span></h2>
-  </div>
-</section>
+  <!-- عبارة الشعار -->
+  <section class="slogan">
+    <div class="slogan-inner">
+      <div class="kicker">قريباً..</div>
+      <h2>عبي عبوتك وانت ماشي<br><span class="orange">وعبي وانت جاي</span></h2>
+    </div>
+  </section>
 
-<!-- العد التنازلي + الإنجاز -->
+  <!-- العد التنازلي + الإنجاز -->
 <section class="countdown-section">
-  <h2>الوقت المتوقع حتى الإطلاق</h2>
-  <p class="sub">الإطلاق قريباً — ترقّبوا</p>
-
-  <div class="countdown">
-    <div class="unit">
-      <div class="flip-card" id="card-days">
-        <b class="card__top">00</b>
-        <b class="card__bottom" data-value="00"></b>
-        <b class="card__back" data-value="00"><b class="card__bottom" data-value="00"></b></b>
-      </div>
-      <div class="unit-label">يوم</div>
-    </div>
-    <div class="unit">
-      <div class="flip-card" id="card-hours">
-        <b class="card__top">00</b>
-        <b class="card__bottom" data-value="00"></b>
-        <b class="card__back" data-value="00"><b class="card__bottom" data-value="00"></b></b>
-      </div>
-      <div class="unit-label">ساعة</div>
-    </div>
-    <div class="unit">
-      <div class="flip-card" id="card-mins">
-        <b class="card__top">00</b>
-        <b class="card__bottom" data-value="00"></b>
-        <b class="card__back" data-value="00"><b class="card__bottom" data-value="00"></b></b>
-      </div>
-      <div class="unit-label">دقيقة</div>
-    </div>
-    <div class="unit">
-      <div class="flip-card" id="card-secs">
-        <b class="card__top">00</b>
-        <b class="card__bottom" data-value="00"></b>
-        <b class="card__back" data-value="00"><b class="card__bottom" data-value="00"></b></b>
-      </div>
-      <div class="unit-label">ثانية</div>
-    </div>
+  <h2 class="intro-title">عبو</h2>
+  <p class="intro-lead">بضاعتك الكبيرة توصل وشاحنتك ماتطلعش فاضية.</p>
+  <p class="intro-small">تطبيق ليبي يربط التجار بأصحاب الشاحنات.</p>
+  <h3 class="stats-title">عبو الآن</h3>
+  <div class="stats" id="stats">
+    <div class="stat" data-key="traders"><b>0</b><span>تجار</span></div>
+    <div class="stat" data-key="drivers"><b>0</b><span>سائقون</span></div>
+    <div class="stat" data-key="active_orders"><b>0</b><span>طلبات نشطة</span></div>
   </div>
 
-  <div class="progress-wrap">
-    <div class="progress-head">
-      <span class="title">مدى الإنجاز</span>
-      <span class="value" id="progressValue">0%</span>
-    </div>
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
-  </div>
-</section>
-
-<!-- الفوتر — مستوحى من فوتر sajelni.artiatech.ly — روابط التواصل فقط -->
-<footer>
-  <div class="footer-inner">
-    <div class="footer-top">
-      <nav class="footer-nav">
-        <a href="https://www.artiatech.ly/p/about-us.html" target="_blank" rel="noopener">أرتياتك ستوديو</a>
-        <a href="privacy.html">سياسة الخصوصية</a>
-        <a href="terms.html">شروط الاستخدام</a>
-        <a href="delete-account.html">حذف الحساب</a>
-      </nav>
-      <div class="footer-powered">
-        <p>من تطوير وتشغيل <strong>أرتياتك ستوديو</strong></p>
-        <div class="footer-social">
-          <a href="https://artiatech.ly" aria-label="موقع استوديو آرتياتك" title="موقع استوديو آرتياتك">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>
-          </a>
-          <a href="https://youtube.com/@artiatechstudio" aria-label="يوتيوب استوديو آرتياتك" title="يوتيوب استوديو آرتياتك">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M10.5 9.8v4.4l4-2.2-4-2.2z" fill="currentColor" stroke="none"/></svg>
-          </a>
-          <a href="https://instagram.com/artiatechstudio" aria-label="إنستغرام استوديو آرتياتك" title="إنستغرام استوديو آرتياتك">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
-          </a>
-          <a href="https://facebook.com/artiatechstudio" aria-label="فيسبوك استوديو آرتياتك" title="فيسبوك استوديو آرتياتك">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 8h2.5V4.5H14A4.5 4.5 0 0 0 9.5 9v2.5H7V15h2.5v6H13v-6h2.6l.4-3.5h-3V9c0-.6.4-1 1-1z"/></svg>
-          </a>
+  <!-- الفوتر — مستوحى من فوتر sajelni.artiatech.ly — روابط التواصل فقط -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <nav class="footer-nav">
+          <a href="https://www.artiatech.ly/p/about-us.html" target="_blank" rel="noopener">أرتياتك ستوديو</a>
+          <a href="privacy.html">سياسة الخصوصية</a>
+          <a href="terms.html">شروط الاستخدام</a>
+          <a href="delete-account.html">حذف الحساب</a>
+        </nav>
+        <div class="footer-powered">
+          <p>من تطوير وتشغيل <strong>أرتياتك ستوديو</strong></p>
+          <div class="footer-social">
+            <a href="https://artiatech.ly" aria-label="موقع استوديو آرتياتك" title="موقع استوديو آرتياتك">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z" />
+              </svg>
+            </a>
+            <a href="https://youtube.com/@artiatechstudio" aria-label="يوتيوب استوديو آرتياتك"
+              title="يوتيوب استوديو آرتياتك">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="2.5" y="6" width="19" height="12" rx="3" />
+                <path d="M10.5 9.8v4.4l4-2.2-4-2.2z" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
+            <a href="https://instagram.com/artiatechstudio" aria-label="إنستغرام استوديو آرتياتك"
+              title="إنستغرام استوديو آرتياتك">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
+            <a href="https://facebook.com/artiatechstudio" aria-label="فيسبوك استوديو آرتياتك"
+              title="فيسبوك استوديو آرتياتك">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14 8h2.5V4.5H14A4.5 4.5 0 0 0 9.5 9v2.5H7V15h2.5v6H13v-6h2.6l.4-3.5h-3V9c0-.6.4-1 1-1z" />
+              </svg>
+            </a>
+          </div>
         </div>
       </div>
+      <hr class="footer-divider">
+      <p class="footer-copy">تطبيق عبو للخدمات اللوجستية — جميع الحقوق محفوظة © 2026</p>
     </div>
-    <hr class="footer-divider">
-    <p class="footer-copy">تطبيق عبو للخدمات اللوجستية — جميع الحقوق محفوظة © 2026</p>
-  </div>
-</footer>
+  </footer>
 
-<script>
-  // ============================================================
-  //  نسبة الإنجاز — غيّر هذا الرقم فقط (من 0 إلى 100)
-  //  PROGRESS: change this number only (0 - 100)
-  // ============================================================
-  const PROGRESS = 94;
+  <script>
+    // ============================================================
+    //  نسبة الإنجاز — غيّر هذا الرقم فقط (من 0 إلى 100)
+    //  PROGRESS: change this number only (0 - 100)
+    // ============================================================
+    const PROGRESS = 94;
 
-  // هدف داخلي للعد التنازلي — لا يُعرض تاريخه للزوار
-  const LAUNCH_DATE = new Date('2027-01-07T07:00:00+02:00');
+    // هدف داخلي للعد التنازلي — لا يُعرض تاريخه للزوار
+    const LAUNCH_DATE = new Date('2027-01-07T07:00:00+02:00');
 
-  // ---------- الكاروسيل: تبديل الصورة كل 3 ثوان ----------
-  const slides = document.querySelectorAll('.hero .slide');
-  let currentSlide = 0;
-  setInterval(() => {
-    slides[currentSlide].classList.remove('active');
-    currentSlide = (currentSlide + 1) % slides.length;
-    slides[currentSlide].classList.add('active');
-  }, 3000);
+    // ---------- الكاروسيل: تبديل الصورة كل 3 ثوان ----------
+    const slides = document.querySelectorAll('.hero .slide');
+    let currentSlide = 0;
+    setInterval(() => {
+      slides[currentSlide].classList.remove('active');
+      currentSlide = (currentSlide + 1) % slides.length;
+      slides[currentSlide].classList.add('active');
+    }, 3000);
 
-  // ---------- الهيدر البرتقالي: يظهر بعد فوات صورة الهيرو ----------
-  const header = document.getElementById('siteHeader');
-  const hero = document.getElementById('hero');
-  function onScroll() {
-    header.classList.toggle('visible', window.scrollY > hero.offsetHeight - 80);
-  }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-
-  // ---------- العد التنازلي ببطاقات سكور تنقلب (نمط split-flap) ----------
-  function makeUnit(cardId) {
-    var card = document.getElementById(cardId);
-    var top = card.querySelector('.card__top');
-    var bottom = card.querySelector('.card__bottom');
-    var back = card.querySelector('.card__back');
-    var backBottom = card.querySelector('.card__back .card__bottom');
-    var current = null;
-    return function update(val) {
-      val = ('0' + val).slice(-2);
-      if (val !== current) {
-        if (current !== null) {
-          back.setAttribute('data-value', current);
-          bottom.setAttribute('data-value', current);
-        }
-        current = val;
-        top.innerText = current;
-        backBottom.setAttribute('data-value', current);
-        card.classList.remove('flip');
-        void card.offsetWidth;
-        card.classList.add('flip');
-      }
-    };
-  }
-  var updateDays = makeUnit('card-days');
-  var updateHours = makeUnit('card-hours');
-  var updateMins = makeUnit('card-mins');
-  var updateSecs = makeUnit('card-secs');
-
-  function tick() {
-    var diff = LAUNCH_DATE - new Date();
-    if (diff <= 0) {
-      updateDays(0); updateHours(0); updateMins(0); updateSecs(0);
-      return;
+    // ---------- الهيدر البرتقالي: يظهر بعد فوات صورة الهيرو ----------
+    const header = document.getElementById('siteHeader');
+    const hero = document.getElementById('hero');
+    function onScroll() {
+      header.classList.toggle('visible', window.scrollY > hero.offsetHeight - 80);
     }
-    var totalSecs = Math.floor(diff / 1000);
-    updateDays(Math.floor(totalSecs / 86400));
-    updateHours(Math.floor((totalSecs % 86400) / 3600));
-    updateMins(Math.floor((totalSecs % 3600) / 60));
-    updateSecs(totalSecs % 60);
-  }
-  tick();
-  setInterval(tick, 1000);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
 
-  // ---------- شريط الإنجاز ----------
-  document.getElementById('progressValue').textContent = PROGRESS + '%';
-  requestAnimationFrame(() => {
-    document.getElementById('progressFill').style.width = PROGRESS + '%';
-  });
-</script>
+      // ---------- إحصائيات عبو ----------
+  const STATS_DOC = 'https://firestore.googleapis.com/v1/projects/obbo-6679c/databases/(default)/documents/config/public_stats';
+  const STATS_REFRESH = 'https://artiatech-obbo-api.netlify.app/.netlify/functions/publicStats';
+
+  async function readStats() {
+    const r = await fetch(STATS_DOC, { cache: 'no-store' });
+    if (!r.ok) throw new Error('stats ' + r.status);
+    return (await r.json()).fields || {};
+  }
+
+    function countUp(el, end) {
+    if (el.dataset.value === String(end)) return;
+    const from = Number(el.dataset.value || 0);
+    el.dataset.value = end;
+    const steps = Math.min(Math.abs(end - from), 30);
+    if (!steps) { el.textContent = end; return; }
+
+    const roll = document.createElement('div');
+    roll.className = 'roll';
+    for (let i = 0; i <= steps; i++) {
+      const item = document.createElement('i');
+      item.textContent = Math.round(from + (end - from) * i / steps);
+      roll.appendChild(item);
+    }
+    el.replaceChildren(roll);
+    roll.animate(
+      [{ transform: 'translateY(0)' }, { transform: 'translateY(-' + steps * 1.3 + 'em)' }],
+      { duration: 2500, easing: 'cubic-bezier(.25, .6, .2, 1)', fill: 'forwards' }
+    );
+  }
+
+  async function loadStats() {
+    try {
+      let stats = await readStats();
+      const updated = Date.parse((stats.updated_at || {}).timestampValue || 0);
+      if (!(Date.now() - updated < 60000)) {
+        try {
+          await fetch(STATS_REFRESH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+          stats = await readStats();
+        } catch (e) { console.warn(e); }
+      }
+      document.querySelectorAll('.stat').forEach(box => {
+        const field = stats[box.dataset.key] || {};
+        const value = Number(field.integerValue || field.doubleValue || 0);
+        box.hidden = !(value > 0);
+        countUp(box.querySelector('b'), value);
+      });
+    } catch (e) { console.warn(e); }
+  }
+
+  // أول ما يوصل الزائر للمربعات، وبعدها كل دقيقة
+  new IntersectionObserver((entries, observer) => {
+    if (!entries[0].isIntersecting) return;
+    observer.disconnect();
+    loadStats();
+    setInterval(loadStats, 60000);
+  }, { threshold: 0.4 }).observe(document.getElementById('stats'));
+
+    // ---------- شريط الإنجاز ----------
+    document.getElementById('progressValue').textContent = PROGRESS + '%';
+    requestAnimationFrame(() => {
+      document.getElementById('progressFill').style.width = PROGRESS + '%';
+    });
+  </script>
 </body>
+
 </html>
