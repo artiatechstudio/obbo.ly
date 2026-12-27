@@ -321,7 +321,7 @@ async function googleSignIn(useRedirect){
  btn.disabled=true;redirectBtn.disabled=true;btn.textContent='جارٍ المتابعة...';
  try{
   if(useRedirect){await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithRedirect(provider);return}
-  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithPopup(provider);
+  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithRedirect(provider);
  }catch(e){
   if(e&&e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')showMessage(window.ObboCommon.authErrorMessage(e),'error');
  }finally{googleBusy=false;btn.disabled=false;redirectBtn.disabled=false;btn.textContent='المتابعة باستخدام Google'}
