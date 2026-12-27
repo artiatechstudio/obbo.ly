@@ -552,6 +552,30 @@
   .footer-contact { text-align: center; }
   .footer-contact p { font-weight: 700; }   .footer-contact { order: 3; }  .footer-divider { border-top-color: rgba(255,255,255,.2); }
     .footer-contact { flex-basis: 100%; flex-direction: column; align-items: center; gap: 0; margin-top: 10px; }
+      .steps { max-width: 720px; margin: 0 auto; padding: 24px 20px 48px; display: grid; gap: 20px; }
+  .step { display: flex; align-items: center; gap: 16px; background: #fff; border: 1px solid #E8EDF3; border-radius: 24px; padding: 20px; box-shadow: 0 8px 24px rgba(11,31,58,.08); }
+  .step-icon { flex: 0 0 56px; height: 56px; border-radius: 50%; background: var(--orange); display: flex; align-items: center; justify-content: center; }
+  .step-icon svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .step h3 { font-size: 21px; color: var(--navy); line-height: 1.5; }
+  .step p { color: #4B5563; line-height: 1.7; margin-top: 4px; }
+    .steps { background: #fff; max-width: none; grid-template-columns: minmax(0, 680px); justify-content: center; }
+      .steps h2, .step h3 { color: var(--navy); }
+  .step { border: 2px solid var(--navy); box-shadow: 0 10px 28px rgba(11,31,58,.30); }
+    .steps { grid-template-columns: repeat(3, minmax(0, 300px)); align-items: stretch; }
+  .steps h2 { grid-column: 1 / -1; }
+  .step { flex-direction: column; justify-content: flex-start; text-align: center; }
+  .step-icon { flex: 0 0 auto; width: 56px; }
+  @media (max-width: 760px) {
+    .steps { grid-template-columns: minmax(0, 420px); }
+  }
+    .step { transition: transform .3s ease, box-shadow .3s ease; }
+  .step:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(11,31,58,.40); }
+  .step-icon { transition: transform .3s ease; }
+  .step:hover .step-icon { transform: scale(1.15) rotate(-6deg); }
+    .steps::before {
+    content: ""; grid-column: 1 / -1; justify-self: center;
+    width: 100%; height: 1px;
+    background: rgba(11,31,58,.3);  }
   </style>
 </head>
 
@@ -597,14 +621,6 @@
     <a class="hero-cta" href="register.html">سجّل الآن</a>
   </section>
 
-  <!-- عبارة الشعار -->
-  <section class="slogan">
-    <div class="slogan-inner">
-      <div class="kicker">قريباً..</div>
-      <h2>عبي عبوتك وانت ماشي<br><span class="orange">وعبي وانت جاي</span></h2>
-    </div>
-  </section>
-
   <!-- العد التنازلي + الإنجاز -->
 <section class="countdown-section">
   <h2 class="intro-title">عبو</h2>
@@ -617,6 +633,38 @@
     <div class="stat" data-key="active_orders"><b>0</b><span>طلبات نشطة</span></div>
   </div>
 </section>
+<!-- بطاقات: التاجر، السائق، الثقة والتواصل -->
+ <section class="steps">
+    <h2 class="stats-title" style="text-align:center; margin:0">ليش عبو؟</h2>
+  <div class="step">
+    <div class="step-icon">
+      <svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18M5 9v11h14V9M9 20v-6h6v6"/></svg>
+    </div>
+    <div>
+      <h3>هل أنت تاجر؟ معنا بضاعتك ستتحرك</h3>
+      <p>انشر طلبيتك مرة واحدة، واستقبل عروض السائقين وقارن السعر واختر الأنسب، ثم تابع الشحنة حتى التسليم.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-icon">
+      <svg viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    </div>
+    <div>
+      <h3>هل أنت سائق؟ معنا شاحنتك لن تمشي فارغة</h3>
+      <p>شاهد الطلبيات المعروضة، قدم عرضك أو اقبل سعر التاجر، واعمل على رحلات واضحة من القبول حتى التسليم.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5zM8.500 12l2.500 2.500 4.500-5"/></svg>
+    </div>
+    <div>
+      <h3>ثقة وتواصل داخل التطبيق</h3>
+      <p>توثيق للحسابات والشاحنات، مكالمات صوتية داخل التطبيق، وتتبع حي لموقع الشحنة.</p>
+    </div>
+  </div>
+</section>
+
   <!-- الفوتر — مستوحى من فوتر sajelni.artiatech.ly — روابط التواصل فقط -->
   <footer>
     <div class="footer-inner">
