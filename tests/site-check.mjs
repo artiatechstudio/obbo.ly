@@ -52,7 +52,7 @@ const checks = [
   ['register.html', 'cancelled===false', true],
   ['delete-account.html', 'cancelled===false', true],
   ['privacy.html', 'سجلات الرحلات والمحفظة خمس سنوات', true],
-  ['privacy.html', 'سجلات المكالمات والإشعارات تسعين يوماً', true],
+  ['privacy.html', 'سجلات الإشعارات تسعين يوماً', true],
   ['privacy.html', 'وثائق التوثيق حتى الحذف', true],
   ['privacy.html', 'النسخ الاحتياطية ثلاثين يوماً', true],
   ['privacy.html', 'Artiatech Studio', false],
