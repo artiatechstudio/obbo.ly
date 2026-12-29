@@ -10,10 +10,12 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 let selectedRole='', currentUser=null, currentData=null;
 const message=document.getElementById('message'),loadingView=document.getElementById('loadingView'),consentView=document.getElementById('consentView'),loginView=document.getElementById('loginView'),verifyEmailView=document.getElementById('verifyEmailView'),accountView=document.getElementById('accountView');
 // بوابة إطلاق البريد: تبقى مغلقة حتى تُنشر قواعد Firestore
-// والدوال ويُفرض email_verified عند الخادم ويُفعَّل مزود
+// والدوال ويُفرض email_verified (أُلغي فرضه؛ التأكيد اختياري) عند الخادم ويُفعَّل مزود
 // Email/Password، حتى لا تُنشأ حسابات Auth يتيمة بلا ملف.
 // ترتيب الفتح: القواعد أولاً، ثم الدوال، ثم المزود والواجهة.
 const EMAIL_AUTH_ENABLED=false;
+async function appCheckHeader(){try{if(!appCheck)return{};const r=await appCheck.getToken();return r&&r.token?{'X-Firebase-AppCheck':r.token}:{};}catch(e){return{};}}
+const RECAPTCHA_SITE_KEY='';let appCheck=null;try{if(RECAPTCHA_SITE_KEY&&firebase.appCheck){appCheck=firebase.appCheck();appCheck.activate(RECAPTCHA_SITE_KEY,true);}}catch(e){appCheck=null;} // مفتاح reCAPTCHA v3 العام: يُملأ بعد إنشائه مجانًا لنطاق obbo.ly وتسجيله في Firebase App Check فيُفعَّل App Check تلقائيًا ويُبعث رمزه مع نداءات الخادم
 let loadingWatchdog=null;function startLoadingWatchdog(){clearTimeout(loadingWatchdog);document.getElementById('loadingTimeout').classList.add('hidden');loadingWatchdog=setTimeout(()=>{if(!loadingView.classList.contains('hidden')){document.getElementById('loadingTimeout').classList.remove('hidden');showMessage('تأخر تجهيز صفحة التسجيل. راجع اتصال الإنترنت ثم أعد تحميل الصفحة، وإن استمر التعليق فافتحها في متصفح الجهاز لا داخل تطبيق تواصل.','error')}},12000)}
 startLoadingWatchdog();function showOnly(view){[loadingView,consentView,loginView,verifyEmailView,accountView].forEach(v=>v.classList.toggle('hidden',v!==view));if(view===loadingView)startLoadingWatchdog();else if(loadingWatchdog){clearTimeout(loadingWatchdog);loadingWatchdog=null}if(view===consentView)syncConsentButton()}
 const PRIVACY_VERSION=4;
@@ -69,7 +71,7 @@ async function uploadImage(file,kind){
  const token=await user.getIdToken();
  const form=new FormData();form.append('file',compressed,'image.jpg');form.append('kind',kind);
  let response;
- try{response=await window.ObboCommon.fetchWithTimeout('https://artiatech-obbo-api.netlify.app/.netlify/functions/uploadImage',{method:'POST',headers:{Authorization:'Bearer '+token},body:form},90000)}
+ try{response=await window.ObboCommon.fetchWithTimeout('https://artiatech-obbo-api.netlify.app/.netlify/functions/uploadImage',{method:'POST',headers:{...(await appCheckHeader()),Authorization:'Bearer '+token},body:form},90000)}
  catch(e){throw new Error(e&&e.name==='AbortError'?'انتهت مهلة رفع الصورة بسبب بطء الاتصال. أعد المحاولة، ولن تُرفع الصور التي نجح رفعها من قبل من جديد.':'تعذر رفع الصورة. راجع اتصال الإنترنت ثم أعد المحاولة.')}
  let data=null;try{data=await response.json()}catch(_){data=null}
  if(!response.ok||!data||!data.success||!data.url){
@@ -92,7 +94,7 @@ async function accountDeletionRequest(action,expectedUid){
  const token=await user.getIdToken();
  let response;
  try{
-  response=await window.ObboCommon.fetchWithTimeout(ACCOUNT_DELETION_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,source:'website'})},30000);
+  response=await window.ObboCommon.fetchWithTimeout(ACCOUNT_DELETION_URL,{method:'POST',headers:{...(await appCheckHeader()),Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,source:'website'})},30000);
  }catch(_){throw new Error('تعذّر الاتصال. تحقق من الإنترنت ثم حاول مرة أخرى.');}
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
@@ -113,7 +115,7 @@ async function userAccessRequest(action,extra,expectedUid){
  const token=await user.getIdToken();
  let response;
  try{
-  response=await window.ObboCommon.fetchWithTimeout(USER_ACCESS_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,...(extra||{})})},30000);
+  response=await window.ObboCommon.fetchWithTimeout(USER_ACCESS_URL,{method:'POST',headers:{...(await appCheckHeader()),Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,...(extra||{})})},30000);
  }catch(_){throw new Error('تعذّر الاتصال. تحقق من الإنترنت ثم حاول مرة أخرى.');}
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
@@ -145,7 +147,7 @@ async function registerAccountRequest(body,expectedUid){
  const token=await user.getIdToken();
  let response;
  try{
-  response=await window.ObboCommon.fetchWithTimeout(REGISTER_ACCOUNT_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(registerBodyWithKey(body))},60000);
+  response=await window.ObboCommon.fetchWithTimeout(REGISTER_ACCOUNT_URL,{method:'POST',headers:{...(await appCheckHeader()),Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(registerBodyWithKey(body))},60000);
  }catch(_){throw new Error('تعذّر الاتصال لإكمال التسجيل. تحقق من الإنترنت ثم حاول مرة أخرى؛ إعادة الإرسال آمنة ولن يتكرر حسابك.');}
  let data=null;
  try{data=await response.json();}catch(_){data=null;}
@@ -232,7 +234,7 @@ document.getElementById('emailAuthForm').addEventListener('submit',async e=>{
   if(creating){
    const cred=await auth.createUserWithEmailAndPassword(email,password);
    await cred.user.sendEmailVerification();
-   showMessage('أُنشئ حسابك وأرسلنا رسالة تحقق إلى بريدك. أكّد البريد من الرسالة ثم تابع.','success');
+   showMessage('أُنشئ حسابك وأرسلنا رسالة تحقق إلى بريدك. تأكيد البريد اختياري، ويمكنك إكمال التسجيل الآن.','success');
   }else{
    await auth.signInWithEmailAndPassword(email,password);
   }
@@ -358,9 +360,9 @@ async function routeCurrentUser(){
  const user=auth.currentUser;
  if(!user){showOnly(loginView);return}
  const isPasswordUser=(user.providerData||[]).some(p=>p.providerId==='password');
- if(isPasswordUser&&!user.emailVerified){
+ { // تأكيد البريد اختياري: لا يمنع إكمال التسجيل؛ تنبيه اختياري في الحساب مع إعادة إرسال
   document.getElementById('verifyEmailAddress').textContent=user.email||'';
-  showOnly(verifyEmailView);return;
+  const ov=document.getElementById('optionalVerifyBanner');if(ov)ov.hidden=!(isPasswordUser&&!user.emailVerified);
  }
  await loadAccount(user);
 }
@@ -1180,6 +1182,8 @@ async function runRouting(user){
   }
  }
 }
+const optionalVerifyBtn=document.getElementById('optionalVerifyBtn');if(optionalVerifyBtn)optionalVerifyBtn.addEventListener('click',()=>showOnly(verifyEmailView));
+const verifySkipBtn=document.getElementById('verifySkipBtn');if(verifySkipBtn)verifySkipBtn.addEventListener('click',()=>runRouting(auth.currentUser));
 auth.onAuthStateChanged(user=>{
  if(routing){queuedAuthUser=user;return}
  runRouting(user);
