@@ -51,7 +51,7 @@ const checks = [
   ['register.html', 'id="authPasswordConfirm"', true],
   ['assets/register.js', 'createUserWithEmailAndPassword', true],
   ['assets/register.js', 'sendEmailVerification', true],
-  ['assets/register.js', 'EMAIL_AUTH_ENABLED=false', true],
+  ['assets/register.js', 'EMAIL_AUTH_ENABLED=true', true],
   ['assets/register.js', 'showOnly(verifyEmailView);return;', false],
   ['assets/register.js', 'optionalVerifyBanner', true],
   ['assets/register.js', 'RECAPTCHA_SITE_KEY', true],
