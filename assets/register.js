@@ -8,7 +8,6 @@ const auth=firebase.auth(),db=firebase.firestore(),provider=new firebase.auth.Go
 provider.setCustomParameters({prompt:'select_account'});
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
 let selectedRole='', currentUser=null, currentData=null;
-const message=document.getElementById('message'),loadingView=document.getElementById('loadingView'),consentView=document.getElementById('consentView'),loginView=document.getElementById('loginView'),verifyEmailView=document.getElementById('verifyEmailView'),accountView=document.getElementById('accountView');
 // بوابة إطلاق البريد: تبقى مغلقة حتى تُنشر قواعد Firestore
 // والدوال ويُفرض email_verified (أُلغي فرضه؛ التأكيد اختياري) عند الخادم ويُفعَّل مزود
 // Email/Password، حتى لا تُنشأ حسابات Auth يتيمة بلا ملف.
@@ -17,7 +16,6 @@ const EMAIL_AUTH_ENABLED=true;
 async function appCheckHeader(){try{if(!appCheck)return{};const r=await appCheck.getToken();return r&&r.token?{'X-Firebase-AppCheck':r.token}:{};}catch(e){return{};}}
 const RECAPTCHA_SITE_KEY='6LenTlQuAAAAAJz8XFSIaNCLpCQpATXsEVRy8lgy';let appCheck=null;try{if(RECAPTCHA_SITE_KEY&&firebase.appCheck){appCheck=firebase.appCheck();appCheck.activate(RECAPTCHA_SITE_KEY,true);}}catch(e){appCheck=null;} // مفتاح reCAPTCHA v3 العام: يُملأ بعد إنشائه مجانًا لنطاق obbo.ly وتسجيله في Firebase App Check فيُفعَّل App Check تلقائيًا ويُبعث رمزه مع نداءات الخادم
 let loadingWatchdog=null;function startLoadingWatchdog(){clearTimeout(loadingWatchdog);document.getElementById('loadingTimeout').classList.add('hidden');loadingWatchdog=setTimeout(()=>{if(!loadingView.classList.contains('hidden')){document.getElementById('loadingTimeout').classList.remove('hidden');showMessage('تأخر تجهيز صفحة التسجيل. راجع اتصال الإنترنت ثم أعد تحميل الصفحة، وإن استمر التعليق فافتحها في متصفح الجهاز لا داخل تطبيق تواصل.','error')}},12000)}
-startLoadingWatchdog();function showOnly(view){[loadingView,consentView,loginView,verifyEmailView,accountView].forEach(v=>v.classList.toggle('hidden',v!==view));if(view===loadingView)startLoadingWatchdog();else if(loadingWatchdog){clearTimeout(loadingWatchdog);loadingWatchdog=null}if(view===consentView)syncConsentButton()}
 const PRIVACY_VERSION=4;
 // موافقة الخصوصية شرط استمرار في هذه الجلسة وحدها ولا تُحفظ
 // في الجهاز ولا عند الخادم: تُطلب عند كل فتح جديد للصفحة،
@@ -233,8 +231,6 @@ document.getElementById('emailAuthForm').addEventListener('submit',async e=>{
   await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   if(creating){
    const cred=await auth.createUserWithEmailAndPassword(email,password);
-   await cred.user.sendEmailVerification();
-   showMessage('أُنشئ حسابك وأرسلنا رسالة تحقق إلى بريدك. تأكيد البريد اختياري، ويمكنك إكمال التسجيل الآن.','success');
   }else{
    await auth.signInWithEmailAndPassword(email,password);
   }
@@ -255,20 +251,6 @@ document.getElementById('forgotPasswordBtn').addEventListener('click',async()=>{
   showMessage(window.ObboCommon.authErrorMessage(err,'تعذر إرسال رسالة تعيين كلمة السر. راجع البريد ثم أعد المحاولة.'),'error');
  }finally{emailAuthBusy=false}
 });
-document.getElementById('verifyEmailCheckBtn').addEventListener('click',async()=>{
- const user=auth.currentUser;if(!user){showOnly(loginView);return}
- try{
-  await user.reload();
-  if(auth.currentUser&&auth.currentUser.emailVerified){await routeCurrentUser()}
-  else showMessage('لم يظهر تأكيد بريدك بعد. افتح رابط التحقق في الرسالة ثم اضغط «تحققت، تابع».','error');
- }catch(err){showMessage(safeError(err,'تعذر التحقق من تأكيد البريد. راجع الاتصال ثم أعد المحاولة.'),'error')}
-});
-document.getElementById('verifyEmailResendBtn').addEventListener('click',async()=>{
- const user=auth.currentUser;if(!user){showOnly(loginView);return}
- try{await user.sendEmailVerification();showMessage('أعدنا إرسال رسالة التحقق إلى بريدك.','success')}
- catch(err){showMessage(window.ObboCommon.authErrorMessage(err,'تعذر إعادة إرسال رسالة التحقق. انتظر قليلاً ثم أعد المحاولة.'),'error')}
-});
-document.getElementById('verifyEmailLogoutBtn').addEventListener('click',async()=>{try{await auth.signOut()}catch(_){}location.reload()});
 syncEmailAuthMode();syncEmailAuthGate();
 let loggingOut=false;async function logoutAndReload(){if(loggingOut)return;loggingOut=true;accountNotice=editingComplete?'حُفظت تعديلاتك بنجاح.':'';justCompleted=!editingComplete;editingComplete=false;clearDraft();await draftPhotoClear();if(currentData&&currentData.is_complete===true)renderAccountSummary();privacyConsentGiven=false;try{localStorage.removeItem(CONSENT_KEY);}catch(_){}try{await auth.signOut()}catch(_){}location.reload()}
 document.getElementById('logoutBtn').addEventListener('click',logoutAndReload);
@@ -359,11 +341,6 @@ async function routeCurrentUser(){
  if(!privacyAccepted()){showOnly(consentView);return}
  const user=auth.currentUser;
  if(!user){showOnly(loginView);return}
- const isPasswordUser=(user.providerData||[]).some(p=>p.providerId==='password');
- { // تأكيد البريد اختياري: لا يمنع إكمال التسجيل؛ تنبيه اختياري في الحساب مع إعادة إرسال
-  document.getElementById('verifyEmailAddress').textContent=user.email||'';
-  const ov=document.getElementById('optionalVerifyBanner');if(ov)ov.hidden=!(isPasswordUser&&!user.emailVerified);
- }
  await loadAccount(user);
 }
 async function loadAccount(user){showOnly(loadingView);
@@ -1182,8 +1159,6 @@ async function runRouting(user){
   }
  }
 }
-const optionalVerifyBtn=document.getElementById('optionalVerifyBtn');if(optionalVerifyBtn)optionalVerifyBtn.addEventListener('click',()=>showOnly(verifyEmailView));
-const verifySkipBtn=document.getElementById('verifySkipBtn');if(verifySkipBtn)verifySkipBtn.addEventListener('click',()=>runRouting(auth.currentUser));
 auth.onAuthStateChanged(user=>{
  if(routing){queuedAuthUser=user;return}
  runRouting(user);
