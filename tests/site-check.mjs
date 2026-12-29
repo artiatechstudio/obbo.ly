@@ -52,7 +52,7 @@ const checks = [
   ['assets/register.js', 'createUserWithEmailAndPassword', true],
   ['assets/register.js', 'sendEmailVerification', true],
   ['assets/register.js', 'EMAIL_AUTH_ENABLED=false', true],
-  ['register.html', 'اختر نوع حسابك', true],
+  ['assets/register.js', 'اختر نوع حسابك', true],
   ['register.html', 'href="assets/register.css"', true],
   ['register.html', 'src="assets/register.js"', true],
   ['register.html', 'الاسم الرباعي', false], ['assets/register.js', 'الاسم الرباعي', false],
