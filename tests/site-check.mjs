@@ -46,16 +46,18 @@ const read = (page) => readFileSync(join(root, page), 'utf8');
 const checks = [
   ['index.html', 'const PROGRESS = 94;', true],
   ['index.html', "2027-01-07T07:00:00+02:00", true], ['index.html', '7 يناير 2027', false],
-  ['register.html', 'registerAccount', true],
+  ['assets/register.js', 'registerAccount', true],
   ['register.html', 'id="emailAuthForm"', true],
   ['register.html', 'id="authPasswordConfirm"', true],
-  ['register.html', 'createUserWithEmailAndPassword', true],
-  ['register.html', 'sendEmailVerification', true],
-  ['register.html', 'EMAIL_AUTH_ENABLED=false', true],
-  ['register.html', 'اختر نوع حسابك', true],
-  ['register.html', 'الاسم الرباعي', false],
-  ['register.html', 'أربع كلمات', false],
-  ['register.html', 'cancelled===false', true],
+  ['assets/register.js', 'createUserWithEmailAndPassword', true],
+  ['assets/register.js', 'sendEmailVerification', true],
+  ['assets/register.js', 'EMAIL_AUTH_ENABLED=false', true],
+  ['assets/register.js', 'اختر نوع حسابك', true],
+  ['register.html', 'href="assets/register.css"', true],
+  ['register.html', 'src="assets/register.js"', true],
+  ['register.html', 'الاسم الرباعي', false], ['assets/register.js', 'الاسم الرباعي', false],
+  ['register.html', 'أربع كلمات', false], ['assets/register.js', 'أربع كلمات', false],
+  ['assets/register.js', 'cancelled===false', true],
   ['delete-account.html', 'cancelled===false', true],
   ['privacy.html', 'سجلات الرحلات والمحفظة خمس سنوات', true],
   ['privacy.html', 'سجلات الإشعارات تسعين يوماً', true],
@@ -71,7 +73,7 @@ for (const [page, needle, wanted] of checks) {
   }
 }
 const forbidden = 'عم' + 'ولة';
-for (const page of pages) {
+for (const page of [...pages, 'assets/register.css', 'assets/register.js']) {
   if (read(page).includes(forbidden)) {
     console.error(`${page}: forbidden word present`);
     failures++;
