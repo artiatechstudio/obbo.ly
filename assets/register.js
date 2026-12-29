@@ -13,7 +13,7 @@ const message=document.getElementById('message'),loadingView=document.getElement
 // والدوال ويُفرض email_verified (أُلغي فرضه؛ التأكيد اختياري) عند الخادم ويُفعَّل مزود
 // Email/Password، حتى لا تُنشأ حسابات Auth يتيمة بلا ملف.
 // ترتيب الفتح: القواعد أولاً، ثم الدوال، ثم المزود والواجهة.
-const EMAIL_AUTH_ENABLED=false;
+const EMAIL_AUTH_ENABLED=true;
 async function appCheckHeader(){try{if(!appCheck)return{};const r=await appCheck.getToken();return r&&r.token?{'X-Firebase-AppCheck':r.token}:{};}catch(e){return{};}}
 const RECAPTCHA_SITE_KEY='';let appCheck=null;try{if(RECAPTCHA_SITE_KEY&&firebase.appCheck){appCheck=firebase.appCheck();appCheck.activate(RECAPTCHA_SITE_KEY,true);}}catch(e){appCheck=null;} // مفتاح reCAPTCHA v3 العام: يُملأ بعد إنشائه مجانًا لنطاق obbo.ly وتسجيله في Firebase App Check فيُفعَّل App Check تلقائيًا ويُبعث رمزه مع نداءات الخادم
 let loadingWatchdog=null;function startLoadingWatchdog(){clearTimeout(loadingWatchdog);document.getElementById('loadingTimeout').classList.add('hidden');loadingWatchdog=setTimeout(()=>{if(!loadingView.classList.contains('hidden')){document.getElementById('loadingTimeout').classList.remove('hidden');showMessage('تأخر تجهيز صفحة التسجيل. راجع اتصال الإنترنت ثم أعد تحميل الصفحة، وإن استمر التعليق فافتحها في متصفح الجهاز لا داخل تطبيق تواصل.','error')}},12000)}
