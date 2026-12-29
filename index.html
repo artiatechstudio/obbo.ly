@@ -1,833 +1,204 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>عبو - منصة النقل اللوجستي</title>
-  <meta name="description" content="عبو - منصة النقل اللوجستي تربط التجار بأصحاب الشاحنات في ليبيا.">
-    <link rel="canonical" href="https://obbo.ly/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="OBBO — عبو">
-  <meta property="og:title" content="عبو - منصة النقل اللوجستي">
-  <meta property="og:description" content="عبو - منصة النقل اللوجستي تربط التجار بأصحاب الشاحنات في ليبيا.">
-  <meta property="og:url" content="https://obbo.ly/">
-  <meta property="og:image" content="https://obbo.ly/assets/logo.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="عبو - منصة النقل اللوجستي">
-  <meta name="twitter:description" content="عبو - منصة النقل اللوجستي تربط التجار بأصحاب الشاحنات في ليبيا.">
-  <meta name="twitter:image" content="https://obbo.ly/assets/logo.png">
-  <link rel="icon" href="assets/logo.png">
-  <link rel="preload" as="image" href="assets/hero-truck.webp"
-    imagesrcset="assets/hero-truck-800.webp 800w, assets/hero-truck.webp 1600w" imagesizes="100vw" fetchpriority="high">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --navy: #0B1F3A;
-      --orange: #FF7A00;
-      --white: #FFFFFF;
-      --grey: #F3F4F6;
-      --text: #111827;
-    }
-
-    *,
-    *::before,
-    *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: 'Amiri', serif;
-      background: var(--navy);
-      color: var(--white);
-      overflow-x: hidden;
-    }
-
-    /* ===== الهيدر البرتقالي — يظهر عند النزول وفوات صورة الهيرو ===== */
-    #siteHeader {
-      position: fixed;
-      top: 0;
-      right: 0;
-      left: 0;
-      z-index: 100;
-      background: var(--orange);
-      transform: translateY(-110%);
-      transition: transform .45s ease;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, .35);
-    }
-
-    #siteHeader.visible {
-      transform: translateY(0);
-    }
-
-    .header-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 10px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .header-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .header-brand img {
-      height: 46px;
-      width: 46px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
-      display: block;
-    }
-
-    .header-brand span {
-      font-weight: 700;
-      font-size: 20px;
-      color: #fff;
-      line-height: 1.2;
-    }
-
-    /* ===== الهيرو — كاروسيل صور كل 3 ثوان ===== */
-    .hero {
-      position: relative;
-      height: 85vh;
-      min-height: 560px;
-      overflow: hidden;
-    }
-
-    .hero .slide {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      transition: opacity 1.1s ease;
-    }
-
-    .hero .slide.active {
-      opacity: 1;
-    }
-
-    .hero .slide img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .hero::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to top, rgba(11, 31, 58, .88) 0%, rgba(11, 31, 58, .25) 45%, rgba(11, 31, 58, .15) 100%);
-    }
-
-    .hero .slide .word {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 0 20px;
-      font-size: clamp(40px, 6.5vw, 76px);
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 6px 30px rgba(0, 0, 0, .65);
-    }
-
-    /* ===== زر سجل الآن في الهيرو ===== */
-    .hero-cta {
-      position: absolute;
-      z-index: 3;
-      bottom: 48px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--orange);
-      color: #fff;
-      font-family: 'Amiri', serif;
-      font-size: 22px;
-      font-weight: 700;
-      padding: 12px 40px;
-      border-radius: 12px;
-      text-decoration: none;
-      white-space: nowrap;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, .35);
-    }
-
-    .hero-cta:hover {
-      filter: brightness(1.08);
-    }
-
-    /* ===== عبارة الشعار ===== */
-    .slogan {
-      background: var(--navy);
-      padding: 90px 20px;
-      text-align: right;
-    }
-
-    .slogan-inner {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    .slogan .kicker {
-      color: var(--orange);
-      font-weight: 800;
-      font-size: 18px;
-      margin-bottom: 14px;
-    }
-
-    .slogan h2 {
-      font-size: clamp(30px, 5.5vw, 54px);
-      font-weight: 900;
-      line-height: 1.5;
-    }
-
-    .slogan h2 .orange {
-      color: var(--orange);
-    }
-
-
-/* هدا تعديللللل السكشن بعد العداد*/
-    .countdown-section .intro-title {
-      font-size: clamp(56px, 11vw, 96px);
-      line-height: 1.3;
-    }
-
-    .intro-lead {
-      font-size: clamp(22px, 4vw, 32px);
-      font-weight: 700;
-      line-height: 1.6;
-    }
-
-    .intro-small {
-      font-size: 16px;
-      color: #4B5563;
-      margin-top: 8px;
-    }
-
-    .stats-title {
-      font-size: 30px;
-      margin: 48px 0 20px;
-    }
-
-    .stats {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    .stat {
-      flex: 1;
-      min-width: 0;
-      background: var(--navy);
-      color: var(--white);
-      border-radius: 18px;
-      padding: 22px 8px;
-    }
-
-    .stat b {
-      display: block;
-      font-size: clamp(34px, 8vw, 56px);
-      color: var(--orange);
-    }
-
-    .stat[hidden] {
-      display: none;
-      
-    }
-      .stat b { height: 1.3em; line-height: 1.3em; overflow: hidden; }
-  .roll { display: block; }
-  .roll i { display: block; height: 1.3em; font-style: normal; }
-
-    /* ===== العد التنازلي ===== */
-    .countdown-section {
-      background: var(--white);
-      color: var(--navy);
-      padding: 80px 20px 90px;
-      text-align: center;
-    }
-
-    .countdown-section h2 {
-      font-family: 'Amiri', serif;
-      font-size: clamp(30px, 5vw, 48px);
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .countdown-section .sub {
-      color: #4B5563;
-      font-size: 17px;
-      font-weight: 600;
-      margin-bottom: 44px;
-    }
-
-    .countdown {
-      display: flex;
-      justify-content: center;
-      gap: 18px;
-      flex-wrap: wrap;
-      direction: ltr;
-    }
-
-    .unit {
-      width: 132px;
-    }
-
-    /* بطاقات سكور تنقلب — نمط split-flap */
-    .flip-card {
-      display: block;
-      position: relative;
-      padding-bottom: 0.72em;
-      font-size: 56px;
-      line-height: 0.95;
-      perspective: 400px;
-      margin: 0 auto;
-      width: 1.8em;
-      border-radius: 0.15em;
-      box-shadow: 0 10px 30px rgba(11, 31, 58, .35);
-    }
-
-    .flip-card .card__top,
-    .flip-card .card__bottom,
-    .flip-card .card__back::before,
-    .flip-card .card__back::after {
-      display: block;
-      height: 0.72em;
-      color: #fff;
-      background: #0B1F3A;
-      padding: 0.25em 0.25em;
-      border-radius: 0.15em 0.15em 0 0;
-      backface-visibility: hidden;
-      transform-style: preserve-3d;
-      width: 1.8em;
-      transform: translateZ(0);
-    }
-
-    .flip-card .card__bottom {
-      position: absolute;
-      top: 50%;
-      left: 0;
-      border-top: solid 1px rgba(255, 255, 255, .25);
-      background: #12294D;
-      border-radius: 0 0 0.15em 0.15em;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    .flip-card .card__bottom::after {
-      display: block;
-      margin-top: -0.72em;
-    }
-
-    .flip-card .card__back::before,
-    .flip-card .card__bottom::after {
-      content: attr(data-value);
-    }
-
-    .flip-card .card__back {
-      position: absolute;
-      top: 0;
-      height: 100%;
-      left: 0;
-      pointer-events: none;
-    }
-
-    .flip-card .card__back::before {
-      position: relative;
-      z-index: -1;
-      overflow: hidden;
-    }
-
-    .flip-card.flip .card__back::before {
-      animation: flipTop 0.3s cubic-bezier(.37, .01, .94, .35);
-      animation-fill-mode: both;
-      transform-origin: center bottom;
-    }
-
-    .flip-card.flip .card__back .card__bottom {
-      transform-origin: center top;
-      animation-fill-mode: both;
-      animation: flipBottom 0.6s cubic-bezier(.15, .45, .28, 1);
-    }
-
-    @keyframes flipTop {
-      0% {
-        transform: rotateX(0deg);
-        z-index: 2;
-      }
-
-      0%,
-      99% {
-        opacity: 0.99;
-      }
-
-      100% {
-        transform: rotateX(-90deg);
-        opacity: 0;
-      }
-    }
-
-    @keyframes flipBottom {
-
-      0%,
-      50% {
-        z-index: -1;
-        transform: rotateX(90deg);
-        opacity: 0;
-      }
-
-      51% {
-        opacity: 0.99;
-      }
-
-      100% {
-        opacity: 0.99;
-        transform: rotateX(0deg);
-        z-index: 5;
-      }
-    }
-
-    .unit-label {
-      margin-top: 12px;
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-
-    /* ===== شريط الإنجاز ===== */
-    .progress-wrap {
-      max-width: 720px;
-      margin: 64px auto 0;
-      text-align: right;
-    }
-
-    .progress-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 12px;
-    }
-
-    .progress-head .title {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-
-    .progress-head .value {
-      font-size: 26px;
-      font-weight: 900;
-      color: var(--orange);
-    }
-
-    .progress-track {
-      height: 18px;
-      border-radius: 999px;
-      background: #E5E7EB;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--orange), #FF9A3D);
-      border-radius: 999px;
-      transition: width 1.2s ease;
-    }
-
-    /* ===== الفوتر — مستوحى من فوتر sajelni.artiatech.ly — روابط التواصل فقط ===== */
-    footer {
-      background: #fff;
-      color: #374151;
-      border-top: 1px solid #E8EDF3;
-      padding: 26px 20px 22px;
-    }
-
-    .footer-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    .footer-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .footer-nav {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px 18px;
-      font-weight: 700;
-    }
-
-    .footer-nav span,
-    .footer-nav a {
-      color: #1F2A44;
-      font-size: 16px;
-      padding: 0 4px;
-    }
-
-    .footer-nav a {
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-
-    .footer-powered {
-      text-align: left;
-    }
-
-    .footer-powered p {
-      font-size: 15px;
-      color: #374151;
-    }
-
-    .footer-powered p strong {
-      color: #1F2A44;
-      font-weight: 700;
-    }
-
-    .footer-social {
-      display: flex;
-      gap: 16px;
-      margin-top: 10px;
-    }
-
-    .footer-social a {
-      display: inline-flex;
-      color: #6B7A90;
-    }
-
-    .footer-social a:hover {
-      color: var(--orange);
-    }
-
-    .footer-social svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    .footer-divider {
-      border: none;
-      border-top: 1px solid #E8EDF3;
-      margin: 20px 0 16px;
-    }
-
-    .footer-copy {
-      text-align: center;
-      color: #8A96A8;
-      font-size: 14px;
-    }
-
-    @media (max-width: 640px) {
-      .unit {
-        width: 74px;
-      }
-
-      .flip-card {
-        font-size: 34px;
-      }
-
-      .footer-top {
-        flex-direction: column;
-      }
-
-      .footer-powered {
-        text-align: right;
-      }
-    }
-      footer { background: var(--navy); color: #fff; border-top: 0; }
-  .footer-top { flex-direction: column; align-items: center; text-align: center; }
-  .footer-nav { justify-content: center; }
-  .footer-nav a, .footer-powered p, .footer-powered p strong,
-  .footer-social a, .footer-contact a, .footer-copy { color: #fff; }
-  .footer-powered { text-align: center; }
-  .footer-social { justify-content: center; }
-  .footer-contact { text-align: center; }
-  .footer-contact p { font-weight: 700; }   .footer-contact { order: 3; }  .footer-divider { border-top-color: rgba(255,255,255,.2); }
-    .footer-contact { flex-basis: 100%; flex-direction: column; align-items: center; gap: 0; margin-top: 10px; }
-      .steps { max-width: 720px; margin: 0 auto; padding: 24px 20px 48px; display: grid; gap: 20px; }
-  .step { display: flex; align-items: center; gap: 16px; background: #fff; border: 1px solid #E8EDF3; border-radius: 24px; padding: 20px; box-shadow: 0 8px 24px rgba(11,31,58,.08); }
-  .step-icon { flex: 0 0 56px; height: 56px; border-radius: 50%; background: var(--orange); display: flex; align-items: center; justify-content: center; }
-  .step-icon svg { width: 28px; height: 28px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .step h3 { font-size: 21px; color: var(--navy); line-height: 1.5; }
-  .step p { color: #4B5563; line-height: 1.7; margin-top: 4px; }
-    .steps { background: #fff; max-width: none; grid-template-columns: minmax(0, 680px); justify-content: center; }
-      .steps h2, .step h3 { color: var(--navy); }
-  .step { border: 2px solid var(--navy); box-shadow: 0 10px 28px rgba(11,31,58,.30); }
-    .steps { grid-template-columns: repeat(3, minmax(0, 300px)); align-items: stretch; }
-  .steps h2 { grid-column: 1 / -1; }
-  .step { flex-direction: column; justify-content: flex-start; text-align: center; }
-  .step-icon { flex: 0 0 auto; width: 56px; }
-  @media (max-width: 760px) {
-    .steps { grid-template-columns: minmax(0, 420px); }
-  }
-    .step { transition: transform .3s ease, box-shadow .3s ease; }
-  .step:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(11,31,58,.40); }
-  .step-icon { transition: transform .3s ease; }
-  .step:hover .step-icon { transform: scale(1.15) rotate(-6deg); }
-    .steps::before {
-    content: ""; grid-column: 1 / -1; justify-self: center;
-    width: 100%; height: 1px;
-    background: rgba(11,31,58,.3);  }
-  </style>
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BYRSJQ7VN1"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-BYRSJQ7VN1');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عبو OBBO — منصة النقل اللوجستي في ليبيا</title>
+<meta name="description" content="عبو منصة ليبية تربط التجار بأصحاب الشاحنات: انشر طلبيتك، قارن عروض السائقين، وتابع شحنتك حتى التسليم.">
+<link rel="canonical" href="https://obbo.ly/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OBBO — عبو">
+<meta property="og:title" content="عبو OBBO — منصة النقل اللوجستي في ليبيا">
+<meta property="og:description" content="بضاعتك الكبيرة توصل، وشاحنتك ما تطلعش فاضية.">
+<meta property="og:url" content="https://obbo.ly/">
+<meta property="og:image" content="https://obbo.ly/assets/logo.png">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BYRSJQ7VN1"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-BYRSJQ7VN1');</script>
 </head>
-
 <body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="عبو OBBO" width="42" height="42"><span>عبو للخدمات اللوجستية</span></a>
+    <nav class="main-nav" aria-label="التنقل الرئيسي">
+      <a href="#how">كيف يعمل</a>
+      <a href="#trader">للتاجر</a>
+      <a href="#driver">للسائق</a>
+      <a href="#trust">الثقة والتوثيق</a>
+      <a href="#faq">الأسئلة الشائعة</a>
+      <a class="btn-login" href="register.html">تسجيل الدخول</a>
+    </nav>
+  </div>
+</header>
 
-  <!-- الهيدر البرتقالي: يظهر بعد النزول وفوات صورة الهيرو -->
-  <header id="siteHeader">
-    <div class="header-inner">
-      <div class="header-brand">
-        <img src="assets/logo.png" alt="OBBO — عبو" width="44" height="44">
-        <span>عبو للخدمات اللوجستية</span>
-      </div>
+<section class="hero">
+  <img class="hero-bg" src="assets/hero-truck.webp" srcset="assets/hero-truck-800.webp 800w, assets/hero-truck.webp 1600w" sizes="100vw" alt="شاحنات على الطريق في ليبيا" fetchpriority="high">
+  <div class="hero-inner">
+    <h1>بضاعتك الكبيرة توصل،<br>وشاحنتك <span class="accent">ما تطلعش فاضية</span></h1>
+    <p class="lead">عبو منصة ليبية تربط التجار بأصحاب الشاحنات. التاجر ينشر طلبيته ويستقبل عروض السائقين ويقارن الأسعار ويتابع الشحنة حتى التسليم، والسائق يجد حمولات على طريقه بدل الرجوع فارغًا.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="register.html?role=trader">أنا تاجر — سجّل الآن</a>
+      <a class="btn btn-ghost" href="register.html?role=driver">أنا سائق — سجّل شاحنتك</a>
     </div>
-  </header>
-
-  <!-- الهيرو: كاروسيل — كلمة واحدة على كل صورة كل 3 ثوان -->
-  <section class="hero" id="hero">
-    <div class="slide active"><img src="assets/hero-truck.webp"
-        srcset="assets/hero-truck-800.webp 800w, assets/hero-truck.webp 1600w" sizes="100vw" width="1600" height="1067"
-        fetchpriority="high" decoding="async" alt="شاحنات عبو على الطريق الصحراوي">
-      <div class="word">سجّل في عبو</div>
-    </div>
-    <div class="slide"><img src="assets/carousel-highway.webp"
-        srcset="assets/carousel-highway-600.webp 600w, assets/carousel-highway.webp 1000w" sizes="100vw" width="1000"
-        height="668" loading="lazy" decoding="async" alt="قافلة شاحنات على الطريق الصحراوي">
-      <div class="word">سرعة</div>
-    </div>
-    <div class="slide"><img src="assets/carousel-loading.webp"
-        srcset="assets/carousel-loading-600.webp 600w, assets/carousel-loading.webp 1000w" sizes="100vw" width="1000"
-        height="561" loading="lazy" decoding="async" alt="تحميل بضائع في المستودع">
-      <div class="word">عبي</div>
-    </div>
-    <div class="slide"><img src="assets/carousel-driver.webp"
-        srcset="assets/carousel-driver-600.webp 600w, assets/carousel-driver.webp 1000w" sizes="100vw" width="1000"
-        height="667" loading="lazy" decoding="async" alt="سائق أمام شاحنته">
-      <div class="word">ثقة</div>
-    </div>
-    <div class="slide"><img src="assets/carousel-hub.webp"
-        srcset="assets/carousel-hub-600.webp 600w, assets/carousel-hub.webp 1000w" sizes="100vw" width="1000"
-        height="545" loading="lazy" decoding="async" alt="مركز لوجستي عند الفجر">
-      <div class="word">اطلب</div>
-    </div>
-    <a class="hero-cta" href="register.html">سجّل الآن</a>
-  </section>
-
-  <!-- العد التنازلي + الإنجاز -->
-<section class="countdown-section">
-  <h2 class="intro-title">عبو</h2>
-  <p class="intro-lead">بضاعتك الكبيرة توصل وشاحنتك ماتطلعش فاضية.</p>
-  <p class="intro-small">تطبيق ليبي يربط التجار بأصحاب الشاحنات.</p>
-  <h3 class="stats-title">عبو الآن</h3>
-  <div class="stats" id="stats">
-    <div class="stat" data-key="traders"><b>0</b><span>تجار</span></div>
-    <div class="stat" data-key="drivers"><b>0</b><span>سائقون</span></div>
-    <div class="stat" data-key="active_orders"><b>0</b><span>طلبات نشطة</span></div>
+    <p class="hero-note">التسجيل المسبق مفتوح الآن للسائقين والتجار في كل ليبيا.</p>
   </div>
 </section>
-<!-- بطاقات: التاجر، السائق، الثقة والتواصل -->
- <section class="steps">
-    <h2 class="stats-title" style="text-align:center; margin:0">ليش عبو؟</h2>
-  <div class="step">
-    <div class="step-icon">
-      <svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18M5 9v11h14V9M9 20v-6h6v6"/></svg>
-    </div>
-    <div>
-      <h3>هل أنت تاجر؟ معنا بضاعتك ستتحرك</h3>
-      <p>انشر طلبيتك مرة واحدة، واستقبل عروض السائقين وقارن السعر واختر الأنسب، ثم تابع الشحنة حتى التسليم.</p>
-    </div>
-  </div>
-  <div class="step">
-    <div class="step-icon">
-      <svg viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>
-    </div>
-    <div>
-      <h3>هل أنت سائق؟ معنا شاحنتك لن تمشي فارغة</h3>
-      <p>شاهد الطلبيات المعروضة، قدم عرضك أو اقبل سعر التاجر، واعمل على رحلات واضحة من القبول حتى التسليم.</p>
-    </div>
-  </div>
-  <div class="step">
-    <div class="step-icon">
-      <svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5zM8.500 12l2.500 2.500 4.500-5"/></svg>
-    </div>
-    <div>
-      <h3>ثقة وتواصل داخل التطبيق</h3>
-      <p>توثيق للحسابات والشاحنات، مكالمات صوتية داخل التطبيق، وتتبع حي لموقع الشحنة.</p>
+
+<section class="block" id="how">
+  <div class="wrap">
+    <p class="kicker">كيف يعمل عبو؟</p>
+    <h2 class="title">ثلاث خطوات من الطلبية إلى التسليم</h2>
+    <p class="sub">لا مكالمات عشوائية ولا بحث طويل عن شاحنة. كل شيء موثّق وواضح من البداية.</p>
+    <div class="grid grid-3">
+      <div class="card"><div class="step-num">1</div><h3>انشر طلبيتك</h3><p>يحدد التاجر نوع البضاعة ووزنها ومكان التحميل والتفريغ والموعد، فتصل الطلبية إلى السائقين المناسبين.</p></div>
+      <div class="card"><div class="step-num">2</div><h3>قارن العروض واختر</h3><p>يقدم السائقون عروضهم، فيقارن التاجر السعر والتوقيت ويختار الأنسب، ويتواصل الطرفان داخل التطبيق.</p></div>
+      <div class="card"><div class="step-num">3</div><h3>تابع حتى التسليم</h3><p>تتبع حي لموقع الشحنة من التحميل حتى الوصول، مع إشعارات في كل مرحلة حتى تأكيد التسليم.</p></div>
     </div>
   </div>
 </section>
 
-  <!-- الفوتر — مستوحى من فوتر sajelni.artiatech.ly — روابط التواصل فقط -->
-  <footer>
-    <div class="footer-inner">
-      <div class="footer-top">
-        <nav class="footer-nav">
-          <a href="https://www.artiatech.ly/p/about-us.html" target="_blank" rel="noopener">أرتياتك ستوديو</a>
-          <a href="privacy.html">سياسة الخصوصية</a>
-          <a href="terms.html">شروط الاستخدام</a>
-          <a href="delete-account.html">حذف الحساب</a>
-               <div class="footer-contact">
-        <p>للتواصل مع مسؤولي عبو</p>
-        <div class="footer-social">
-          <a href="tel:+218912803020" aria-label="اتصل بعبو" title="+218 91-2803020">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
-          </a>
-          <a href="mailto:obbolibya@gmail.com" aria-label="راسل عبو" title="obbolibya@gmail.com">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-          </a>
-        </div>
-      </div>
-        </nav>
-        <div class="footer-powered">
-          <p>من تطوير وتشغيل <strong>أرتياتك ستوديو</strong></p>
-          <div class="footer-social">
-            <a href="https://artiatech.ly" aria-label="موقع استوديو آرتياتك" title="موقع استوديو آرتياتك">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z" />
-              </svg>
-            </a>
-            <a href="https://youtube.com/@artiatechstudio" aria-label="يوتيوب استوديو آرتياتك"
-              title="يوتيوب استوديو آرتياتك">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <rect x="2.5" y="6" width="19" height="12" rx="3" />
-                <path d="M10.5 9.8v4.4l4-2.2-4-2.2z" fill="currentColor" stroke="none" />
-              </svg>
-            </a>
-            <a href="https://instagram.com/artiatechstudio" aria-label="إنستغرام استوديو آرتياتك"
-              title="إنستغرام استوديو آرتياتك">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <rect x="3" y="3" width="18" height="18" rx="5" />
-                <circle cx="12" cy="12" r="4" />
-                <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
-              </svg>
-            </a>
-            <a href="https://facebook.com/artiatechstudio" aria-label="فيسبوك استوديو آرتياتك"
-              title="فيسبوك استوديو آرتياتك">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M14 8h2.5V4.5H14A4.5 4.5 0 0 0 9.5 9v2.5H7V15h2.5v6H13v-6h2.6l.4-3.5h-3V9c0-.6.4-1 1-1z" />
-              </svg>
-            </a>
-          </div>
-        </div>
-      </div>
-      <hr class="footer-divider">
-      <p class="footer-copy">تطبيق عبو للخدمات اللوجستية — جميع الحقوق محفوظة © 2026</p>
+<section class="block alt" id="trader">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">للتاجر</p>
+      <h2 class="title">بضاعتك تتحرك بسعر واضح</h2>
+      <ul class="ticks">
+        <li>انشر الطلبية مرة واحدة واستقبل عروضًا من سائقين موثّقين</li>
+        <li>قارن الأسعار واختر العرض الأنسب لميزانيتك وموعدك</li>
+        <li>تتبع شحنتك لحظة بلحظة حتى التسليم</li>
+        <li>تواصل صوتي داخل التطبيق دون تبادل أرقام خاصة</li>
+      </ul>
+      <a class="btn btn-primary" href="register.html?role=trader">سجّل كتاجر</a>
     </div>
-  </footer>
+    <img src="assets/carousel-loading.webp" srcset="assets/carousel-loading-600.webp 600w, assets/carousel-loading.webp 1000w" sizes="(max-width:860px) 100vw, 50vw" alt="تحميل بضائع في مستودع" loading="lazy">
+  </div>
+</section>
 
-  <script>
-    // ============================================================
-    //  نسبة الإنجاز — غيّر هذا الرقم فقط (من 0 إلى 100)
-    //  PROGRESS: change this number only (0 - 100)
-    // ============================================================
-    const PROGRESS = 94;
+<section class="block" id="driver">
+  <div class="wrap split">
+    <img src="assets/carousel-driver.webp" srcset="assets/carousel-driver-600.webp 600w, assets/carousel-driver.webp 1000w" sizes="(max-width:860px) 100vw, 50vw" alt="سائق أمام شاحنته" loading="lazy">
+    <div>
+      <p class="kicker">للسائق</p>
+      <h2 class="title">شاحنتك تشتغل، حتى في طريق الرجوع</h2>
+      <ul class="ticks">
+        <li>شاهد الطلبيات المعروضة على خط سيرك وفي مدينتك</li>
+        <li>قدّم عرضك أو اقبل سعر التاجر كما هو</li>
+        <li>رحلات واضحة البيانات من القبول حتى التسليم</li>
+        <li>توثيق واحد لشاحنتك يفتح لك كل الطلبيات المناسبة</li>
+      </ul>
+      <a class="btn btn-navy" href="register.html?role=driver">سجّل كسائق</a>
+    </div>
+  </div>
+</section>
 
-    // هدف داخلي للعد التنازلي — لا يُعرض تاريخه للزوار
-    const LAUNCH_DATE = new Date('2027-01-07T07:00:00+02:00');
+<section class="block alt" id="trust">
+  <div class="wrap">
+    <p class="kicker">الثقة والتوثيق</p>
+    <h2 class="title">حسابات وشاحنات موثّقة قبل أول رحلة</h2>
+    <p class="sub">نراجع هوية السائق ورخصته ووثائق شاحنته، وبيانات نشاط التاجر، قبل تفعيل الحساب.</p>
+    <div class="grid grid-3">
+      <div class="card"><h3>توثيق الهوية</h3><p>صورة وجه ورخصة قيادة للسائق، وبيانات نشاط موثّقة للتاجر، تراجعها إدارة عبو يدويًا.</p></div>
+      <div class="card"><h3>توثيق الشاحنة</h3><p>كتيب الشاحنة وصورها ولوحتها ونوع مقطورتها وحمولتها، كلها مسجلة ومراجعة قبل ظهورها للتجار.</p></div>
+      <div class="card"><h3>تتبع وتواصل آمن</h3><p>موقع الشحنة ظاهر للتاجر طوال الرحلة، والمكالمات داخل التطبيق تحفظ خصوصية الطرفين.</p></div>
+    </div>
+  </div>
+</section>
 
-    // ---------- الكاروسيل: تبديل الصورة كل 3 ثوان ----------
-    const slides = document.querySelectorAll('.hero .slide');
-    let currentSlide = 0;
-    setInterval(() => {
-      slides[currentSlide].classList.remove('active');
-      currentSlide = (currentSlide + 1) % slides.length;
-      slides[currentSlide].classList.add('active');
-    }, 3000);
+<section class="block" id="stats">
+  <div class="wrap">
+    <p class="kicker center">عبو الآن</p>
+    <h2 class="title center">المجتمع يكبر كل يوم</h2>
+    <div class="stats">
+      <div class="stat"><b id="statTraders">—</b><span>تاجر مسجل</span></div>
+      <div class="stat"><b id="statDrivers">—</b><span>سائق مسجل</span></div>
+      <div class="stat"><b id="statOrders">—</b><span>طلب نشط</span></div>
+    </div>
+    <p class="stats-note" id="statsNote">جارٍ تحميل الأرقام الحالية…</p>
+  </div>
+</section>
 
-    // ---------- الهيدر البرتقالي: يظهر بعد فوات صورة الهيرو ----------
-    const header = document.getElementById('siteHeader');
-    const hero = document.getElementById('hero');
-    function onScroll() {
-      header.classList.toggle('visible', window.scrollY > hero.offsetHeight - 80);
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+<section class="block alt" id="faq">
+  <div class="wrap">
+    <p class="kicker">الأسئلة الشائعة</p>
+    <h2 class="title">قبل أن تسجّل</h2>
+    <details class="faq"><summary>من يستطيع التسجيل في عبو؟</summary><p>التجار وأصحاب الأنشطة الذين ينقلون بضائع كبيرة، وأصحاب الشاحنات والسائقون في ليبيا. يجب أن يكون عمر المسجل 18 عامًا فأكثر.</p></details>
+    <details class="faq"><summary>ما الذي يحتاجه السائق للتسجيل؟</summary><p>الاسم الثلاثي، تاريخ الميلاد، رقم الهاتف، صورة وجه، صورة رخصة القيادة، وبيانات الشاحنة وصورها وكتيبها. تراجع الإدارة البيانات قبل التوثيق.</p></details>
+    <details class="faq"><summary>ما الذي يحتاجه التاجر للتسجيل؟</summary><p>الاسم الثلاثي، اسم النشاط ونوعه ومكانه، ورقم الهاتف. السجل التجاري ورابط صفحة النشاط اختياريان ويسرّعان التوثيق.</p></details>
+    <details class="faq"><summary>هل التسجيل المسبق ملزم؟</summary><p>لا. التسجيل المسبق يحجز مكانك ويجهّز حسابك الموثّق قبل الإطلاق، ويمكنك طلب حذف حسابك في أي وقت من صفحة حذف الحساب.</p></details>
+    <details class="faq"><summary>كيف أتواصل مع إدارة عبو؟</summary><p>بالهاتف <a href="tel:+218912803020" dir="ltr">+218 91-2803020</a> أو البريد <a href="mailto:obbolibya@gmail.com">obbolibya@gmail.com</a>.</p></details>
+  </div>
+</section>
 
-      // ---------- إحصائيات عبو ----------
-  const STATS_DOC = 'https://firestore.googleapis.com/v1/projects/obbo-6679c/databases/(default)/documents/config/public_stats';
-  const STATS_REFRESH = 'https://artiatech-obbo-api.netlify.app/.netlify/functions/publicStats';
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/logo.png" alt="عبو OBBO" width="42" height="42"><span>عبو للخدمات اللوجستية</span></a>
+        <p style="margin-top:14px">منصة ليبية تربط التجار بأصحاب الشاحنات. بضاعتك الكبيرة توصل، وشاحنتك ما تطلعش فاضية.</p>
+      </div>
+      <div>
+        <h4>المنصة</h4>
+        <a href="#how">كيف يعمل</a>
+        <a href="#trader">للتاجر</a>
+        <a href="#driver">للسائق</a>
+        <a href="register.html">التسجيل المسبق</a>
+      </div>
+      <div>
+        <h4>قانوني وتواصل</h4>
+        <a href="privacy.html">سياسة الخصوصية</a>
+        <a href="terms.html">شروط الاستخدام</a>
+        <a href="delete-account.html">حذف الحساب</a>
+        <a href="tel:+218912803020">الهاتف: <span dir="ltr">+218 91-2803020</span></a>
+        <a href="mailto:obbolibya@gmail.com">obbolibya@gmail.com</a>
+        <a href="https://artiatech.ly" target="_blank" rel="noopener">أرتياتك ستوديو</a>
+      </div>
+    </div>
+    <p class="footer-copy">تطبيق عبو للخدمات اللوجستية — من تطوير وتشغيل أرتياتك ستوديو — جميع الحقوق محفوظة © 2026</p>
+  </div>
+</footer>
 
-  async function readStats() {
-    const r = await fetch(STATS_DOC, { cache: 'no-store' });
-    if (!r.ok) throw new Error('stats ' + r.status);
-    return (await r.json()).fields || {};
+<script>
+(function(){
+  var DOC='https://firestore.googleapis.com/v1/projects/obbo-6679c/databases/(default)/documents/config/public_stats';
+  var REFRESH='https://artiatech-obbo-api.netlify.app/.netlify/functions/publicStats';
+  var note=document.getElementById('statsNote');
+  function withTimeout(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})])}
+  function read(){
+    return withTimeout(fetch(DOC,{cache:'no-store'}),8000).then(function(r){
+      if(!r.ok)throw new Error('stats '+r.status);
+      return r.json();
+    }).then(function(j){return j.fields||{}});
   }
-
-    function countUp(el, end) {
-    if (el.dataset.value === String(end)) return;
-    const from = Number(el.dataset.value || 0);
-    el.dataset.value = end;
-    const steps = Math.min(Math.abs(end - from), 30);
-    if (!steps) { el.textContent = end; return; }
-
-    const roll = document.createElement('div');
-    roll.className = 'roll';
-    for (let i = 0; i <= steps; i++) {
-      const item = document.createElement('i');
-      item.textContent = Math.round(from + (end - from) * i / steps);
-      roll.appendChild(item);
-    }
-    el.replaceChildren(roll);
-    roll.animate(
-      [{ transform: 'translateY(0)' }, { transform: 'translateY(-' + steps * 1.3 + 'em)' }],
-      { duration: 2500, easing: 'cubic-bezier(.25, .6, .2, 1)', fill: 'forwards' }
-    );
-  }
-
-  async function loadStats() {
-    try {
-      let stats = await readStats();
-      const updated = Date.parse((stats.updated_at || {}).timestampValue || 0);
-      if (!(Date.now() - updated < 60000)) {
-        try {
-          await fetch(STATS_REFRESH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-          stats = await readStats();
-        } catch (e) { console.warn(e); }
-      }
-      document.querySelectorAll('.stat').forEach(box => {
-        const field = stats[box.dataset.key] || {};
-        const value = Number(field.integerValue || field.doubleValue || 0);
-        countUp(box.querySelector('b'), value);
-      });
-    } catch (e) { console.warn(e); }
-  }
-
-  // أول ما يوصل الزائر للمربعات، وبعدها كل دقيقة
-  new IntersectionObserver((entries, observer) => {
-    if (!entries[0].isIntersecting) return;
-    observer.disconnect();
-    loadStats();
-    setInterval(loadStats, 60000);
-  }, { threshold: 0.4 }).observe(document.getElementById('stats'));
-
-    // ---------- شريط الإنجاز ----------
-    document.getElementById('progressValue').textContent = PROGRESS + '%';
-    requestAnimationFrame(() => {
-      document.getElementById('progressFill').style.width = PROGRESS + '%';
+  function show(fields){
+    var map={statTraders:'traders',statDrivers:'drivers',statOrders:'active_orders'};
+    Object.keys(map).forEach(function(id){
+      var f=fields[map[id]]||{};
+      var v=Number(f.integerValue||f.doubleValue||0);
+      document.getElementById(id).textContent=v.toLocaleString('ar-LY');
     });
-  </script>
+    note.textContent='أرقام محدثة من منصة عبو.';
+  }
+  function load(){
+    read().then(function(fields){
+      var updated=Date.parse((fields.updated_at||{}).timestampValue||0);
+      if(Date.now()-updated<60000){show(fields);return;}
+      return withTimeout(fetch(REFRESH,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),8000)
+        .then(read).then(show).catch(function(){show(fields)});
+    }).catch(function(){
+      note.textContent='تعذر تحميل الأرقام الآن. سجّل مسبقًا وكن من أوائل المنضمين.';
+    });
+  }
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      if(entries[0].isIntersecting){io.disconnect();load();setInterval(load,60000);}
+    },{threshold:.3});
+    io.observe(document.getElementById('stats'));
+  }else{load();}
+})();
+</script>
 </body>
-
 </html>

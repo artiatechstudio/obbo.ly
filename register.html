@@ -1,153 +1,238 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>التسجيل المسبق | OBBO — عبو</title>
-  <meta name="description" content="التسجيل في عبو للسائقين والتجار بحساب جوجل أو البريد الإلكتروني.">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src https://www.google.com 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://www.gstatic.com https://unpkg.com https://cdn.jsdelivr.net https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src blob:; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://*.googleapis.com https://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app https://artiatech-obbo-api.netlify.app https://nominatim.openstreetmap.org https://cdn.jsdelivr.net https://storage.googleapis.com https://www.gstatic.com; frame-src https://www.google.com https://recaptcha.google.com https://auth.obbo.ly https://accounts.google.com; worker-src blob:">
-  <link rel="canonical" href="https://obbo.ly/register.html">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="OBBO — عبو">
-  <meta property="og:title" content="التسجيل المسبق | OBBO — عبو">
-  <meta property="og:description" content="التسجيل في عبو للسائقين والتجار بحساب جوجل أو البريد الإلكتروني.">
-  <meta property="og:url" content="https://obbo.ly/register.html">
-  <meta property="og:image" content="https://obbo.ly/assets/logo.png">
-  <link rel="icon" href="assets/logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/register.css">
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BYRSJQ7VN1"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-BYRSJQ7VN1');</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التسجيل المسبق | عبو OBBO</title>
+<meta name="description" content="سجّل في عبو سائقًا أو تاجرًا بحساب Google أو البريد الإلكتروني.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://obbo.ly/register.html">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BYRSJQ7VN1"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-BYRSJQ7VN1');</script>
 </head>
 <body>
-<header><div class="header-inner"><a class="brand" href="index.html"><img src="assets/logo.png" alt="عبو"><span>عبو للخدمات اللوجستية</span></a></div></header>
-<main><div class="card">
-  <div id="loadingView">
-    <h1>التسجيل المسبق</h1>
-    <div class="skeleton" aria-hidden="true"><div class="sk sk-title"></div><div class="sk"></div><div class="sk"></div><div class="sk sk-btn"></div></div><p class="loading-text" aria-live="polite">جارٍ التحميل<span class="dots"><span>.</span><span>.</span><span>.</span></span></p><div id="loadingTimeout" class="status hidden"><p>طال تجهيز الصفحة أكثر من المعتاد. قد تكون المشكلة في الاتصال أو في تحميل خدمة تسجيل الدخول، لا في حسابك.</p><div class="actions"><button class="primary" type="button" onclick="location.reload()">إعادة المحاولة</button></div></div>
-    <div class="actions"><a class="btn-link" href="index.html">العودة إلى الرئيسية</a></div>
-    <noscript><p>صفحة التسجيل تحتاج إلى تفعيل الجافاسكربت في المتصفح لإكمال التسجيل.</p></noscript>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html"><img src="assets/logo.png" alt="عبو OBBO" width="42" height="42"><span>عبو للخدمات اللوجستية</span></a>
+    <nav class="main-nav" aria-label="التنقل الرئيسي">
+      <a href="index.html#how">كيف يعمل</a>
+      <a href="privacy.html">سياسة الخصوصية</a>
+      <a href="terms.html">شروط الاستخدام</a>
+      <a class="btn-login" href="index.html">الرئيسية</a>
+    </nav>
   </div>
-  <div id="consentView" class="hidden">
-    <h1>التسجيل المسبق</h1>
-    <p>قبل المتابعة، اقرأ <a href="privacy.html" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a> و<a href="terms.html" target="_blank" rel="noopener noreferrer">شروط الاستخدام</a> </p>
-    <label class="accept"><input id="acceptTerms" type="checkbox"><span>أؤكد أنني قرأت شروط الاستخدام وسياسة الخصوصية وأوافق عليها.</span></label>
-    <button id="consentBtn" class="primary" type="button" disabled>أوافق وأتابع</button>
-  </div>
+</header>
 
-  <div id="loginView" class="hidden">
-    <h2 id="authTitle">مرحباً بك</h2>
-    <p>تابع باستخدام حساب جوجل أو البريد الإلكتروني</p>
-    <p class="shared-warning">على جهاز مشترك، تأكد أن الحساب حسابك، وسجّل الخروج منه بعد الانتهاء.</p>
-    <div class="actions"><button id="googleBtn" class="primary" type="button">المتابعة باستخدام Google</button><button id="googleRedirectBtn" class="secondary hidden" type="button">الدخول بإعادة التوجيه إن حُجبت النافذة</button><button id="switchAccountBtn" class="secondary hidden" type="button">تبديل حساب جوجل</button></div>
-    <div class="auth-divider" aria-hidden="true">أو</div>
-    <p id="emailAuthNote" class="note hidden">التسجيل بالبريد الإلكتروني قيد التجهيز وسيُفعَّل قريباً. تابع الآن باستخدام حساب جوجل.</p>
-    <form id="emailAuthForm" novalidate>
-      <div class="form-grid">
-        <div class="field full"><label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" autocomplete="email" inputmode="email" dir="ltr" maxlength="254"></div>
-        <div class="field full"><label for="authPassword">كلمة السر</label><div class="password-wrap"><input id="authPassword" type="password" autocomplete="current-password" dir="ltr" maxlength="128"><button id="authPasswordToggle" class="secondary password-toggle" type="button" aria-controls="authPassword" aria-pressed="false">إظهار</button></div></div>
-        <div id="confirmPasswordField" class="field full hidden"><label for="authPasswordConfirm">إعادة كلمة السر</label><div class="password-wrap"><input id="authPasswordConfirm" type="password" autocomplete="new-password" dir="ltr" maxlength="128"><button id="authPasswordConfirmToggle" class="secondary password-toggle" type="button" aria-controls="authPasswordConfirm" aria-pressed="false">إظهار</button></div></div>
+<main class="page-main">
+  <div class="wrap">
+    <div class="panel">
+      <h1>التسجيل المسبق في عبو</h1>
+      <div class="steps-bar" aria-hidden="true">
+        <span data-step="consent">الموافقة</span>
+        <span data-step="login">تسجيل الدخول</span>
+        <span data-step="role">نوع الحساب</span>
+        <span data-step="form">إكمال البيانات</span>
       </div>
-      <div class="actions"><button id="emailAuthSubmit" class="primary" type="submit">الدخول بالبريد الإلكتروني</button><button id="forgotPasswordBtn" class="link-btn" type="button">نسيت كلمة السر؟</button></div>
-    </form>
-    <p class="auth-switch"><span id="authSwitchText">ليس لديك حساب؟</span> <button id="authModeToggle" class="link-btn" type="button">إنشاء حساب</button></p>
-  </div>
-<div id="accountView" class="hidden">
-    <div class="top-actions"><h2 id="accountTitle">إكمال بيانات الحساب</h2><div class="actions"><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button></div><p id="draftStatus" class="note hidden" role="status"></p></div>
-    <div id="accountSkeleton" class="hidden" aria-label="جار تحميل بيانات الحساب"><div class="sk sk-title"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row short"></div><div class="sk sk-btn"></div></div><div id="roleSwitch" class="roles hidden" role="group" aria-label="نوع الحساب"><button class="role" type="button" data-role="trader" aria-pressed="false">تاجر</button><button class="role" type="button" data-role="driver" aria-pressed="false">سائق</button></div><div id="statusView" class="status hidden"></div><div id="accountSummary" class="hidden"><h3>حسابك</h3><p id="accountCompleteNote" class="note hidden"></p><p id="accountVerification"></p><div id="accountDetails"></div><div class="actions"><button id="editAccountBtn" class="primary" type="button">تعديل بياناتي</button><a class="secondary" href="delete-account.html">حذف حسابي</a><button id="accountLogoutBtn" class="secondary" type="button">تسجيل الخروج</button></div></div>
+      <div id="message" class="message hidden" role="alert" aria-live="polite"></div>
+      <p id="draftStatus" class="hidden" role="status"><small></small></p>
 
-    <form id="driverForm" class="hidden" novalidate>
-      <h2>أكمل بياناتك كسائق</h2>
-      
-      <div class="form-grid">
-        <div class="field full"><label for="driverName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="driverName" autocomplete="name" maxlength="80"></div>
-        <div class="field full"><label id="faceLabel">صورة الوجه</label>
-          <small>تحدي حيوية بالكاميرا الأمامية، دون نظارة شمسية أو قبعة. نستخدم صورة وجهك لمطابقة هويتك مع رخصة القيادة عند توثيق حساب السائق.</small>
-          <p id="faceExistingNote" class="note hidden">صورة وجهك المحفوظة ظاهرة أعلاه. لاستبدالها أعد تحدي الحيوية.</p>
-          <img id="facePreview" class="preview hidden" alt="معاينة صورة الوجه">
-          <div class="actions"><button id="faceStartBtn" class="secondary" type="button">بدء التحقق بالكاميرا</button><button id="faceRemoveBtn" class="secondary hidden" type="button">حذف الصورة الملتقطة</button></div>
-          <div id="livenessBox" class="liveness hidden" aria-live="polite">
-            <div id="livenessIntro">
-              <p>ستعمل الكاميرا الأمامية داخل متصفحك لإثبات أن شخصاً حياً أمامها: سيطلب منك الموقع ثلاث حركات، ثم يلتقط صورة وجه مواجهة. لا يُسجل فيديو ولا تُرسل إطارات الكاميرا إلينا، والصورة الوحيدة التي ستُرفع بعد نجاح التحدي وقبولك المعاينة هي صورة الوجه، لمراجعة الإدارة مع رخصة القيادة.</p>
-              <div class="actions"><button id="livenessBeginBtn" class="primary" type="button">بدء التحقق بالكاميرا</button><button id="livenessCancelBtn" class="secondary" type="button">رجوع</button></div>
-            </div>
-            <div id="livenessStage" class="hidden">
-              <video id="livenessVideo" playsinline muted></video>
-              <p id="livenessProgress" class="progress"></p>
-              <p id="livenessInstruction" class="instruction">الكاميرا…</p>
-              <p id="livenessHint" class="hint"></p>
-              <div class="actions"><button id="livenessStopBtn" class="secondary" type="button">إلغاء</button></div>
-            </div>
-            <div id="livenessPreviewStage" class="hidden">
-              <img id="livenessPreview" class="preview" alt="معاينة صورة الوجه الملتقطة" style="width:180px;height:180px;display:block;margin:0 auto">
-              <p class="hint">هذه صورة وجهك الملتقطة من خطوة التحقق. قبولها يبقيها للإرسال مع بقية بياناتك، وإعادة الالتقاط تعني إعادة تحدي الحيوية كاملاً بترتيب حركات جديد.</p>
-              <div class="actions"><button id="livenessAcceptBtn" class="primary" type="button">قبول الصورة والمتابعة</button><button id="livenessRedoBtn" class="secondary" type="button">إعادة الالتقاط</button></div>
-            </div>
-            <div id="livenessErrorStage" class="hidden">
-              <p id="livenessError" class="hint"></p>
-              <div class="actions"><button id="livenessRetryBtn" class="primary" type="button">إعادة المحاولة</button><button id="livenessBackBtn" class="secondary" type="button">رجوع</button></div>
-            </div>
+      <!-- التحميل -->
+      <section id="viewLoading">
+        <div class="spinner" aria-hidden="true"></div>
+        <p class="center" id="loadingText">جارٍ تجهيز صفحة التسجيل…</p>
+        <div id="loadingError" class="hidden">
+          <div class="status-box"><b>طال التحميل أكثر من المعتاد.</b><p>قد تكون المشكلة في الاتصال أو في خدمة تسجيل الدخول، لا في حسابك. أعد المحاولة، أو سجّل الخروج ثم ادخل من جديد.</p></div>
+          <div class="actions">
+            <button class="btn btn-primary" type="button" id="retryBtn">إعادة المحاولة</button>
+            <button class="btn btn-outline" type="button" id="loadingLogoutBtn">تسجيل الخروج</button>
+            <a class="btn btn-outline" href="index.html">العودة إلى الرئيسية</a>
           </div>
         </div>
-        <div class="field full"><label for="birthDate">تاريخ الميلاد</label><input id="birthDate" type="date" dir="ltr"></div>
-        <div class="field full">
-          <div class="tips"><h3>إرشادات تصوير المستند</h3><ul><li>ضع المستند على سطح مستوٍ وواضح.</li><li>استخدم إضاءة طبيعية بلا ظلال أو انعكاس.</li><li>أظهر أطراف المستند الأربعة كاملة داخل الصورة.</li><li>تأكد أن النص والأرقام واضحة ومقروءة.</li><li>لا تقصّ الصورة ولا تغطِّ أي جزء من المستند.</li></ul></div>
-          <label for="licenseFile">صورة رخصة القيادة</label><small>صورة واضحة للرخصة (الوجه الأمامي). نستخدم صورة رخصة القيادة للتحقق من فئة رخصتك وصلاحيتها ومطابقة اسمك قبل توثيقك سائقاً.</small>
-          <input id="licenseFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="licensePreview" class="preview hidden" alt="معاينة رخصة القيادة"><p id="licenseExistingNote" class="note hidden">الصورة المحفوظة ظاهرة أعلاه. لاستبدالها اختر صورة جديدة، أو امسحها من زر المسح أسفل.</p><div class="file-actions"><button id="licenseClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div>
-        </div>
-        <div class="field full"><label for="driverPhone">رقم الهاتف (ليبي أو دولي بمفتاح الدولة)</label><input id="driverPhone" type="tel" inputmode="tel" dir="ltr"></div>
-      </div>
-      <p id="truckNote" class="status hidden"></p>
-      <div id="truckLoading" class="status">جارٍ التحقق من شاحنتك المسجلة… قسم الشاحنة مقفل حتى ينجح التحقق حتى لا تُنشأ شاحنة مكررة.</div>
-      <div id="truckError" class="status hidden"><p id="truckErrorText">تعذر التحقق من شاحنتك المسجلة.</p><div class="actions"><button id="truckRetryBtn" class="secondary" type="button">إعادة التحقق من الشاحنة</button></div></div>
-      <div id="trucksListSection" class="hidden"><h2>شاحناتي</h2><div id="trucksList"></div><div class="actions"><button type="button" id="addTruckBtn" class="secondary">إضافة شاحنة أخرى</button></div></div><div id="truckSection" class="hidden"><h2>إضافة شاحنة</h2><p class="note">راجع بيانات الشاحنة جيداً قبل الإرسال</p><div class="form-grid">
-        <div class="field"><label for="truckName">اسم الشاحنة (يميز شاحناتك)</label><input id="truckName" maxlength="60"></div>
-        <div class="field"><label for="trailerType">نوع المقطورة</label><select id="trailerType"><option value="">اختر النوع</option></select><small id="truckTypesStatus"></small><div class="file-actions"><button id="truckTypesRetryBtn" class="secondary hidden" type="button">إعادة تحميل أنواع المقطورات</button></div></div>
-        <div class="field hidden" id="otherTypeField"><label for="otherType">اكتب نوع المقطورة</label><input id="otherType" maxlength="60"></div>
-        <div class="field"><label for="plateNumber">رقم اللوحة</label><input id="plateNumber" maxlength="16" dir="ltr"><small>حروف وأرقام فقط، من 3 إلى 12 رمزاً بعد حذف المسافات والشرطات.</small></div>
-        <div class="field"><label for="maxPayload">الحمولة القصوى (بالطن)</label><input id="maxPayload" type="number" min="0.1" max="100" step="0.1"></div>
-        <div class="field full"><strong>صور الشاحنة</strong><small>صوّر الشاحنة والمقطورة بحيث تكون اللوحة واضحة فيهما.</small></div>
-        <div class="field"><label for="bookletFile">صورة الكتيب</label><small>نستخدم وثائق الشاحنة وصورها للتحقق من ملكيتك لها ولوحتها ونوع مقطورتها قبل توثيق الشاحنة.</small><input id="bookletFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="bookletPreview" class="preview hidden" alt="معاينة صورة الكتيب"><div class="file-actions"><button id="bookletClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div></div>
-        <div class="field"><label for="truckFile">صورة الشاحنة (اللوحة واضحة)</label><input id="truckFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="truckPreview" class="preview hidden" alt="معاينة صورة الشاحنة"><div class="file-actions"><button id="truckClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div></div>
-        <div class="field"><label for="trailerFile">صورة المقطورة (اللوحة واضحة)</label><input id="trailerFile" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="trailerPreview" class="preview hidden" alt="معاينة صورة المقطورة"><div class="file-actions"><button id="trailerClearBtn" class="secondary hidden" type="button">مسح الصورة المختارة</button></div></div>
-      </div><label class="accept"><input id="ownership" type="checkbox"><span>بإدراجك لبيانات هذه الشاحنة، فأنت تؤكد أنك تملك هذه الشاحنة أو تملك تفويضاً بالاستفادة منها</span></label>
-      </div>
-      <div class="actions"><button id="saveDriver" class="primary" type="submit">حفظ ومتابعة</button></div>
-    </form>
+        <noscript><p class="message error">صفحة التسجيل تحتاج إلى تفعيل الجافاسكربت في المتصفح.</p></noscript>
+      </section>
 
-    <form id="traderForm" class="hidden" novalidate>
-      <h2>أكمل بيانات نشاطك</h2>
-      
-      <div class="form-grid">
-        <div class="field full"><label for="traderName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="traderName" autocomplete="name" maxlength="80"></div>
-        <div class="field"><label for="businessName">اسم النشاط</label><input id="businessName" maxlength="100"></div>
-        <div class="field"><label for="businessType">نوع النشاط</label><input id="businessType" maxlength="60"></div>
-        <div class="field full"><label for="businessLocation">تحديد مكان النشاط</label><input id="businessLocation" placeholder="اختر مكان النشاط من الخريطة" maxlength="120"><div id="businessMap" role="application" aria-label="خريطة تحديد مكان النشاط"></div><p id="mapStatus" class="map-status">عند مستوى التكبير المنخفض، اضغط مرة لتكبير الخريطة، ثم اضغط مرة أخرى لتحديد النقطة.</p><div class="actions"><button id="useMyLocationBtn" class="secondary" type="button">موقعي الحالي</button><button id="mapRetryBtn" class="secondary hidden" type="button">إعادة تحميل الخريطة</button></div></div>
-        <input id="latitude" type="hidden">
-        <input id="longitude" type="hidden">
-        <div class="field full"><label for="businessPage">رابط صفحة النشاط (اختياري، https فقط)</label><input id="businessPage" type="url" dir="ltr" maxlength="2048"><small>أضفه لتسريع عملية توثيق حسابك. سيُحفظ النطاق التالي بعد التحقق منه: <span id="businessPageHost">لم يُدخل رابط بعد</span></small></div>
-        <div class="field full"><label for="traderPhone">رقم الهاتف (ليبي أو دولي بمفتاح الدولة)</label><input id="traderPhone" type="tel" inputmode="tel" dir="ltr"></div>
-        <div class="field full">
-          <div class="tips"><h3>إرشادات تصوير المستند</h3><ul><li>ضع المستند على سطح مستوٍ وواضح.</li><li>استخدم إضاءة طبيعية بلا ظلال أو انعكاس.</li><li>أظهر أطراف المستند الأربعة كاملة داخل الصورة.</li><li>تأكد أن النص والأرقام واضحة ومقروءة.</li><li>لا تقصّ الصورة ولا تغطِّ أي جزء من المستند.</li></ul></div>
-          <label for="traderLicense">السجل التجاري (اختياري)</label><small>نستخدم صورة السجل التجاري للتحقق من اسم نشاطك ورقم سجله قبل توثيقك تاجراً.</small>
-          <input id="traderLicense" type="file" accept="image/*,.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif,.tif,.tiff"><img id="traderLicensePreview" class="preview hidden" alt="معاينة رخصة السجل"><p id="traderLicenseExistingNote" class="note hidden">الصورة المحفوظة ظاهرة أعلاه. لاستبدالها اختر صورة جديدة، أو امسحها من زر المسح أسفل.</p><div class="file-actions"><button id="traderLicenseClearBtn" class="secondary hidden" type="button">مسح السجل المختار أو المسجل</button></div>
+      <!-- الموافقة -->
+      <section id="viewConsent" class="hidden">
+        <h2>قبل أن نبدأ</h2>
+        <p>اقرأ <a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a> و<a href="terms.html" target="_blank" rel="noopener">شروط الاستخدام</a>، فهما تشرحان ما نجمعه من بيانات ولماذا، وحقوقك في حذف حسابك.</p>
+        <label class="accept"><input type="checkbox" id="acceptTerms"><span>أؤكد أنني قرأت شروط الاستخدام وسياسة الخصوصية وأوافق عليها.</span></label>
+        <div class="actions"><button class="btn btn-primary" type="button" id="consentBtn" disabled>أوافق وأتابع</button></div>
+      </section>
+
+      <!-- الدخول -->
+      <section id="viewLogin" class="hidden">
+        <h2 id="authTitle">مرحبًا بك في عبو</h2>
+        <p>تابع بحساب Google أو بالبريد الإلكتروني. على جهاز مشترك، تأكد أن الحساب حسابك وسجّل الخروج بعد الانتهاء.</p>
+        <div class="actions"><button class="btn btn-navy" type="button" id="googleBtn">المتابعة باستخدام Google</button></div>
+        <div class="divider">أو بالبريد الإلكتروني</div>
+        <form id="emailForm" novalidate>
+          <div class="field"><label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" autocomplete="email" inputmode="email" dir="ltr" maxlength="254"></div>
+          <div class="field"><label for="authPassword">كلمة السر</label><input id="authPassword" type="password" autocomplete="current-password" dir="ltr" maxlength="128"></div>
+          <div class="field hidden" id="confirmField"><label for="authPasswordConfirm">إعادة كلمة السر</label><input id="authPasswordConfirm" type="password" autocomplete="new-password" dir="ltr" maxlength="128"></div>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit" id="emailSubmit">الدخول بالبريد الإلكتروني</button>
+            <button class="link-btn" type="button" id="forgotBtn">نسيت كلمة السر؟</button>
+          </div>
+        </form>
+        <p style="margin-top:16px"><span id="authSwitchText">ليس لديك حساب؟</span> <button class="link-btn" type="button" id="authModeToggle">إنشاء حساب</button></p>
+      </section>
+
+      <!-- نوع الحساب -->
+      <section id="viewRole" class="hidden">
+        <h2>اختر نوع حسابك</h2>
+        <p>اختر مرة واحدة؛ نوع الحساب يحدد البيانات المطلوبة منك ولا يتغير بعد إكمال التسجيل.</p>
+        <div class="role-pick">
+          <button class="role-btn" type="button" data-role="trader"><b>تاجر</b><span>عندي بضائع أريد نقلها بشاحنات موثّقة</span></button>
+          <button class="role-btn" type="button" data-role="driver"><b>سائق</b><span>عندي شاحنة وأريد حمولات على طريقي</span></button>
         </div>
-      </div>
-      <div class="actions"><button id="saveTrader" class="primary" type="submit">حفظ ومتابعة</button></div>
-    </form>
+        <div class="actions"><button class="btn btn-outline" type="button" data-logout>تسجيل الخروج</button></div>
+      </section>
+
+      <!-- نموذج السائق -->
+      <section id="viewDriver" class="hidden">
+        <h2>إكمال بيانات السائق والشاحنة</h2>
+        <p>تُراجع بياناتك ووثائقك قبل التوثيق. الصور يجب أن تكون واضحة وبصيغة JPG أو PNG أو WebP.</p>
+        <form id="driverForm" novalidate>
+          <div class="form-grid">
+            <div class="field full"><label for="driverName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="driverName" autocomplete="name" maxlength="80"></div>
+            <div class="field"><label for="birthDate">تاريخ الميلاد (18 عامًا فأكثر)</label><input id="birthDate" type="date" dir="ltr"></div>
+            <div class="field"><label for="driverPhone">رقم الهاتف</label><input id="driverPhone" type="tel" inputmode="tel" dir="ltr" placeholder="09xxxxxxxx"><small>ليبي محلي أو دولي بمفتاح الدولة.</small></div>
+            <div class="field full"><label>صورة الوجه — تحدي حيوية بالكاميرا</label>
+              <p><small>نستخدم صورة وجهك لمطابقة هويتك مع رخصة القيادة عند التوثيق. الأصل أن تُلتقط بتحدي حيوية بالكاميرا الأمامية دون نظارة شمسية أو قبعة.</small></p>
+              <img id="facePreview" class="preview hidden" alt="معاينة صورة الوجه">
+              <p id="faceNote" class="hidden"><small></small></p>
+              <div class="actions" style="margin-top:8px"><button class="btn btn-navy" type="button" id="faceStartBtn">بدء تحدي الحيوية بالكاميرا</button><button class="btn btn-outline hidden" type="button" id="faceRemoveBtn">حذف الصورة الملتقطة</button></div>
+              <div id="livenessMount" class="hidden"></div>
+              <div id="faceFallback" class="hidden">
+                <label for="faceFile">رفع صورة وجه كبديل عن الكاميرا</label>
+                <input id="faceFile" type="file" accept="image/jpeg,image/png,image/webp">
+                <small>بديل موثّق عند تعذر الكاميرا فقط: الصورة المرفوعة لا تثبت الحيوية، وقد يطلب فريق التوثيق إعادة التحقق بالكاميرا قبل توثيقك.</small>
+              </div>
+            </div>
+            <div class="field"><label for="licenseFile">صورة رخصة القيادة</label><input id="licenseFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="licensePreview" class="preview hidden" alt="معاينة رخصة القيادة"><small>الوجه الأمامي كاملًا وواضحًا.</small></div>
+          </div>
+          <h2>بيانات الشاحنة</h2>
+          <div class="form-grid">
+            <div class="field"><label for="truckName">اسم الشاحنة (يميز شاحناتك)</label><input id="truckName" maxlength="60"></div>
+            <div class="field"><label for="trailerType">نوع المقطورة</label><select id="trailerType"><option value="">جارٍ تحميل الأنواع…</option></select><small id="truckTypesStatus"></small><button class="link-btn hidden" type="button" id="truckTypesRetry">إعادة تحميل أنواع المقطورات</button></div>
+            <div class="field hidden" id="otherTypeField"><label for="otherType">اكتب نوع المقطورة</label><input id="otherType" maxlength="60"></div>
+            <div class="field"><label for="plateNumber">رقم اللوحة</label><input id="plateNumber" maxlength="16" dir="ltr"><small>حروف وأرقام فقط، من 3 إلى 12 رمزًا.</small></div>
+            <div class="field"><label for="maxPayload">الحمولة القصوى (بالطن)</label><input id="maxPayload" type="number" min="0.1" max="100" step="0.1" inputmode="decimal"></div>
+            <div class="field"><label for="bookletFile">صورة الكتيب</label><input id="bookletFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="bookletPreview" class="preview hidden" alt="معاينة الكتيب"></div>
+            <div class="field"><label for="truckFile">صورة الشاحنة (اللوحة واضحة)</label><input id="truckFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="truckPreview" class="preview hidden" alt="معاينة الشاحنة"></div>
+            <div class="field"><label for="trailerFile">صورة المقطورة (اللوحة واضحة)</label><input id="trailerFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="trailerPreview" class="preview hidden" alt="معاينة المقطورة"></div>
+          </div>
+          <label class="accept"><input type="checkbox" id="ownership"><span>أؤكد أنني أملك هذه الشاحنة أو أملك تفويضًا بالاستفادة منها.</span></label>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit" id="saveDriver">إرسال البيانات للمراجعة</button>
+            <button class="btn btn-outline" type="button" data-logout>تسجيل الخروج</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- نموذج التاجر -->
+      <section id="viewTrader" class="hidden">
+        <h2>إكمال بيانات التاجر والنشاط</h2>
+        <p>تُراجع بيانات نشاطك قبل التوثيق. السجل التجاري ورابط صفحة النشاط اختياريان ويسرّعان المراجعة.</p>
+        <form id="traderForm" novalidate>
+          <div class="form-grid">
+            <div class="field full"><label for="traderName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="traderName" autocomplete="name" maxlength="80"></div>
+            <div class="field"><label for="businessName">اسم النشاط</label><input id="businessName" maxlength="100"></div>
+            <div class="field"><label for="businessType">نوع النشاط</label><input id="businessType" maxlength="60"></div>
+            <div class="field full"><label for="businessLocation">مكان النشاط (مدينة وحي أو عنوان واضح)</label><input id="businessLocation" maxlength="120">
+              <div id="businessMap" role="application" aria-label="خريطة تحديد مكان النشاط"></div>
+              <p id="mapStatus"><small>اضغط على الخريطة لتحديد نقطة نشاطك، أو استعمل زر موقعي الحالي، أو اكتب الإحداثيات يدويًا أدناه.</small></p>
+              <button class="link-btn hidden" type="button" id="mapRetryBtn">إعادة تحميل الخريطة</button>
+            </div>
+            <div class="field"><label for="latitude">خط العرض</label><input id="latitude" type="number" step="any" dir="ltr" placeholder="32.8966"></div>
+            <div class="field"><label for="longitude">خط الطول</label><input id="longitude" type="number" step="any" dir="ltr" placeholder="13.1938"></div>
+          </div>
+          <div class="actions" style="margin-top:0">
+            <button class="btn btn-outline" type="button" id="useLocationBtn">استعمال موقعي الحالي</button>
+          </div>
+          <p><small>زر الموقع يملأ الإحداثيات من جهازك إن سمحت، والخريطة تملؤها بالضغط على النقطة. يمكنك أيضًا كتابتها يدويًا من أي تطبيق خرائط، وتبقى الحقول اليدوية بديلًا عند فشل الخريطة.</small></p>
+          <div class="form-grid" style="margin-top:16px">
+            <div class="field full"><label for="businessPage">رابط صفحة النشاط (اختياري، https فقط)</label><input id="businessPage" type="url" dir="ltr" maxlength="2048" placeholder="https://…"></div>
+            <div class="field"><label for="traderPhone">رقم الهاتف</label><input id="traderPhone" type="tel" inputmode="tel" dir="ltr" placeholder="09xxxxxxxx"></div>
+            <div class="field"><label for="traderLicense">السجل التجاري (اختياري)</label><input id="traderLicense" type="file" accept="image/jpeg,image/png,image/webp"><img id="traderLicensePreview" class="preview hidden" alt="معاينة السجل التجاري"></div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit" id="saveTrader">إرسال البيانات للمراجعة</button>
+            <button class="btn btn-outline" type="button" data-logout>تسجيل الخروج</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- حالة الحساب -->
+      <section id="viewAccount" class="hidden">
+        <h2>حسابك في عبو</h2>
+        <div class="status-box" id="accountBox"></div>
+        <div id="trucksSection" class="hidden">
+          <h3>شاحناتي</h3>
+          <div id="trucksList"></div>
+          <p id="trucksStatus"><small></small></p>
+          <div class="actions"><button class="btn btn-navy" type="button" id="addTruckBtn">إضافة شاحنة أخرى</button><button class="link-btn hidden" type="button" id="trucksRetryBtn">إعادة تحميل الشاحنات</button></div>
+          <form id="addTruckForm" class="hidden" novalidate>
+            <h3 id="addTruckTitle">إضافة شاحنة</h3>
+            <div class="form-grid">
+              <div class="field"><label for="aTruckName">اسم الشاحنة</label><input id="aTruckName" maxlength="60"></div>
+              <div class="field"><label for="aTrailerType">نوع المقطورة</label><select id="aTrailerType"><option value="">اختر نوع المقطورة</option></select><small id="aTruckTypesStatus"></small></div>
+              <div class="field hidden" id="aOtherTypeField"><label for="aOtherType">اكتب نوع المقطورة</label><input id="aOtherType" maxlength="60"></div>
+              <div class="field"><label for="aPlateNumber">رقم اللوحة</label><input id="aPlateNumber" maxlength="16" dir="ltr"></div>
+              <div class="field"><label for="aMaxPayload">الحمولة القصوى (بالطن)</label><input id="aMaxPayload" type="number" min="0.1" max="100" step="0.1" inputmode="decimal"></div>
+              <div class="field"><label for="aBookletFile">صورة الكتيب</label><input id="aBookletFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
+              <div class="field"><label for="aTruckFile">صورة الشاحنة (اللوحة واضحة)</label><input id="aTruckFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
+              <div class="field"><label for="aTrailerFile">صورة المقطورة (اللوحة واضحة)</label><input id="aTrailerFile" type="file" accept="image/jpeg,image/png,image/webp"></div>
+            </div>
+            <label class="accept"><input type="checkbox" id="aOwnership"><span>أؤكد أنني أملك هذه الشاحنة أو أملك تفويضًا بالاستفادة منها.</span></label>
+            <div class="actions"><button class="btn btn-primary" type="submit" id="saveTruckBtn">حفظ الشاحنة وإرسالها للمراجعة</button><button class="btn btn-outline" type="button" id="cancelTruckBtn">إلغاء</button></div>
+          </form>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="index.html">العودة إلى الرئيسية</a>
+          <a class="btn btn-outline" href="delete-account.html">حذف حسابي</a>
+          <button class="btn btn-outline" type="button" data-logout>تسجيل الخروج</button>
+        </div>
+      </section>
+
+      <!-- حالة مقيدة: حظر/إيقاف/حذف معلق -->
+      <section id="viewBlocked" class="hidden">
+        <h2 id="blockedTitle">حالة الحساب</h2>
+        <div class="status-box" id="blockedBox"></div>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" data-logout>تسجيل الخروج ثم إعادة الدخول</button>
+          <a class="btn btn-outline" href="mailto:obbolibya@gmail.com">مراسلة إدارة عبو</a>
+          <a class="btn btn-outline" href="index.html">الرئيسية</a>
+        </div>
+      </section>
+    </div>
   </div>
-  <div id="message" class="message hidden" role="alert" aria-live="polite" tabindex="-1"></div><p><a href="privacy.html">سياسة الخصوصية</a> · <a href="terms.html">شروط الاستخدام</a> · <a href="delete-account.html">حذف الحساب</a> </p>
-</div></main>
+</main>
 
-<script src="assets/site-common.js"></script>
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/logo.png" alt="عبو OBBO" width="42" height="42"><span>عبو للخدمات اللوجستية</span></a>
+        <p style="margin-top:14px">منصة ليبية تربط التجار بأصحاب الشاحنات.</p>
+      </div>
+      <div><h4>المنصة</h4><a href="index.html#how">كيف يعمل</a><a href="index.html#faq">الأسئلة الشائعة</a><a href="register.html">التسجيل المسبق</a></div>
+      <div><h4>قانوني وتواصل</h4><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">شروط الاستخدام</a><a href="delete-account.html">حذف الحساب</a><a href="mailto:obbolibya@gmail.com">obbolibya@gmail.com</a></div>
+    </div>
+    <p class="footer-copy">تطبيق عبو للخدمات اللوجستية — من تطوير وتشغيل أرتياتك ستوديو — جميع الحقوق محفوظة © 2026</p>
+  </div>
+</footer>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="assets/liveness.js"></script>
 <script src="assets/register.js"></script>
 </body>
 </html>
