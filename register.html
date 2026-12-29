@@ -50,22 +50,13 @@
       <div class="form-grid">
         <div class="field full"><label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" autocomplete="email" inputmode="email" dir="ltr" maxlength="254"></div>
         <div class="field full"><label for="authPassword">كلمة السر</label><div class="password-wrap"><input id="authPassword" type="password" autocomplete="current-password" dir="ltr" maxlength="128"><button id="authPasswordToggle" class="secondary password-toggle" type="button" aria-controls="authPassword" aria-pressed="false">إظهار</button></div></div>
-        <div id="confirmPasswordField" class="field full hidden"><label for="authPasswordConfirm">إعادة كلمة السر</label><div class="password-wrap"><input id="authPasswordConfirm" type="password" autocomplete="new-password" dir="ltr" maxlength="128"><button id="authPasswordConfirmToggle" class="secondary password-toggle" type="button" aria-controls="authPasswordConfirm" aria-pressed="false">إظهار</button></div><small>ستصلك رسالة تحقق إلى بريدك، ولن يكتمل إنشاء الحساب قبل تأكيد البريد منها.</small></div>
+        <div id="confirmPasswordField" class="field full hidden"><label for="authPasswordConfirm">إعادة كلمة السر</label><div class="password-wrap"><input id="authPasswordConfirm" type="password" autocomplete="new-password" dir="ltr" maxlength="128"><button id="authPasswordConfirmToggle" class="secondary password-toggle" type="button" aria-controls="authPasswordConfirm" aria-pressed="false">إظهار</button></div></div>
       </div>
       <div class="actions"><button id="emailAuthSubmit" class="primary" type="submit">الدخول بالبريد الإلكتروني</button><button id="forgotPasswordBtn" class="link-btn" type="button">نسيت كلمة السر؟</button></div>
     </form>
     <p class="auth-switch"><span id="authSwitchText">ليس لديك حساب؟</span> <button id="authModeToggle" class="link-btn" type="button">إنشاء حساب</button></p>
   </div>
-
-  <div id="verifyEmailView" class="hidden">
-    <h2>تحقق من بريدك الإلكتروني (اختياري)</h2>
-    <p>أرسلنا رسالة تحقق إلى <strong id="verifyEmailAddress" dir="ltr"></strong>. افتح الرسالة واضغط رابط التحقق متى رغبت؛ التأكيد اختياري ولا يمنع إكمال التسجيل، ثم ارجع إلى هنا وتابع. إن لم تجدها فراجع مجلد الرسائل غير المرغوبة.</p>
-    <div class="actions"><button id="verifySkipBtn" class="ghost" type="button">المتابعة دون تحقق</button><button id="verifyEmailCheckBtn" class="primary" type="button">تحققت، تابع</button><button id="verifyEmailResendBtn" class="secondary" type="button">إعادة إرسال رسالة التحقق</button><button id="verifyEmailLogoutBtn" class="secondary" type="button">تسجيل الخروج</button></div>
-  </div>
-
-  
-  <div id="accountView" class="hidden">
-<div id="optionalVerifyBanner" class="notice" hidden>تأكيد البريد اختياري ولا يمنع إكمال التسجيل. <button id="optionalVerifyBtn" class="ghost" type="button">إعادة إرسال التأكيد</button></div>
+<div id="accountView" class="hidden">
     <div class="top-actions"><h2 id="accountTitle">إكمال بيانات الحساب</h2><div class="actions"><button id="logoutBtn" class="secondary" type="button">تسجيل الخروج</button></div><p id="draftStatus" class="note hidden" role="status"></p></div>
     <div id="accountSkeleton" class="hidden" aria-label="جار تحميل بيانات الحساب"><div class="sk sk-title"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row"></div><div class="sk sk-row short"></div><div class="sk sk-btn"></div></div><div id="roleSwitch" class="roles hidden" role="group" aria-label="نوع الحساب"><button class="role" type="button" data-role="trader" aria-pressed="false">تاجر</button><button class="role" type="button" data-role="driver" aria-pressed="false">سائق</button></div><div id="statusView" class="status hidden"></div><div id="accountSummary" class="hidden"><h3>حسابك</h3><p id="accountCompleteNote" class="note hidden"></p><p id="accountVerification"></p><div id="accountDetails"></div><div class="actions"><button id="editAccountBtn" class="primary" type="button">تعديل بياناتي</button><a class="secondary" href="delete-account.html">حذف حسابي</a><button id="accountLogoutBtn" class="secondary" type="button">تسجيل الخروج</button></div></div>
 
