@@ -70,6 +70,10 @@ const checks = [
   ['privacy.html', 'وثائق التوثيق وصورها', true],
   ['privacy.html', 'النسخ الاحتياطية التقنية: نحتفظ بها ثلاثين يوماً', true],
   ['privacy.html', 'Artiatech Studio', false],
+  ['privacy.html', 'قد يحفظ التطبيق مسودة تسجيل السائق على جهازك لاستكمالها لاحقاً، ولا تشمل هذه المسودة صور الوثائق.', true],
+  ['privacy.html', 'أثناء التسجيل على الموقع قد تُحفظ على جهازك مسودة لبيانات التسجيل وصور الوثائق التي تختارها', true],
+  ['privacy.html', 'لا يظهر رقم هاتف أي طرف للطرف الآخر قبل قبول الطلب، وبعد القبول يكون الاتصال بزر يفتح تطبيق الهاتف مباشرة دون إظهار الرقم صراحة في بطاقة الطرف الآخر، وإذا تعذّر فتح تطبيق الهاتف نُسخ الرقم إلى حافظة جهاز المتصل ليلصقه بنفسه في تطبيق الهاتف.', true],
+  ['privacy.html', 'Google Analytics', true],
   ['delete-account.html', 'id="deleteEmailForm"', true],
   ['assets/delete-account.js', 'signInWithEmailAndPassword', true],
   ['register.html', 'id="editProfileBtn"', true],
@@ -106,5 +110,6 @@ function expect(cond,label){if(!cond){console.error('behavior: '+label);failures
 { const reg = read('assets/register.js'); const src = reg.match(/const CALLING_CODES = \[[^\]]+\];/)[0] + reg.match(/function validPhone[\s\S]*?\n}/)[0]; const fn = new Function(src + '; return validPhone;')(); const ok = v => { try { return fn(v); } catch { return null; } }; expect(ok('+80012345678') === null, 'phone +800 rejected'); expect(ok('+38412345678') === null, 'phone +384 rejected'); expect(ok('+12125550123') === '+12125550123', 'phone +1 ok'); expect(ok('+1212555') === null, 'phone +1 short national'); expect(ok('+442071234567') === '+442071234567', 'phone +44 ok'); expect(ok('+38761234567') === '+38761234567', 'phone +387 ok'); expect(ok('0912345678') === '+218912345678', 'phone libya ok'); }
 { const reg = read('assets/register.js'); const src = reg.match(/function validPlate[\s\S]*?\n}/)[0]; const fn = new Function(src + '; return validPlate;')(); const ok = v => { try { return fn(v); } catch { return null; } }; expect(ok('1234-AB') === '1234AB', 'plate hyphen'); expect(ok('1234_AB.C/D') === '1234ABCD', 'plate separators'); expect(ok('(1234)،AB') === '1234AB', 'plate brackets arabic comma'); expect(ok('1234پ') === null, 'plate persian rejected'); expect(ok('1234چ') === null, 'plate persian2 rejected'); expect(ok('1234#AB') === null, 'plate no silent deletion'); expect(ok('١٢٣٤-أ') === '1234أ', 'plate arabic digits'); }
 { const reg = read('assets/register.js'); expect(reg.includes('idempotency_key: registrationIdempotencyKey(body)'), 'register idempotency key sent'); expect(reg.includes('registrationIdempotencyKeys.has(fingerprint)'), 'register idempotency key stable'); expect(reg.includes("body.user_type + '|' + JSON.stringify(body)"), 'register idempotency fingerprint'); }
+{ const reg = read('assets/register.js'); expect(reg.includes('idempotency_key'),'register idempotency key'); expect(reg.includes('DRAFT_TTL_MS'),'draft ttl'); expect(reg.includes('stored.file || stored'),'draft photo wrapper'); expect(!reg.includes("'693'"),'phone unassigned 693 absent'); }
 if (failures) { console.error('site-check: ' + failures + ' failure(s)'); process.exit(1); }
 console.log('site-check: ok');
