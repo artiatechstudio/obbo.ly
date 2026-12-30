@@ -24,6 +24,7 @@
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="index.html"><img src="assets/logo.png" alt="عبو OBBO" width="42" height="42"><span>عبو للخدمات اللوجستية</span></a>
+    <button class="nav-toggle" type="button" aria-label="فتح قائمة التنقل" aria-expanded="false"><span></span><span></span><span></span></button>
     <nav class="main-nav" aria-label="التنقل الرئيسي">
       <a href="#how">كيف يعمل</a>
       <a href="#trader">للتاجر</a>
@@ -173,12 +174,29 @@
       return r.json();
     }).then(function(j){return j.fields||{}});
   }
+  var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function countUp(el,target){
+    var from=Number(el.dataset.value||0);
+    el.dataset.value=target;
+    if(reduceMotion||from===target||!window.requestAnimationFrame){
+      el.textContent=target.toLocaleString('ar-LY');return;
+    }
+    var start=null,duration=1400;
+    function frame(ts){
+      if(!start)start=ts;
+      var t=Math.min((ts-start)/duration,1);
+      var eased=1-Math.pow(1-t,3);
+      el.textContent=Math.round(from+(target-from)*eased).toLocaleString('ar-LY');
+      if(t<1)requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
   function show(fields){
     var map={statTraders:'traders',statDrivers:'drivers',statOrders:'active_orders'};
     Object.keys(map).forEach(function(id){
       var f=fields[map[id]]||{};
       var v=Number(f.integerValue||f.doubleValue||0);
-      document.getElementById(id).textContent=v.toLocaleString('ar-LY');
+      countUp(document.getElementById(id),v);
     });
     note.textContent='أرقام محدثة من منصة عبو.';
   }
@@ -200,5 +218,6 @@
   }else{load();}
 })();
 </script>
+<script src="assets/nav.js"></script>
 </body>
 </html>
