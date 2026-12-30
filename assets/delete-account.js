@@ -21,7 +21,7 @@ async function call(action){
   if(!res.ok||(data&&data.success===false)) throw new Error((data&&data.message&&/[\u0600-\u06FF]/.test(data.message))?data.message:'تعذر تنفيذ الطلب. أعد المحاولة بعد قليل.');
   return data||{};
 }
-let pending=false;let freshSignIn=false;sessionStorage.removeItem('obbo-delete-fresh-signin');let justRequested=false;
+let pending=false;let freshSignIn=false;sessionStorage.removeItem('obbo-delete-fresh-signin');let justRequested=false;let reauthenticatedUid=null;let reauthenticatedAt=0;function markReauthenticated(user){freshSignIn=true;reauthenticatedUid=user?user.uid:null;reauthenticatedAt=Date.now();}function isReauthenticated(user){return !!user&&reauthenticatedUid===user.uid&&Date.now()-reauthenticatedAt<=10*60*1000;}
 function deletionDetails(c){if(!c)return '';const parts=[];const date=window.ObboCommon?ObboCommon.deletionDateText(ObboCommon.deletionScheduledAt(c)):null;if(date)parts.push('موعد الحذف: '+date);const bal=(typeof c.balance==='number'&&isFinite(c.balance))?c.balance:null;if(bal!==undefined&&bal!==null)parts.push('الرصيد المعلّق: '+bal.toLocaleString('ar-LY',{style:'currency',currency:'LYD'}));if(c.banned===true)parts.push('الحساب محظور'+(c.ban_reason?': '+c.ban_reason:''));return parts.length?' '+parts.join('، ')+'.':'';}
 async function refresh(user){
   show('deleteLoginBtn',!user); show('deleteEmailForm',!user); show('deleteDivider',!user); show('deleteLogoutBtn',!!user);
@@ -36,17 +36,21 @@ async function refresh(user){
       if(freshSignIn&&!justRequested&&!interactive){try{const r=await call('cancel');if(r&&r.cancelled===true){pending=false;freshSignIn=false;$('deleteStatus').textContent='أُلغي طلب حذف حسابك المعلّق لأنك سجلت الدخول مجددًا.';show('deleteRequestBtn',true);show('deleteCancelBtn',false);return;}statusText='طلب حذف حسابك ما زال معلّقًا ولم يُلغَ.'+deletionDetails(check);msg('لم يُلغَ طلب الحذف المعلّق. يمكنك إلغاؤه بالزر أدناه.','error');}catch(e){statusText='طلب حذف حسابك ما زال معلّقًا، وتعذر إلغاؤه تلقائيًا.'+deletionDetails(check);msg('تعذر إلغاء طلب الحذف المعلّق تلقائيًا. يمكنك إلغاؤه بالزر أدناه.','error');}}
       $('deleteStatus').textContent=statusText;
       freshSignIn=false;show('deleteCancelBtn',true);
-    }else{
+    }else if(isReauthenticated(user)){
       $('deleteStatus').textContent='أنت مسجل الدخول. طلب الحذف يبدأ مهلة انتظار 15 يومًا قبل الحذف النهائي، ويمكنك إلغاؤه خلالها بإعادة تسجيل الدخول فعليًا أو بزر الإلغاء هنا.'+deletionDetails(check);
       show('deleteRequestBtn',true);
+    }else{
+      show('deleteLoginBtn',true);show('deleteEmailForm',true);show('deleteDivider',true);
+      $('deleteStatus').textContent='أنت مسجل الدخول، لكن لحماية حسابك يجب إعادة تسجيل الدخول فعليًا هنا قبل طلب الحذف؛ لا تكفي الجلسة القائمة.'+deletionDetails(check);
+      show('deleteRequestBtn',false);
     }
   }catch(e){$('deleteStatus').textContent='تعذر التحقق من حالة الحساب.';msg(e.message,'error');show('deleteRequestBtn',false);show('deleteCancelBtn',false);}
 }
 $('deleteLoginBtn').addEventListener('click',async()=>{
-  try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);sessionStorage.removeItem('obbo-delete-fresh-signin');auth.signInWithRedirect(provider);}
+  try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);sessionStorage.removeItem('obbo-delete-fresh-signin');if(auth.currentUser&&!isReauthenticated(auth.currentUser)){await auth.currentUser.reauthenticateWithRedirect(provider);}else{auth.signInWithRedirect(provider);}}
   catch(e){msg('تعذر بدء تسجيل الدخول. أعد المحاولة.','error');}
 });
-auth.getRedirectResult().then(r=>{if(r&&r.user){freshSignIn=true;refresh(r.user);}}).catch(()=>{freshSignIn=false;sessionStorage.removeItem('obbo-delete-fresh-signin');});
+auth.getRedirectResult().then(r=>{if(r&&r.user){markReauthenticated(r.user);refresh(r.user);}}).catch(()=>{freshSignIn=false;sessionStorage.removeItem('obbo-delete-fresh-signin');});
 const DELETE_AUTH_ERRORS={
  'auth/invalid-credential':'البريد أو كلمة السر غير صحيحة. راجع البيانات ثم أعد المحاولة.',
  'auth/wrong-password':'البريد أو كلمة السر غير صحيحة. راجع البيانات ثم أعد المحاولة.',
@@ -67,13 +71,14 @@ $('deleteEmailForm').addEventListener('submit',async e=>{
   btn.disabled=true;btn.textContent='جارٍ الدخول…';
   try{
     await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-    await auth.signInWithEmailAndPassword(email,password);freshSignIn=true;if(auth.currentUser)refresh(auth.currentUser);
+    if(auth.currentUser&&!isReauthenticated(auth.currentUser)){if(!auth.currentUser.email||auth.currentUser.email.toLowerCase()!==email)throw{code:'auth/user-mismatch'};const credential=firebase.auth.EmailAuthProvider.credential(email,password);const result=await auth.currentUser.reauthenticateWithCredential(credential);markReauthenticated(result.user);}else{const result=await auth.signInWithEmailAndPassword(email,password);markReauthenticated(result.user);}if(auth.currentUser)refresh(auth.currentUser);
     $('deletePassword').value='';
     msg('');
   }catch(err){freshSignIn=false;msg(DELETE_AUTH_ERRORS[err&&err.code]||'تعذر تسجيل الدخول. راجع البيانات والاتصال ثم أعد المحاولة.','error');}
   finally{btn.disabled=false;btn.textContent=original;}
 });
 $('deleteRequestBtn').addEventListener('click',async()=>{
+  if(!isReauthenticated(auth.currentUser)){show('deleteLoginBtn',true);show('deleteEmailForm',true);show('deleteDivider',true);show('deleteRequestBtn',false);$('deleteStatus').textContent='يجب إعادة تسجيل الدخول فعليًا هنا قبل طلب الحذف؛ لا تكفي الجلسة القائمة.';return;}
   if(!window.confirm('تأكيد طلب حذف حسابك؟ ستبدأ مهلة انتظار 15 يومًا، وبعدها يُحذف الحساب نهائيًا ما لم تُلغِ الطلب بإعادة تسجيل الدخول.'))return;
   $('deleteRequestBtn').disabled=true;
   try{justRequested=true;await call('request');msg('سُجّل طلب حذف حسابك وبدأت مهلة الانتظار. لإلغائه أعد تسجيل الدخول خلال المهلة أو اضغط زر الإلغاء هنا.','success');await refresh(auth.currentUser);}
