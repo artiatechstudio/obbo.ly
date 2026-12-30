@@ -168,8 +168,8 @@ function validBirth(v) {
   return date;
 }
 function validPlate(v) {
-  const plate = String(v || '').replace(/[٠-٩۰-۹]/g, d => '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10).trim().replace(/[\s-]/g, '').toUpperCase();
-  if (!/^[A-Z0-9\u0600-\u06FF]{3,12}$/.test(plate) || !/[0-9]/.test(plate))
+  const plateRaw = String(v || '').trim(); if (!/^[A-Za-z0-9\u0621-\u063A\u0641-\u064A٠-٩۰-۹\s\-_./\\|()\[\]{}،,;:·ـ]+$/.test(plateRaw)) throw new Error('رقم اللوحة غير صحيح: حروف وأرقام فقط، من 3 إلى 12 رمزًا، وفيه رقم واحد على الأقل.'); const plate = plateRaw.replace(/[٠-٩۰-۹]/g, d => '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10).replace(/[\s\-_./\\|()\[\]{}،,;:·ـ]/g, '').toUpperCase();
+  if (!/^[A-Z0-9\u0621-\u063A\u0641-\u064A]{3,12}$/.test(plate) || !/[0-9]/.test(plate))
     throw new Error('رقم اللوحة غير صحيح: حروف وأرقام فقط، من 3 إلى 12 رمزًا، وفيه رقم واحد على الأقل.');
   return plate;
 }
