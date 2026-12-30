@@ -230,7 +230,7 @@ $('googleBtn').addEventListener('click', async () => {
   try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); await auth.signInWithRedirect(provider); }
   catch (e) { message(authError(e), 'error'); authBusy = false; $('googleBtn').disabled = false; $('googleBtn').textContent = 'المتابعة باستخدام Google'; }
 });
-auth.getRedirectResult().catch(e => { if (e && e.code) message(authError(e), 'error'); });
+auth.getRedirectResult().then(r => { if (r && r.user) { freshSignIn = true; runRouting(r.user); } }).catch(e => { freshSignIn = false; if (e && e.code) message(authError(e), 'error'); });
 
 $('emailForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -246,8 +246,8 @@ $('emailForm').addEventListener('submit', async e => {
   btn.disabled = true; btn.textContent = creating ? 'جارٍ إنشاء الحساب…' : 'جارٍ الدخول…';
   try {
     await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-    if (creating) await auth.createUserWithEmailAndPassword(email, password);
-    else await auth.signInWithEmailAndPassword(email, password);
+    if (creating) await auth.createUserWithEmailAndPassword(email, password); freshSignIn = true;
+    else await auth.signInWithEmailAndPassword(email, password); freshSignIn = true; if (auth.currentUser) runRouting(auth.currentUser);
     $('authPassword').value = ''; $('authPasswordConfirm').value = '';
   } catch (err) { message(authError(err), 'error'); }
   finally { authBusy = false; btn.disabled = false; btn.textContent = original; }
@@ -293,9 +293,9 @@ async function route() {
     blocked('حساب محظور', '<p>حُظر هذا الحساب من استخدام عبو بسبب إيقاف سابق، ولا يمكنك إنشاء حساب جديد بهذه الهوية ما دام الحظر قائمًا. للاستئناف راسل إدارة عبو على <a href="mailto:obbolibya@gmail.com">obbolibya@gmail.com</a>.</p>');
     return;
   }
-  const pending = (check && (check.pending === true || check.deletion_pending === true)) || (currentData && currentData.deletion_status === 'pending');
+  const pending = (window.ObboCommon ? ObboCommon.deletionPending(check) : (check && (check.pending === true || check.deletion_pending === true))) || (currentData && currentData.deletion_status === 'pending');
   if (pending) {
-    let cancelled = false;
+    let cancelled = false; const canCancel = freshSignIn && !(check && check.requires_interactive_sign_in === true); freshSignIn = false; if (canCancel)
     try { const r = await withTimeout(accountDeletion('cancel', 10000), 15000, 'deletion-cancel-timeout'); cancelled = !!(r && r.cancelled === true); } catch (_) {}
     if (!cancelled) {
       blocked('طلب حذف حسابك معلّق', '<p>طلب حذف حسابك ما زال معلّقًا ولم يُلغَ، فلا يمكنك تعديل ملفك الآن. لإلغاء الحذف سجّل الخروج ثم أعد تسجيل الدخول فعليًا بالحساب نفسه خلال مهلة الانتظار، أو راسل إدارة عبو على <a href="mailto:obbolibya@gmail.com">obbolibya@gmail.com</a>.</p>');
@@ -1058,7 +1058,7 @@ $('addTruckForm').addEventListener('submit', async e => {
 /* ---------- بدء ---------- */
 syncAuthMode();
 showLoading();
-let routing = false, queued = undefined;
+let routing = false, queued = undefined, freshSignIn = false;
 async function runRouting(user) {
   routing = true;
   try { await withTimeout(route(), 30000, 'انتهت مهلة تحميل ملف الحساب. راجع الإنترنت ثم أعد المحاولة.'); }
@@ -1071,7 +1071,7 @@ async function runRouting(user) {
     }
   } finally {
     routing = false;
-    if (queued !== undefined) { const next = queued; queued = undefined; if ((next && next.uid) !== (auth.currentUser && auth.currentUser.uid)) runRouting(next); }
+    if (queued !== undefined) { const next = queued; queued = undefined; if (freshSignIn || (next && next.uid) !== (auth.currentUser && auth.currentUser.uid)) runRouting(next || auth.currentUser); }
   }
 }
 auth.onAuthStateChanged(user => { if (routing) { queued = user; return; } runRouting(user); });
