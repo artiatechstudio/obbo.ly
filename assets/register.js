@@ -377,7 +377,7 @@ $('truckTypesRetry').addEventListener('click', loadTruckTypes);
 $('trailerType').addEventListener('change', e => $('otherTypeField').classList.toggle('hidden', e.target.value !== 'other'));
 
 /* ---------- معاينة الصور ---------- */
-[['faceFile', 'facePreview'], ['licenseFile', 'licensePreview'], ['bookletFile', 'bookletPreview'], ['truckFile', 'truckPreview'], ['trailerFile', 'trailerPreview'], ['traderLicense', 'traderLicensePreview']].forEach(([input, img]) => {
+[['licenseFile', 'licensePreview'], ['bookletFile', 'bookletPreview'], ['truckFile', 'truckPreview'], ['trailerFile', 'trailerPreview'], ['traderLicense', 'traderLicensePreview']].forEach(([input, img]) => {
   $(input).addEventListener('change', () => {
     const f = $(input).files[0];
     if (f) { $(img).src = URL.createObjectURL(f); $(img).classList.remove('hidden'); }
@@ -395,7 +395,8 @@ $('driverForm').addEventListener('submit', async e => {
     const name = validName($('driverName').value);
     const birth = validBirth($('birthDate').value);
     const phone = validPhone($('driverPhone').value);
-    const face = capturedFaceFile || fileOf('faceFile', !(currentData && currentData.photo_url), 'صورة الوجه بتحدي الحيوية أو برفع صورة كبديل موثّق');
+    const face = capturedFaceFile;
+    if (!face && !(currentData && currentData.photo_url)) throw new Error('أكمل تحدي الحيوية أولًا.');
     const license = fileOf('licenseFile', !(currentData && currentData.id_document_url), 'صورة رخصة القيادة');
     const truckName = $('truckName').value.trim();
     if (truckName.length < 2 || truckName.length > 60) throw new Error('اكتب اسمًا للشاحنة يميزها، من حرفين إلى 60 حرفًا.');
@@ -611,7 +612,7 @@ async function restoreDraft(role) {
   }
   if (role === 'driver' && !capturedFaceFile) {
     const face = await draftPhotoGet('livenessFace');
-    if (face) { setCapturedFace(face, 'صورة وجه من مسودة جهازك، ملتقطة بتحدي الحيوية ولم تُرسل بعد.'); restored = true; }
+    if (face) { setCapturedFace(face); restored = true; }
   }
   if (restored) draftStatus('استُعيدت مسودتك المحفوظة على هذا الجهاز. راجعها ثم أكمل الإرسال، وتُمسح المسودة بعد نجاح التسجيل أو تسجيل الخروج.');
 }
@@ -628,7 +629,7 @@ async function restoreDraft(role) {
 
 /* ---------- تحدي حيوية وجه السائق ---------- */
 let capturedFaceFile = null, capturedFaceUrl = null, liveness = null;
-function setCapturedFace(file, note) {
+function setCapturedFace(file) {
   capturedFaceFile = file;
   if (capturedFaceUrl) URL.revokeObjectURL(capturedFaceUrl);
   capturedFaceUrl = file ? URL.createObjectURL(file) : null;
@@ -636,45 +637,27 @@ function setCapturedFace(file, note) {
   if (file) { img.src = capturedFaceUrl; img.classList.remove('hidden'); }
   else img.classList.add('hidden');
   $('faceRemoveBtn').classList.toggle('hidden', !file);
-  const noteEl = $('faceNote');
-  noteEl.querySelector('small').textContent = note || '';
-  noteEl.classList.toggle('hidden', !note);
 }
 if (window.ObboLiveness) {
   liveness = window.ObboLiveness.mount($('livenessMount'), {
     onAccept(file) {
-      setCapturedFace(file, 'صورة وجه ملتقطة بتحدي الحيوية، ستُرفع عند إرسال بياناتك للمراجعة.');
+      setCapturedFace(file);
       draftPhotoPut('livenessFace', file).catch(() => {});
-      message('نجح تحدي الحيوية وقُبلت صورة وجهك.', 'success');
-    },
-    onFallback() {
-      $('faceFallback').classList.remove('hidden');
-      message('يمكنك المتابعة برفع صورة وجه كبديل موثّق، لكنها لا تثبت الحيوية وقد يطلب فريق التوثيق إعادة التحقق بالكاميرا.', 'info');
-      $('faceFile').focus();
     }
   });
 }
 $('faceStartBtn').addEventListener('click', () => {
   if (liveness) liveness.open();
-  else { $('faceFallback').classList.remove('hidden'); message('تعذر تجهيز تحدي الحيوية في هذا المتصفح؛ تابع برفع صورة كبديل موثّق.', 'error'); }
+  else message('تعذر تجهيز تحدي الحيوية في هذا المتصفح. أعد المحاولة.', 'error');
 });
 $('faceRemoveBtn').addEventListener('click', async () => {
-  setCapturedFace(null, '');
+  setCapturedFace(null);
   try {
     const dbi = await draftDb();
     const tx = dbi.transaction('photos', 'readwrite');
     tx.objectStore('photos').delete(currentUser.uid + ':livenessFace');
   } catch (_) {}
 });
-$('faceFile').addEventListener('change', () => {
-  if ($('faceFile').files[0]) {
-    capturedFaceFile = null;
-    const noteEl = $('faceNote');
-    noteEl.querySelector('small').textContent = 'صورة مرفوعة كبديل عن تحدي الحيوية؛ لا تثبت الحيوية وقد يُطلب إعادة التحقق بالكاميرا.';
-    noteEl.classList.remove('hidden');
-  }
-});
-
 /* ---------- خريطة موقع النشاط (Leaflet + OpenStreetMap) ---------- */
 let businessMap = null, businessMarker = null, leafletPromise = null, geocodeSeq = 0;
 function ensureLeaflet() {

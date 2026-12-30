@@ -5,8 +5,7 @@
    قالب حيوي يُحفظ. يُحمَّل عند بدء التحدي فقط.
    ثلاث حركات مختلفة بترتيب عشوائي (لف يمين/يسار، رمش، ابتسامة)
    مع رجوع للوضع المحايد بينها، ثم التقاط صورة مواجهة 720×720.
-   عند رفض الكاميرا أو غيابها يظهر مخرج صريح: المتابعة برفع صورة
-   كبديل، وتوثّق الواجهة أن الصورة لم تمر بتحدي حيوية. */
+   التحدي إجباري. */
 (function () {
   const CFG = {
     positioningMs: 90000, actionMs: 60000, neutralMs: 45000, attemptMs: 300000,
@@ -78,25 +77,20 @@
   }
 
   /* واجهة التحدي تُبنى داخل الحاوية الممررة.
-     opts: { onAccept(file), onFallback() } */
+     opts: { onAccept(file) } */
   function mount(container, opts) {
     container.innerHTML =
       '<div class="liveness-box">' +
-      '<div data-lv="intro"><p>ستعمل الكاميرا الأمامية داخل متصفحك لإثبات أن شخصًا حيًا أمامها: ثلاث حركات يطلبها الموقع، ثم صورة وجه مواجهة. لا يُسجل فيديو ولا تُرسل إطارات الكاميرا إلينا؛ الصورة الوحيدة التي تُرفع عند إرسال بياناتك هي صورة الوجه الملتقطة.</p>' +
-      '<div class="actions"><button class="btn btn-primary" type="button" data-lv-btn="begin">بدء التحقق بالكاميرا</button>' +
-      '<button class="btn btn-outline" type="button" data-lv-btn="fallback">لا أستطيع استعمال الكاميرا — رفع صورة بدلًا من ذلك</button></div>' +
-      '<small>رفع صورة جاهزة بديل موثّق هنا، لكنه لا يثبت الحيوية وقد يطلب فريق التوثيق إعادة التحقق بالكاميرا.</small></div>' +
+      '<div data-lv="intro">' +
+      '<div class="actions"><button class="btn btn-primary" type="button" data-lv-btn="begin">بدء التحقق بالكاميرا</button></div></div>' +
       '<div data-lv="stage" class="hidden"><video data-lv-video playsinline muted></video>' +
       '<p class="liveness-progress" data-lv-progress></p><p class="liveness-instruction" data-lv-instruction>الكاميرا…</p><p data-lv-hint></p>' +
       '<div class="actions"><button class="btn btn-outline" type="button" data-lv-btn="stop">إلغاء التحدي</button></div></div>' +
       '<div data-lv="preview" class="hidden"><img class="preview" data-lv-preview alt="معاينة صورة الوجه الملتقطة">' +
-      '<p>هذه صورة وجهك الملتقطة بعد نجاح التحدي. قبولها يبقيها للإرسال مع بياناتك، وإعادة الالتقاط تعني إعادة التحدي كاملًا بترتيب حركات جديد.</p>' +
       '<div class="actions"><button class="btn btn-primary" type="button" data-lv-btn="accept">قبول الصورة والمتابعة</button>' +
       '<button class="btn btn-outline" type="button" data-lv-btn="redo">إعادة الالتقاط</button></div></div>' +
       '<div data-lv="error" class="hidden"><p class="message error" data-lv-error></p>' +
-      '<div class="actions"><button class="btn btn-primary" type="button" data-lv-btn="retry">إعادة المحاولة بالكاميرا</button>' +
-      '<button class="btn btn-outline" type="button" data-lv-btn="fallback">المتابعة برفع صورة بدلًا من ذلك</button></div>' +
-      '<small>الصورة المرفوعة بدلًا من التحدي لا تثبت الحيوية، وقد يطلب فريق التوثيق إعادة التحقق.</small></div>' +
+      '<div class="actions"><button class="btn btn-primary" type="button" data-lv-btn="retry">إعادة المحاولة بالكاميرا</button></div></div>' +
       '</div>';
 
     const el = name => container.querySelector('[data-lv="' + name + '"]');
@@ -129,28 +123,28 @@
       container.classList.remove('hidden'); stage('stage');
       setText('الكاميرا…', 'جارٍ تجهيز فحص الوجه على جهازك…', '');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        fail('متصفحك لا يدعم تشغيل الكاميرا داخل الصفحة. استعمل متصفحًا حديثًا أو جهازًا آخر، أو تابع برفع صورة كبديل موثّق أدناه.'); return;
+        fail('متصفحك لا يدعم تشغيل الكاميرا داخل الصفحة. استعمل متصفحًا حديثًا أو جهازًا آخر ثم أعد المحاولة.'); return;
       }
       let landmarker;
       try { landmarker = await loadLandmarker(); }
-      catch (_) { if (gen === generation) fail('تعذر تحميل فحص الوجه في هذا المتصفح. تحقق من الإنترنت واستعمل متصفحًا حديثًا ثم أعد المحاولة، أو تابع برفع صورة.'); return; }
+      catch (_) { if (gen === generation) fail('تعذر تحميل فحص الوجه في هذا المتصفح. تحقق من الإنترنت واستعمل متصفحًا حديثًا ثم أعد المحاولة.'); return; }
       if (gen !== generation) return;
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'user' }, width: { ideal: 720 }, height: { ideal: 960 } }, audio: false });
       } catch (e) {
         if (gen !== generation) return;
         if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError'))
-          fail('رفضت إذن الكاميرا أو حجبه المتصفح. اسمح بالكاميرا لهذا الموقع من إعدادات المتصفح ثم أعد المحاولة، أو تابع برفع صورة كبديل موثّق أدناه.');
+          fail('اسمح بالكاميرا لهذا الموقع من إعدادات المتصفح ثم أعد المحاولة.');
         else if (e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError'))
-          fail('لم تُوجد كاميرا أمامية في هذا الجهاز. استعمل جهازًا فيه كاميرا أمامية، أو تابع برفع صورة كبديل موثّق أدناه.');
-        else fail('تعذر تشغيل الكاميرا. أغلق أي تطبيق آخر يستعملها ثم أعد المحاولة، أو تابع برفع صورة.');
+          fail('لم تُوجد كاميرا أمامية في هذا الجهاز. استعمل جهازًا فيه كاميرا أمامية ثم أعد المحاولة.');
+        else fail('تعذر تشغيل الكاميرا. أغلق أي تطبيق آخر يستعملها ثم أعد المحاولة.');
         return;
       }
       if (gen !== generation) { stream.getTracks().forEach(t => t.stop()); stream = null; return; }
       const track = stream.getVideoTracks()[0];
       if (track) track.onended = () => { if (state) fail('انقطعت الكاميرا أثناء التحدي وأُطفئت. صل الكاميرا ثم أعد المحاولة، ولم تُرفع أي صورة.'); };
       if (track && track.getSettings && track.getSettings().facingMode === 'environment') {
-        stopCamera(); fail('لم تُوجد كاميرا أمامية في هذا الجهاز. استعمل جهازًا فيه كاميرا أمامية، أو تابع برفع صورة كبديل موثّق أدناه.'); return;
+        stopCamera(); fail('لم تُوجد كاميرا أمامية في هذا الجهاز. استعمل جهازًا فيه كاميرا أمامية ثم أعد المحاولة.'); return;
       }
       video.srcObject = stream;
       try { await video.play(); } catch (_) {}
@@ -261,7 +255,6 @@
       const act = btn.dataset.lvBtn;
       if (act === 'begin' || act === 'retry' || act === 'redo') begin();
       else if (act === 'stop') close();
-      else if (act === 'fallback') { close(); if (opts.onFallback) opts.onFallback(); }
       else if (act === 'accept') {
         if (!pendingFile) return;
         const file = pendingFile; pendingFile = null;
