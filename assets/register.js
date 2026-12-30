@@ -101,7 +101,7 @@ async function uploadImage(file, kind) {
   if (!user) throw new Error('انتهى تسجيل دخولك. سجّل الدخول من جديد ثم حاول مرة أخرى.');
   const token = await withTimeout(user.getIdToken(), 15000);
   if (uploadedImages.has(cacheKey)) return uploadedImages.get(cacheKey); try { const stored = JSON.parse(localStorage.getItem('obbo-upload-cache:' + user.uid) || '{}'); if (stored[cacheKey] && stored[cacheKey].url && stored[cacheKey].upload_id) { uploadedImages.set(cacheKey, stored[cacheKey]); return stored[cacheKey]; } } catch (_) {} const form = new FormData();
-  const form = new FormData(); form.append('kind', kind); form.append('file', compressed, kind + '.jpg');
+  form.append('kind', kind); form.append('file', compressed, kind + '.jpg');
   const acHeader = await appCheckHeader();
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 90000);
