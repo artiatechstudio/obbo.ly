@@ -141,14 +141,14 @@ function validName(v) {
     throw new Error('اكتب الاسم الثلاثي (ثلاث كلمات على الأقل) بحروف فقط، وكل كلمة حرفان على الأقل، كما في مستندك الرسمي.');
   return name;
 }
-function validPhone(v) {
+function validCallingCode(p) { return /^\+(1|7|2[07]|3[0-46-9]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58]|2(1[1-8]|2\d|3\d|4\d|5\d|6\d|9\d)|3(5\d|7\d|8[0-69])|42[013]|5(0\d|9\d)|6(7\d|8\d|9\d)|8(0[08]|5\d|7[08]|8[0-68])|9(6\d|7\d|9[2-8]))/.test(p); } function validPhone(v) {
   let p = String(v || '').replace(/[٠-٩۰-۹]/g, d => '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10).replace(/[\s().-]/g, '');
   if (p.startsWith('00')) p = '+' + p.slice(2);
   else if (/^09\d{8}$/.test(p)) p = '+218' + p.slice(1);
   else if (/^9\d{8}$/.test(p)) p = '+218' + p;
   else if (/^218\d+$/.test(p)) p = '+' + p;
   if (p.startsWith('+2180')) p = '+218' + p.slice(5);
-  if (!/^\+[1-9]\d{7,14}$/.test(p) || (p.startsWith('+218') && !/^\+2189\d{8}$/.test(p)))
+  if (!validCallingCode(p) || !/^\+[1-9]\d{7,14}$/.test(p) || (p.startsWith('+218') && !/^\+2189\d{8}$/.test(p)))
     throw new Error('أدخل رقم هاتف صحيحًا، ليبيًا مثل 0912345678 أو دوليًا بمفتاح الدولة.');
   return p;
 }
@@ -449,8 +449,8 @@ async function saveTraderEdit(btn) {
   const businessName = $('businessName').value.trim().replace(/\s+/g, ' ');
   const businessType = $('businessType').value.trim().replace(/\s+/g, ' ');
   const location = $('businessLocation').value.trim().replace(/\s+/g, ' ');
-  if (businessName.length < 2 || businessName.length > 100) throw new Error('اكتب اسم النشاط، من حرفين إلى 100 حرف.');
-  if (businessType.length < 2 || businessType.length > 60) throw new Error('اكتب نوع النشاط، من حرفين إلى 60 حرفًا.');
+  if (businessName.length < 2 || businessName.length > 120) throw new Error('اكتب اسم النشاط، من حرفين إلى 120 حرف.');
+  if (businessType.length < 2 || businessType.length > 80) throw new Error('اكتب نوع النشاط، من حرفين إلى 80 حرفًا.');
   if (location.length < 2 || location.length > 160) throw new Error('اكتب مكان النشاط نصًا واضحًا.');
   const lat = Number($('latitude').value), lon = Number($('longitude').value);
   if ($('latitude').value === '' || $('longitude').value === '' || !isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180 || (lat === 0 && lon === 0))
@@ -551,7 +551,7 @@ $('driverForm').addEventListener('submit', async e => {
     if (!face && !(currentData && currentData.photo_url)) throw new Error('أكمل تحدي الحيوية أولًا.');
     const license = fileOf('licenseFile', !(currentData && currentData.id_document_url), 'صورة رخصة القيادة');
     const truckName = $('truckName').value.trim();
-    if (truckName.length < 2 || truckName.length > 60) throw new Error('اكتب اسمًا للشاحنة يميزها، من حرفين إلى 60 حرفًا.');
+    if (truckName.length < 2 || truckName.length > 60) throw new Error('اكتب اسمًا للشاحنة يميزها، من حرفين إلى 80 حرفًا.');
     const type = $('trailerType').value;
     if (!type) throw new Error('اختر نوع المقطورة، أو أعد تحميل الأنواع إن تعذر تحميلها.');
     const other = $('otherType').value.trim();
@@ -619,8 +619,8 @@ $('traderForm').addEventListener('submit', async e => {
     const businessName = $('businessName').value.trim().replace(/\s+/g, ' ');
     const businessType = $('businessType').value.trim().replace(/\s+/g, ' ');
     const location = $('businessLocation').value.trim().replace(/\s+/g, ' ');
-    if (businessName.length < 2 || businessName.length > 100) throw new Error('اكتب اسم النشاط، من حرفين إلى 100 حرف.');
-    if (businessType.length < 2 || businessType.length > 60) throw new Error('اكتب نوع النشاط، من حرفين إلى 60 حرفًا.');
+    if (businessName.length < 2 || businessName.length > 120) throw new Error('اكتب اسم النشاط، من حرفين إلى 120 حرف.');
+    if (businessType.length < 2 || businessType.length > 80) throw new Error('اكتب نوع النشاط، من حرفين إلى 80 حرفًا.');
     if (location.length < 2 || location.length > 160) throw new Error('اكتب مكان النشاط نصًا واضحًا.');
     const lat = Number($('latitude').value), lon = Number($('longitude').value);
     if ($('latitude').value === '' || $('longitude').value === '' || !isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180 || (lat === 0 && lon === 0))
@@ -1010,7 +1010,7 @@ $('addTruckForm').addEventListener('submit', async e => {
   try {
     const old = trucksCache.find(t => t.id === editingTruckId) || null;
     const name = $('aTruckName').value.trim();
-    if (name.length < 2 || name.length > 60) throw new Error('اكتب اسمًا للشاحنة، من حرفين إلى 60 حرفًا.');
+    if (name.length < 2 || name.length > 60) throw new Error('اكتب اسمًا للشاحنة، من حرفين إلى 80 حرفًا.');
     const type = $('aTrailerType').value;
     if (!type) throw new Error('اختر نوع المقطورة.');
     const other = $('aOtherType').value.trim();

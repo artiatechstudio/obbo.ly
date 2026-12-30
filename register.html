@@ -115,8 +115,8 @@
         <p>تُراجع بياناتك ووثائقك قبل التوثيق. الصور يجب أن تكون واضحة وبصيغة JPG أو PNG أو WebP.</p>
         <form id="driverForm" novalidate>
           <div class="form-grid">
-            <div class="field full"><label for="driverName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="driverName" autocomplete="name" maxlength="80"></div>
-            <div class="field"><label for="birthDate">تاريخ الميلاد (18 عامًا فأكثر)</label><input id="birthDate" type="date" dir="ltr"></div>
+            <div class="field full"><label for="driverName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="driverName" autocomplete="name" maxlength="120"></div>
+            <div class="field"><label for="birthDate">تاريخ الميلاد (18 عامًا فأكثر)</label><input id="birthDate" type="date" min="1940-01-01" dir="ltr"></div>
             <div class="field"><label for="driverPhone">رقم الهاتف</label><input id="driverPhone" type="tel" inputmode="tel" dir="ltr" placeholder="09xxxxxxxx"><small>ليبي محلي أو دولي بمفتاح الدولة.</small></div>
             <div class="field full"><label>صورة الوجه — تحدي حيوية بالكاميرا</label>
               <img id="facePreview" class="preview hidden" alt="معاينة صورة الوجه">
@@ -153,10 +153,10 @@
         <p>تُراجع بيانات نشاطك قبل التوثيق. السجل التجاري ورابط صفحة النشاط اختياريان ويسرّعان المراجعة.</p>
         <form id="traderForm" novalidate>
           <div class="form-grid">
-            <div class="field full"><label for="traderName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="traderName" autocomplete="name" maxlength="80"></div>
-            <div class="field"><label for="businessName">اسم النشاط</label><input id="businessName" maxlength="100"></div>
-            <div class="field"><label for="businessType">نوع النشاط</label><input id="businessType" maxlength="60"></div>
-            <div class="field full"><label for="businessLocation">مكان النشاط (مدينة وحي أو عنوان واضح)</label><input id="businessLocation" maxlength="120">
+            <div class="field full"><label for="traderName">الاسم الثلاثي (ثلاث كلمات على الأقل)</label><input id="traderName" autocomplete="name" maxlength="120"></div>
+            <div class="field"><label for="businessName">اسم النشاط</label><input id="businessName" maxlength="120"></div>
+            <div class="field"><label for="businessType">نوع النشاط</label><input id="businessType" maxlength="80"></div>
+            <div class="field full"><label for="businessLocation">مكان النشاط (مدينة وحي أو عنوان واضح)</label><input id="businessLocation" maxlength="160">
               <div id="businessMap" role="application" aria-label="خريطة تحديد مكان النشاط"></div>
               <p id="mapStatus"><small>اضغط على الخريطة لتحديد نقطة نشاطك، أو استعمل زر موقعي الحالي، أو اكتب الإحداثيات يدويًا أدناه.</small></p>
               <button class="link-btn hidden" type="button" id="mapRetryBtn">إعادة تحميل الخريطة</button>
