@@ -288,7 +288,7 @@ async function route() {
 
   // طلب حذف معلّق أو حظر: الخادم وحده يحسم
   let check = null;
-  try { check = await withTimeout(accountDeletion('check', 8000), 12000, 'deletion-check-timeout'); } catch (_) {}
+  try { check = await withTimeout(accountDeletion('check', 8000), 12000, 'deletion-check-timeout'); } catch (_) { show('login', 'login'); message('تعذر التحقق من حالة حذف الحساب. تحقق من الاتصال وحاول مجددًا.', 'error'); return; }
   if (check && check.banned === true) {
     blocked('حساب محظور', '<p>حُظر هذا الحساب من استخدام عبو بسبب إيقاف سابق، ولا يمكنك إنشاء حساب جديد بهذه الهوية ما دام الحظر قائمًا. للاستئناف راسل إدارة عبو على <a href="mailto:obbolibya@gmail.com">obbolibya@gmail.com</a>.</p>');
     return;
