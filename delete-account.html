@@ -48,7 +48,7 @@
 <div class="field"><label for="deleteEmail">البريد الإلكتروني</label><input id="deleteEmail" type="email" autocomplete="email" inputmode="email" dir="ltr" maxlength="254"></div>
 <div class="field"><label for="deletePassword">كلمة السر</label><input id="deletePassword" type="password" autocomplete="current-password" dir="ltr" maxlength="128"></div>
 <div class="actions"><button class="btn btn-primary" type="submit" id="deleteEmailBtn">الدخول بالبريد الإلكتروني</button></div>
-<p><small>نسيت كلمة السر؟ عيّن كلمة سر جديدة من <a href="register.html">صفحة التسجيل</a> ثم عد إلى هنا.</small></p>
+<p><small><button type="button" id="deleteResetBtn">نسيت كلمة السر؟ أرسل رابط إعادة التعيين</button> <a href="register.html">صفحة التسجيل</a> ثم عد إلى هنا.</small></p>
 </form>
 <div class="divider hidden" id="deleteDivider">أو</div>
 <div class="actions">
@@ -70,7 +70,7 @@
 </div></footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-check-compat.js"></script>
 <script src="assets/delete-account.js"></script>
 <script src="assets/nav.js"></script>
 </body>
