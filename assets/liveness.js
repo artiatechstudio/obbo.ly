@@ -81,10 +81,10 @@
   function mount(container, opts) {
     container.innerHTML =
       '<div class="liveness-box">' +
-      '<div data-lv="intro">' +
-      '<div class="actions"><button class="btn btn-primary" type="button" data-lv-btn="begin">بدء التحقق بالكاميرا</button></div></div>' +
-      '<div data-lv="stage" class="hidden"><video data-lv-video playsinline muted></video>' +
-      '<p class="liveness-progress" data-lv-progress></p><p class="liveness-instruction" data-lv-instruction>الكاميرا…</p><p data-lv-hint></p>' +
+      '<div data-lv="stage" class="hidden">' +
+      '<div class="liveness-loading" data-lv-loading><div class="spinner" role="status" aria-label="جارٍ تجهيز الكاميرا"></div><p>جارٍ تجهيز الكاميرا…</p></div>' +
+      '<video data-lv-video class="hidden" playsinline muted></video>' +
+      '<p class="liveness-progress" data-lv-progress></p><p class="liveness-instruction" data-lv-instruction></p><p data-lv-hint></p>' +
       '<div class="actions"><button class="btn btn-outline" type="button" data-lv-btn="stop">إلغاء التحدي</button></div></div>' +
       '<div data-lv="preview" class="hidden"><img class="preview" data-lv-preview alt="معاينة صورة الوجه الملتقطة">' +
       '<div class="actions"><button class="btn btn-primary" type="button" data-lv-btn="accept">قبول الصورة والمتابعة</button>' +
@@ -97,7 +97,11 @@
     const video = container.querySelector('[data-lv-video]');
     let stream = null, raf = null, timer = null, state = null, generation = 0, busy = false, pendingFile = null, previewUrl = null;
 
-    function stage(name) { ['intro', 'stage', 'preview', 'error'].forEach(n => el(n).classList.toggle('hidden', n !== name)); }
+    function stage(name) { ['stage', 'preview', 'error'].forEach(n => el(n).classList.toggle('hidden', n !== name)); }
+    function setLoading(on) {
+      container.querySelector('[data-lv-loading]').classList.toggle('hidden', !on);
+      video.classList.toggle('hidden', on);
+    }
     function setText(instruction, hint, progress) {
       container.querySelector('[data-lv-instruction]').textContent = instruction;
       container.querySelector('[data-lv-hint]').textContent = hint || '';
@@ -110,18 +114,18 @@
       video.pause(); video.srcObject = null;
     }
     function fail(text) {
-      generation++; busy = false; stopCamera(); state = null;
+      generation++; busy = false; stopCamera(); state = null; setLoading(false);
       container.querySelector('[data-lv-error]').textContent = text;
       stage('error');
     }
-    function close() { generation++; busy = false; stopCamera(); state = null; pendingFile = null; container.classList.add('hidden'); }
+    function close() { generation++; busy = false; stopCamera(); state = null; pendingFile = null; setLoading(false); container.classList.add('hidden'); }
 
     async function begin() {
       if (busy) return;
       const gen = ++generation;
       busy = true; stopCamera(); state = null;
-      container.classList.remove('hidden'); stage('stage');
-      setText('الكاميرا…', 'جارٍ تجهيز فحص الوجه على جهازك…', '');
+      container.classList.remove('hidden'); stage('stage'); setLoading(true);
+      setText('', '', '');
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         fail('متصفحك لا يدعم تشغيل الكاميرا داخل الصفحة. استعمل متصفحًا حديثًا أو جهازًا آخر ثم أعد المحاولة.'); return;
       }
@@ -149,7 +153,7 @@
       video.srcObject = stream;
       try { await video.play(); } catch (_) {}
       if (gen !== generation) { stopCamera(); return; }
-      busy = false;
+      busy = false; setLoading(false);
       const now = Date.now();
       state = { landmarker, phase: 'positioning', actions: shuffleActions(), index: 0, stable: 0, blinkClosedSeen: false,
         attemptDeadline: now + CFG.attemptMs, phaseDeadline: now + CFG.positioningMs, lastAnalysis: 0 };
@@ -198,7 +202,7 @@
       if (video.readyState < 2 || !video.videoWidth) return;
       let result;
       try { result = state.landmarker.detectForVideo(video, performance.now()); }
-      catch (_) { fail('تعذر فحص الوجه في هذا المتصفح. أعد المحاولة، أو تابع برفع صورة.'); return; }
+      catch (_) { fail('تعذر فحص الوجه في هذا المتصفح. أعد المحاولة.'); return; }
       const m = metrics(result);
       if (state.phase === 'positioning' || state.phase === 'returningNeutral' || state.phase === 'finalNeutral') {
         if (isNeutral(m)) {
@@ -253,7 +257,7 @@
       const btn = e.target.closest('[data-lv-btn]');
       if (!btn) return;
       const act = btn.dataset.lvBtn;
-      if (act === 'begin' || act === 'retry' || act === 'redo') begin();
+      if (act === 'retry' || act === 'redo') begin();
       else if (act === 'stop') close();
       else if (act === 'accept') {
         if (!pendingFile) return;
@@ -268,7 +272,7 @@
     window.addEventListener('pagehide', stopCamera);
 
     return {
-      open() { container.classList.remove('hidden'); stage('intro'); container.scrollIntoView({ behavior: 'smooth', block: 'center' }); },
+      open() { container.scrollIntoView({ behavior: 'smooth', block: 'center' }); begin(); },
       close,
       isBusy: () => busy || !!state
     };
