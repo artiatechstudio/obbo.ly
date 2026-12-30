@@ -354,6 +354,8 @@ async function updateProfileGuarded(keys, data) {
     return null;
   }), 30000, 'انتهت مهلة حفظ التعديلات. راجع الإنترنت ثم أعد المحاولة.');
   if (result) throw new Error(result);
+  currentData = { ...stored, ...data };
+  if (data.status === 'pending') { try { await userAccess('create_profile', { userType: stored.user_type }); } catch (e) { /* الحالة pending محفوظة؛ فشل مزامنة الوصول لا يلغيها */ } }
 }
 const differs = (v, stored) => v != null && String(v).trim() !== String(stored ?? '').trim();
 function enterEdit() {
@@ -432,7 +434,7 @@ async function saveDriverEdit(btn) {
   if (idDoc) { data.id_document_url = idDoc.url; data.id_document_upload_id = idDoc.upload_id; }
   const oldBirth = storedDate(d.birth_date);
   const documentsChanged = differs(photo && photo.url, d.photo_url) || differs(idDoc && idDoc.url, d.id_document_url) || (oldBirth && birth.getTime() !== oldBirth.getTime());
-  if (d.status === 'verified' && documentsChanged) data.status = 'pending';
+  if (d.status === 'verified' && (documentsChanged || phone !== d.phone)) { data.status = 'pending'; data.updated_at = firebase.firestore.FieldValue.serverTimestamp(); }
   await updateProfileGuarded(['user_type','status','deletion_status','full_name','birth_date','photo_url','photo_upload_id','id_document_url','id_document_upload_id'], data);
   editMode = false;
   await refreshData();
@@ -469,7 +471,7 @@ async function saveTraderEdit(btn) {
   const businessChanged = differs(businessName, d.business_name) || differs(businessType, d.business_type) ||
     differs(location, d.business_location) || differs(page, d.business_page_url) || differs(idDoc && idDoc.url, d.id_document_url) ||
     data.business_latitude !== Math.round((d.business_latitude ?? NaN) * 1e6) / 1e6 || data.business_longitude !== Math.round((d.business_longitude ?? NaN) * 1e6) / 1e6;
-  if (d.status === 'verified' && businessChanged) data.status = 'pending';
+  if (d.status === 'verified' && (businessChanged || phone !== d.phone)) { data.status = 'pending'; data.updated_at = firebase.firestore.FieldValue.serverTimestamp(); }
   await updateProfileGuarded(['user_type','status','deletion_status','full_name','business_name','business_type','business_location','business_page_url','business_latitude','business_longitude','id_document_url','id_document_upload_id'], data);
   editMode = false;
   await refreshData();
