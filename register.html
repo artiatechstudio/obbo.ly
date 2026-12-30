@@ -111,7 +111,7 @@
 
       <!-- نموذج السائق -->
       <section id="viewDriver" class="hidden">
-        <h2>إكمال بيانات السائق والشاحنة</h2>
+        <h2 id="driverTitle">إكمال بيانات السائق والشاحنة</h2>
         <p>تُراجع بياناتك ووثائقك قبل التوثيق. الصور يجب أن تكون واضحة وبصيغة JPG أو PNG أو WebP.</p>
         <form id="driverForm" novalidate>
           <div class="form-grid">
@@ -125,6 +125,7 @@
             </div>
             <div class="field"><label for="licenseFile">صورة رخصة القيادة</label><input id="licenseFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="licensePreview" class="preview hidden" alt="معاينة رخصة القيادة"><small>الوجه الأمامي كاملًا وواضحًا.</small></div>
           </div>
+          <div id="driverTruckPart">
           <h2>بيانات الشاحنة</h2>
           <div class="form-grid">
             <div class="field"><label for="truckName">اسم الشاحنة (يميز شاحناتك)</label><input id="truckName" maxlength="60"></div>
@@ -137,8 +138,10 @@
             <div class="field"><label for="trailerFile">صورة المقطورة (اللوحة واضحة)</label><input id="trailerFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="trailerPreview" class="preview hidden" alt="معاينة المقطورة"></div>
           </div>
           <label class="accept"><input type="checkbox" id="ownership"><span>أؤكد أنني أملك هذه الشاحنة أو أملك تفويضًا بالاستفادة منها.</span></label>
+          </div>
           <div class="actions">
             <button class="btn btn-primary" type="submit" id="saveDriver">إرسال البيانات للمراجعة</button>
+            <button class="btn btn-outline hidden" type="button" id="cancelDriverEdit">إلغاء التعديل</button>
             <button class="btn btn-outline" type="button" data-logout>تسجيل الخروج</button>
           </div>
         </form>
@@ -146,7 +149,7 @@
 
       <!-- نموذج التاجر -->
       <section id="viewTrader" class="hidden">
-        <h2>إكمال بيانات التاجر والنشاط</h2>
+        <h2 id="traderTitle">إكمال بيانات التاجر والنشاط</h2>
         <p>تُراجع بيانات نشاطك قبل التوثيق. السجل التجاري ورابط صفحة النشاط اختياريان ويسرّعان المراجعة.</p>
         <form id="traderForm" novalidate>
           <div class="form-grid">
@@ -172,6 +175,7 @@
           </div>
           <div class="actions">
             <button class="btn btn-primary" type="submit" id="saveTrader">إرسال البيانات للمراجعة</button>
+            <button class="btn btn-outline hidden" type="button" id="cancelTraderEdit">إلغاء التعديل</button>
             <button class="btn btn-outline" type="button" data-logout>تسجيل الخروج</button>
           </div>
         </form>
@@ -203,7 +207,8 @@
           </form>
         </div>
         <div class="actions">
-          <a class="btn btn-primary" href="index.html">العودة إلى الرئيسية</a>
+          <button class="btn btn-primary" type="button" id="editProfileBtn">تعديل بياناتي</button>
+          <a class="btn btn-outline" href="index.html">العودة إلى الرئيسية</a>
           <a class="btn btn-outline" href="delete-account.html">حذف حسابي</a>
           <button class="btn btn-outline" type="button" data-logout>تسجيل الخروج</button>
         </div>
