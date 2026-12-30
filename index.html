@@ -191,7 +191,7 @@
     }
     requestAnimationFrame(frame);
   }
-  function read(){return withTimeout(fetch(DOC),8000).then(function(r){if(!r.ok)throw new Error('stats');return r.json();}).then(function(d){return d.fields||{};});}function statsFrom(fields){if(!fields)return null;var out={},keys=['traders','drivers','active_orders'];for(var i=0;i<keys.length;i++){var f=fields[keys[i]];var raw=f&&typeof f==='object'?(f.integerValue!==undefined?f.integerValue:f.doubleValue):f;if(raw===undefined||raw===null||raw==='')return null;var v=Number(raw);if(!isFinite(v)||v<0)return null;out[keys[i]]=v;}}return out;}function show(fields){
+  function read(){return withTimeout(fetch(DOC),8000).then(function(r){if(!r.ok)throw new Error('stats');return r.json();}).then(function(d){return d.fields||{};});}function statsFrom(fields){if(!fields)return null;var out={},keys=['traders','drivers','active_orders'];for(var i=0;i<keys.length;i++){var f=fields[keys[i]];var raw=f&&typeof f==='object'?(f.integerValue!==undefined?f.integerValue:f.doubleValue):f;if(raw===undefined||raw===null||raw==='')return null;var v=Number(raw);if(!isFinite(v)||v<0)return null;out[keys[i]]=v;}return out;}}function show(fields){
     var stats=statsFrom(fields&&(fields.stats||fields.fields||fields));if(!stats){note.textContent='تعذر تحميل الأرقام حاليًا.';return;}var map={statTraders:'traders',statDrivers:'drivers',statOrders:'active_orders'};
     Object.keys(map).forEach(function(id){
       var f=fields[map[id]]||{};
