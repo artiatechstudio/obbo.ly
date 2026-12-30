@@ -90,7 +90,11 @@ async function apiCall(fn, body, timeoutMs) {
 const accountDeletion = (action, timeoutMs) => apiCall('accountDeletionRequest', { action, source: 'website' }, timeoutMs || 30000);
 const userAccess = (action, extra) => apiCall('userAccess', { action, ...(extra || {}) }, 30000); async function syncUserAccess() { try { const r = await userAccess('create_profile', { userType: currentData && currentData.user_type }); if (!r || r.success === false || (currentData && currentData.is_complete === true && r.is_complete === false)) throw new Error('sync-incomplete'); return true; } catch (e) { message('حُفظت بياناتك، لكن تعذرت مزامنة حالة الحساب مع الخادم. أعد فتح الصفحة أو حاول لاحقًا.', 'error'); return false; } }
 
-const uploadedImages = new Map(); function cleanUploadId(value) { if (typeof value !== 'string') return null; const clean = value.trim(); return /^[A-Za-z0-9._-]{1,256}$/.test(clean) ? clean : null; } function uploadIdFromResponse(data) { const direct = cleanUploadId(data && data.upload_id); if (direct) return direct; const publicId = data && typeof data.publicId === 'string' ? data.publicId : ''; return cleanUploadId(publicId.split('/').pop()); } function normalizeCity(value) { return String(value || '').replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim().replace(/\s+/g, ' '); }
+const uploadedImages = new Map();
+const UPLOAD_CACHE_TTL_MS = 2 * 60 * 60 * 1000;
+function readUploadCache(uid) { try { const key = 'obbo-upload-cache:' + uid; const stored = JSON.parse(localStorage.getItem(key) || '{}'); const now = Date.now(); let changed = false; for (const k of Object.keys(stored)) { const e = stored[k]; if (!e || !e.url || !cleanUploadId(e.upload_id) || !e.savedAt || now - e.savedAt > UPLOAD_CACHE_TTL_MS) { delete stored[k]; changed = true; } } if (changed) { if (Object.keys(stored).length) localStorage.setItem(key, JSON.stringify(stored)); else localStorage.removeItem(key); } return stored; } catch (_) { return {}; } }
+function clearUploadCache(uid) { try { if (uid) localStorage.removeItem('obbo-upload-cache:' + uid); } catch (_) {} for (const k of [...uploadedImages.keys()]) if (!uid || k.startsWith(uid + ':')) uploadedImages.delete(k); }
+function invalidateUploadCacheOnLinkError(err, uid) { const t = String((err && err.message) || err || ''); if (/upload|link|bind|document|photo|image|رابط|ربط|وثيق|مستند|صورة/i.test(t)) clearUploadCache(uid); } function cleanUploadId(value) { if (typeof value !== 'string') return null; const clean = value.trim(); return /^[A-Za-z0-9._-]{1,256}$/.test(clean) ? clean : null; } function uploadIdFromResponse(data) { const direct = cleanUploadId(data && data.upload_id); if (direct) return direct; const publicId = data && typeof data.publicId === 'string' ? data.publicId : ''; return cleanUploadId(publicId.split('/').pop()); } function normalizeCity(value) { return String(value || '').replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim().replace(/\s+/g, ' '); }
 async function registerAccount(body) { const data = await apiCall('registerAccount', body, 60000); if (data.registered !== true && !data.already_registered) throw new Error('تعذّر إكمال التسجيل. أعد المحاولة.'); return data; }
 
 async function uploadImage(file, kind) {
@@ -116,7 +120,7 @@ async function uploadImage(file, kind) {
     if (res.status === 429) throw new Error('تكررت طلبات الرفع في وقت قصير. انتظر قليلاً ثم أعد المحاولة.');
     throw new Error(safeError(data && data.message ? new Error(data.message) : null, 'تعذر رفع الصورة. أعد المحاولة بعد قليل.'));
   }
-  const upload_id = uploadIdFromResponse(data); if (!upload_id) throw new Error('لم يصل معرّف رفع الصورة من الخادم، أعد رفع الصورة.'); const uploaded = { url: data.url, upload_id }; uploadedImages.set(cacheKey, uploaded); try { const key = 'obbo-upload-cache:' + user.uid; const stored = JSON.parse(localStorage.getItem(key) || '{}'); stored[cacheKey] = uploaded; localStorage.setItem(key, JSON.stringify(stored)); } catch (_) {} return uploaded;
+  const upload_id = uploadIdFromResponse(data); if (!upload_id) throw new Error('لم يصل معرّف رفع الصورة من الخادم، أعد رفع الصورة.'); const uploaded = { url: data.url, upload_id }; uploadedImages.set(cacheKey, uploaded); try { const key = 'obbo-upload-cache:' + user.uid; const stored = readUploadCache(user.uid); stored[cacheKey] = { ...uploaded, savedAt: Date.now() }; localStorage.setItem(key, JSON.stringify(stored)); } catch (_) {} return uploaded;
 }
 async function compress(file) {
   try {
@@ -589,7 +593,7 @@ $('driverForm').addEventListener('submit', async e => {
     await refreshData();
     renderAccount();
     message(result.already_registered ? 'حسابك مسجل مكتملًا من قبل، فلم تُكتب بيانات جديدة.' : 'تم إكمال تسجيلك سائقًا وإرسال بياناتك وشاحنتك للمراجعة.', 'success');
-  } catch (err) { message(safeError(err, 'تعذر حفظ البيانات. راجع الحقول وأعد المحاولة.'), 'error'); }
+  } catch (err) { invalidateUploadCacheOnLinkError(err, currentUser && currentUser.uid); message(safeError(err, 'تعذر حفظ البيانات. راجع الحقول وأعد المحاولة.'), 'error'); }
   finally { btn.disabled = false; btn.textContent = original; }
 });
 
@@ -643,7 +647,7 @@ $('traderForm').addEventListener('submit', async e => {
     await refreshData();
     renderAccount();
     message(result.already_registered ? 'حسابك مسجل مكتملًا من قبل، فلم تُكتب بيانات جديدة.' : 'تم إكمال تسجيلك تاجرًا وإرسال بياناتك للمراجعة.', 'success');
-  } catch (err) { message(safeError(err, 'تعذر حفظ البيانات. راجع الحقول وأعد المحاولة.'), 'error'); }
+  } catch (err) { invalidateUploadCacheOnLinkError(err, currentUser && currentUser.uid); message(safeError(err, 'تعذر حفظ البيانات. راجع الحقول وأعد المحاولة.'), 'error'); }
   finally { btn.disabled = false; btn.textContent = original; }
 });
 
@@ -1047,9 +1051,9 @@ $('addTruckForm').addEventListener('submit', async e => {
   });
     editingTruckId = null;
     $('addTruckForm').classList.add('hidden');
-    message('حُفظت الشاحنة وأُرسلت للمراجعة.', 'success'); await syncUserAccess();
+    clearUploadCache(currentUser.uid); message('حُفظت الشاحنة وأُرسلت للمراجعة.', 'success'); await syncUserAccess();
     await loadTrucks();
-  } catch (err) { message(safeError(err, 'تعذر حفظ الشاحنة. راجع الحقول وأعد المحاولة.'), 'error'); }
+  } catch (err) { invalidateUploadCacheOnLinkError(err, currentUser && currentUser.uid); message(safeError(err, 'تعذر حفظ الشاحنة. راجع الحقول وأعد المحاولة.'), 'error'); }
   finally { btn.disabled = false; btn.textContent = original; }
 });
 

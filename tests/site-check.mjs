@@ -101,4 +101,6 @@ function expect(cond,label){if(!cond){console.error('behavior: '+label);failures
   console.error(`site-check: ${failures} failure(s)`);
   process.exit(1);
 }
+{ const reg = read('assets/register.js'); expect(reg.includes('UPLOAD_CACHE_TTL_MS'),'upload cache ttl'); expect(reg.includes('savedAt: Date.now()'),'upload cache savedAt'); expect(reg.includes('clearUploadCache(currentUser.uid);\n  try {'),'upload cache cleared with drafts'); expect(reg.includes('invalidateUploadCacheOnLinkError(err'),'upload cache link invalidation'); expect(!reg.includes("JSON.parse(localStorage.getItem('obbo-upload-cache:'"),'no raw upload cache reads'); }
+if (failures) { console.error('site-check: ' + failures + ' failure(s)'); process.exit(1); }
 console.log('site-check: ok');
