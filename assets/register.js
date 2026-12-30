@@ -88,7 +88,7 @@ async function apiCall(fn, body, timeoutMs) {
   return data || {};
 }
 const accountDeletion = (action, timeoutMs) => apiCall('accountDeletionRequest', { action, source: 'website' }, timeoutMs || 30000);
-const userAccess = (action, extra) => apiCall('userAccess', { action, ...(extra || {}) }, 30000);
+const userAccess = (action, extra) => apiCall('userAccess', { action, ...(extra || {}) }, 30000); async function syncUserAccess() { try { const r = await userAccess('create_profile', { userType: currentData && currentData.user_type }); if (!r || r.success === false || (currentData && currentData.is_complete === true && r.is_complete === false)) throw new Error('sync-incomplete'); return true; } catch (e) { message('حُفظت بياناتك، لكن تعذرت مزامنة حالة الحساب مع الخادم. أعد فتح الصفحة أو حاول لاحقًا.', 'error'); return false; } }
 
 const uploadedImages = new Map(); function cleanUploadId(value) { if (typeof value !== 'string') return null; const clean = value.trim(); return /^[A-Za-z0-9_-]{8,128}$/.test(clean) ? clean : null; } function uploadIdFromResponse(data) { const direct = cleanUploadId(data && data.upload_id); if (direct) return direct; const publicId = data && typeof data.publicId === 'string' ? data.publicId : ''; return cleanUploadId(publicId.split('/').pop()); } function normalizeCity(value) { return String(value || '').replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim().replace(/\s+/g, ' ').slice(0, 160); }
 async function registerAccount(body) { const data = await apiCall('registerAccount', body, 60000); if (data.registered !== true && !data.already_registered) throw new Error('تعذّر إكمال التسجيل. أعد المحاولة.'); return data; }
@@ -355,7 +355,7 @@ async function updateProfileGuarded(keys, data) {
   }), 30000, 'انتهت مهلة حفظ التعديلات. راجع الإنترنت ثم أعد المحاولة.');
   if (result) throw new Error(result);
   currentData = { ...stored, ...data };
-  if (data.status === 'pending') { try { await userAccess('create_profile', { userType: stored.user_type }); } catch (e) { /* الحالة pending محفوظة؛ فشل مزامنة الوصول لا يلغيها */ } }
+  if (data.status === 'pending') await syncUserAccess();
 }
 const differs = (v, stored) => v != null && String(v).trim() !== String(stored ?? '').trim();
 function enterEdit() {
@@ -1047,7 +1047,7 @@ $('addTruckForm').addEventListener('submit', async e => {
   });
     editingTruckId = null;
     $('addTruckForm').classList.add('hidden');
-    message('حُفظت الشاحنة وأُرسلت للمراجعة.', 'success');
+    message('حُفظت الشاحنة وأُرسلت للمراجعة.', 'success'); await syncUserAccess();
     await loadTrucks();
   } catch (err) { message(safeError(err, 'تعذر حفظ الشاحنة. راجع الحقول وأعد المحاولة.'), 'error'); }
   finally { btn.disabled = false; btn.textContent = original; }
