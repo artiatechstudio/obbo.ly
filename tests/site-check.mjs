@@ -44,36 +44,42 @@ for (const page of pages) {
 // الإنجاز وموعد الإطلاق، وغياب الكلمة المحظورة.
 const read = (page) => readFileSync(join(root, page), 'utf8');
 const checks = [
-  ['index.html', 'const PROGRESS = 94;', true],
-  ['index.html', "2027-01-07T07:00:00+02:00", true], ['index.html', '7 يناير 2027', false],
+  ['index.html', 'id="statTraders"', true],
+  ['index.html', "publicStats", true], ['index.html', '7 يناير 2027', false],
   ['assets/register.js', 'registerAccount', true],
-  ['register.html', 'id="emailAuthForm"', true],
+  ['register.html', 'id="authEmail"', true],
   ['register.html', 'id="authPasswordConfirm"', true],
   ['assets/register.js', 'createUserWithEmailAndPassword', true],
   ['assets/register.js', 'sendEmailVerification', false],
-  ['assets/register.js', 'EMAIL_AUTH_ENABLED=true', true],
+  ['assets/register.js', 'signInWithEmailAndPassword', true],
   ['assets/register.js', 'showOnly(verifyEmailView);return;', false],
   ['assets/register.js', 'optionalVerifyBanner', false],
   ['assets/register.js', 'RECAPTCHA_SITE_KEY', true],
   ['assets/register.js', 'X-Firebase-AppCheck', true],
   ['register.html', 'id="verifySkipBtn"', false],
   ['register.html', 'firebase-app-check-compat.js', true],
-  ['assets/register.js', 'اختر نوع حسابك', true],
-  ['register.html', 'href="assets/register.css"', true],
+  ['assets/register.js', 'userAccess', true],
+  ['register.html', 'href="assets/site.css"', true],
   ['register.html', 'src="assets/register.js"', true],
   ['register.html', 'الاسم الرباعي', false], ['assets/register.js', 'الاسم الرباعي', false],
   ['register.html', 'أربع كلمات', false], ['assets/register.js', 'أربع كلمات', false],
-  ['assets/register.js', 'cancelled===false', true],
-  ['delete-account.html', 'cancelled===false', true],
-  ['privacy.html', 'سجلات الرحلات والمحفظة خمس سنوات', true],
-  ['privacy.html', 'سجلات الإشعارات تسعين يوماً', true],
-  ['privacy.html', 'وثائق التوثيق حتى الحذف', true],
-  ['privacy.html', 'النسخ الاحتياطية ثلاثين يوماً', true],
+  ['assets/delete-account.js', 'cancelled===false', true],
+  ['assets/delete-account.js', 'cancelled===true', true],
+  ['privacy.html', 'سجلات الرحلات المسلّمة وحركات المحفظة المالية: نحتفظ بها خمس سنوات', true],
+  ['privacy.html', 'سجلات الإشعارات: نحتفظ بها تسعين يوماً', true],
+  ['privacy.html', 'وثائق التوثيق وصورها', true],
+  ['privacy.html', 'النسخ الاحتياطية التقنية: نحتفظ بها ثلاثين يوماً', true],
   ['privacy.html', 'Artiatech Studio', false],
   ['delete-account.html', 'id="deleteEmailForm"', true],
   ['assets/delete-account.js', 'signInWithEmailAndPassword', true],
   ['register.html', 'id="editProfileBtn"', true],
   ['assets/register.js', 'saveDriverEdit', true],
+  ['assets/register.js', 'active_truck_id', true],
+  ['assets/register.js', 'truckOnTrip', true],
+  ['assets/delete-account.js', 'deletionDetails', true],
+  ['index.html', 'تواصل هاتفي بعد قبول العرض', true],
+  ['index.html', 'تواصل صوتي داخل التطبيق', false],
+  ['404.html', '/assets/site.css', true],
   ['assets/register.js', 'saveTraderEdit', true],
 ];
 for (const [page, needle, wanted] of checks) {
@@ -84,7 +90,7 @@ for (const [page, needle, wanted] of checks) {
   }
 }
 const forbidden = 'عم' + 'ولة';
-for (const page of [...pages, 'assets/register.css', 'assets/register.js']) {
+for (const page of [...pages, 'assets/delete-account.js', 'assets/register.js']) {
   if (read(page).includes(forbidden)) {
     console.error(`${page}: forbidden word present`);
     failures++;
