@@ -63,7 +63,7 @@ const checks = [
   ['register.html', 'src="assets/register.js"', true],
   ['register.html', 'الاسم الرباعي', false], ['assets/register.js', 'الاسم الرباعي', false],
   ['register.html', 'أربع كلمات', false], ['assets/register.js', 'أربع كلمات', false],
-  ['assets/delete-account.js', 'cancelled===false', true],
+  ['assets/delete-account.js', 'لم يُلغَ طلب الحذف', true],
   ['assets/delete-account.js', 'cancelled===true', true],
   ['privacy.html', 'سجلات الرحلات المسلّمة وحركات المحفظة المالية: نحتفظ بها خمس سنوات', true],
   ['privacy.html', 'سجلات الإشعارات: نحتفظ بها تسعين يوماً', true],
