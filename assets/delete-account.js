@@ -1,0 +1,61 @@
+'use strict';
+const firebaseConfig = {apiKey:'AIzaSyBpAzoyBcDqKMw9Rj3GW1LST3sOtElN2rs',appId:'1:138414394669:web:8495731c9920dcb23517a4',messagingSenderId:'138414394669',projectId:'obbo-6679c',authDomain:'auth.obbo.ly',databaseURL:'https://obbo-6679c-default-rtdb.asia-southeast1.firebasedatabase.app',storageBucket:'obbo-6679c.firebasestorage.app',measurementId:'G-BYRSJQ7VN1'};
+const API='https://artiatech-obbo-api.netlify.app/.netlify/functions/accountDeletionRequest';
+const $=id=>document.getElementById(id);
+function msg(t,type){const m=$('deleteMessage');m.textContent=t||'';m.className='message'+(t?' '+(type||'error'):' hidden');}
+function show(id,on){$(id).classList.toggle('hidden',!on);}
+if(typeof firebase==='undefined'){$('deleteStatus').textContent='تعذر تحميل خدمة تسجيل الدخول. راجع الاتصال ثم أعد تحميل الصفحة.';throw new Error('firebase-unavailable');}
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const provider=new firebase.auth.GoogleAuthProvider();
+provider.setCustomParameters({prompt:'select_account'});
+async function call(action){
+  const user=auth.currentUser; if(!user) throw new Error('سجّل الدخول أولاً.');
+  const token=await user.getIdToken();
+  const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),30000);
+  let res;
+  try{res=await fetch(API,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,source:'website'}),signal:ctrl.signal});}
+  catch(_){throw new Error('تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.');}
+  finally{clearTimeout(timer);}
+  let data=null; try{data=await res.json();}catch(_){}
+  if(!res.ok||(data&&data.success===false)) throw new Error((data&&data.message&&/[\u0600-\u06FF]/.test(data.message))?data.message:'تعذر تنفيذ الطلب. أعد المحاولة بعد قليل.');
+  return data||{};
+}
+let pending=false;
+async function refresh(user){
+  show('deleteLoginBtn',!user); show('deleteLogoutBtn',!!user);
+  show('deleteRequestBtn',false); show('deleteCancelBtn',false);
+  if(!user){$('deleteStatus').textContent='سجّل الدخول بحساب Google المرتبط بحسابك في عبو لطلب الحذف أو إلغائه.';return;}
+  $('deleteStatus').textContent='جارٍ التحقق من حالة حسابك…';
+  try{
+    const check=await call('check');
+    pending=check.pending===true||check.deletion_pending===true;
+    if(pending){
+      $('deleteStatus').textContent='لديك طلب حذف معلّق. سيُحذف حسابك نهائيًا بعد انقضاء مهلة الانتظار ما لم تُلغِ الطلب.';
+      show('deleteCancelBtn',true);
+    }else{
+      $('deleteStatus').textContent='أنت مسجل الدخول. طلب الحذف يبدأ مهلة انتظار 15 يومًا قبل الحذف النهائي، ويمكنك إلغاؤه خلالها بإعادة تسجيل الدخول.';
+      show('deleteRequestBtn',true);
+    }
+  }catch(e){$('deleteStatus').textContent='تعذر التحقق من حالة الحساب.';msg(e.message,'error');show('deleteRequestBtn',true);}
+}
+$('deleteLoginBtn').addEventListener('click',async()=>{
+  try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithRedirect(provider);}
+  catch(e){msg('تعذر بدء تسجيل الدخول. أعد المحاولة.','error');}
+});
+auth.getRedirectResult().catch(()=>{});
+$('deleteRequestBtn').addEventListener('click',async()=>{
+  if(!window.confirm('تأكيد طلب حذف حسابك؟ ستبدأ مهلة انتظار 15 يومًا، وبعدها يُحذف الحساب نهائيًا ما لم تُلغِ الطلب بإعادة تسجيل الدخول.'))return;
+  $('deleteRequestBtn').disabled=true;
+  try{await call('request');msg('سُجّل طلب حذف حسابك وبدأت مهلة الانتظار. لإلغائه أعد تسجيل الدخول خلال المهلة أو اضغط زر الإلغاء هنا.','success');await refresh(auth.currentUser);}
+  catch(e){msg(e.message,'error');}
+  finally{$('deleteRequestBtn').disabled=false;}
+});
+$('deleteCancelBtn').addEventListener('click',async()=>{
+  $('deleteCancelBtn').disabled=true;
+  try{const r=await call('cancel');msg(r.cancelled?'أُلغي طلب حذف حسابك. لن يُحذف حسابك.':'لم يُلغَ الطلب بعد. سجّل الخروج ثم أعد تسجيل الدخول فعليًا لإلغائه.','success');await refresh(auth.currentUser);}
+  catch(e){msg(e.message,'error');}
+  finally{$('deleteCancelBtn').disabled=false;}
+});
+$('deleteLogoutBtn').addEventListener('click',async()=>{try{await auth.signOut();}catch(_){}location.reload();});
+auth.onAuthStateChanged(refresh);
