@@ -13,14 +13,21 @@ let watchdog = null;
 function show(name, step) {
   Object.entries(views).forEach(([k, v]) => v.classList.toggle('hidden', k !== name));
   document.querySelectorAll('.steps-bar span').forEach(s => s.classList.toggle('on', s.dataset.step === step));
-  if (name !== 'loading') { clearTimeout(watchdog); $('loadingError').classList.add('hidden'); }
+  if (name !== 'loading') { clearTimeout(watchdog); window.__obboReady = true; $('loadingError').classList.add('hidden'); }
 }
 function showLoading(text) {
   $('loadingText').textContent = text || 'جارٍ تجهيز صفحة التسجيل…';
   $('loadingError').classList.add('hidden');
+  $('loadingSpinner').classList.remove('hidden');
   show('loading', null);
   clearTimeout(watchdog);
-  watchdog = setTimeout(() => { if (!views.loading.classList.contains('hidden')) $('loadingError').classList.remove('hidden'); }, 12000);
+  watchdog = setTimeout(() => {
+    if (!views.loading.classList.contains('hidden')) {
+      $('loadingSpinner').classList.add('hidden');
+      $('loadingText').textContent = 'تعذر إكمال التحميل.';
+      $('loadingError').classList.remove('hidden');
+    }
+  }, 12000);
 }
 function message(text, type) {
   const m = $('message');
@@ -51,7 +58,7 @@ auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
 let appCheck = null;
 try { if (RECAPTCHA_SITE_KEY && firebase.appCheck) { appCheck = firebase.appCheck(); appCheck.activate(RECAPTCHA_SITE_KEY, true); } } catch (_) { appCheck = null; }
 async function appCheckHeader() {
-  try { if (!appCheck) return {}; const r = await appCheck.getToken(); return r && r.token ? { 'X-Firebase-AppCheck': r.token } : {}; }
+  try { if (!appCheck) return {}; const r = await withTimeout(appCheck.getToken(), 5000, 'appcheck-timeout'); return r && r.token ? { 'X-Firebase-AppCheck': r.token } : {}; }
   catch (_) { return {}; }
 }
 
@@ -64,13 +71,14 @@ async function apiCall(fn, body, timeoutMs) {
   const user = auth.currentUser;
   if (!user) throw new Error('سجّل الدخول أولاً ثم أعد المحاولة.');
   const token = await withTimeout(user.getIdToken(), 15000);
+  const acHeader = await appCheckHeader();
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs || 30000);
   let res;
   try {
     res = await fetch(API + fn, {
       method: 'POST',
-      headers: { ...(await appCheckHeader()), Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      headers: { ...acHeader, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: JSON.stringify(body), signal: ctrl.signal
     });
   } catch (_) { throw new Error('تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.'); }
@@ -79,7 +87,7 @@ async function apiCall(fn, body, timeoutMs) {
   if (!res.ok || (data && data.success === false)) throw new Error(safeError(data && data.message ? new Error(data.message) : null, 'تعذر تنفيذ الطلب. أعد المحاولة بعد قليل.'));
   return data || {};
 }
-const accountDeletion = action => apiCall('accountDeletionRequest', { action, source: 'website' }, 30000);
+const accountDeletion = (action, timeoutMs) => apiCall('accountDeletionRequest', { action, source: 'website' }, timeoutMs || 30000);
 const userAccess = (action, extra) => apiCall('userAccess', { action, ...(extra || {}) }, 30000);
 
 let idemKey = null, idemBody = '';
@@ -104,11 +112,12 @@ async function uploadImage(file, kind) {
   const form = new FormData();
   form.append('file', compressed, 'image.jpg');
   form.append('kind', kind);
+  const acHeader = await appCheckHeader();
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 90000);
   let res;
   try {
-    res = await fetch(API + 'uploadImage', { method: 'POST', headers: { ...(await appCheckHeader()), Authorization: 'Bearer ' + token }, body: form, signal: ctrl.signal });
+    res = await fetch(API + 'uploadImage', { method: 'POST', headers: { ...acHeader, Authorization: 'Bearer ' + token }, body: form, signal: ctrl.signal });
   } catch (_) { throw new Error('تعذر رفع الصورة. راجع اتصال الإنترنت ثم أعد المحاولة.'); }
   finally { clearTimeout(timer); }
   let data = null; try { data = await res.json(); } catch (_) {}
@@ -196,7 +205,7 @@ function hasConsent() {
 $('acceptTerms').addEventListener('change', e => { $('consentBtn').disabled = !e.target.checked; });
 $('consentBtn').addEventListener('click', () => {
   try { localStorage.setItem(CONSENT_KEY, JSON.stringify({ version: TERMS_VERSION, acceptedAt: new Date().toISOString() })); } catch (_) {}
-  route().catch(err => { showLoading(); $('loadingError').classList.remove('hidden'); message(safeError(err), 'error'); });
+  runRouting(auth.currentUser);
 });
 
 let authMode = 'login', authBusy = false;
@@ -289,7 +298,7 @@ async function route() {
 
   // طلب حذف معلّق أو حظر: الخادم وحده يحسم
   let check = null;
-  try { check = await accountDeletion('check'); } catch (_) {}
+  try { check = await withTimeout(accountDeletion('check', 8000), 12000, 'deletion-check-timeout'); } catch (_) {}
   if (check && check.banned === true) {
     blocked('حساب محظور', '<p>حُظر هذا الحساب من استخدام عبو بسبب إيقاف سابق، ولا يمكنك إنشاء حساب جديد بهذه الهوية ما دام الحظر قائمًا. للاستئناف راسل إدارة عبو على <a href="mailto:obbolibya@gmail.com">obbolibya@gmail.com</a>.</p>');
     return;
@@ -297,7 +306,7 @@ async function route() {
   const pending = (check && (check.pending === true || check.deletion_pending === true)) || (currentData && currentData.deletion_status === 'pending');
   if (pending) {
     let cancelled = false;
-    try { const r = await accountDeletion('cancel'); cancelled = !!(r && r.cancelled === true); } catch (_) {}
+    try { const r = await withTimeout(accountDeletion('cancel', 10000), 15000, 'deletion-cancel-timeout'); cancelled = !!(r && r.cancelled === true); } catch (_) {}
     if (!cancelled) {
       blocked('طلب حذف حسابك معلّق', '<p>طلب حذف حسابك ما زال معلّقًا ولم يُلغَ، فلا يمكنك تعديل ملفك الآن. لإلغاء الحذف سجّل الخروج ثم أعد تسجيل الدخول فعليًا بالحساب نفسه خلال مهلة الانتظار، أو راسل إدارة عبو على <a href="mailto:obbolibya@gmail.com">obbolibya@gmail.com</a>.</p>');
       return;
@@ -887,11 +896,14 @@ showLoading();
 let routing = false, queued = undefined;
 async function runRouting(user) {
   routing = true;
-  try { await route(); }
+  try { await withTimeout(route(), 30000, 'انتهت مهلة تحميل ملف الحساب. راجع الإنترنت ثم أعد المحاولة.'); }
   catch (e) {
-    showLoading('تعذر تحميل ملف حسابك.');
-    $('loadingError').classList.remove('hidden');
-    message(safeError(e, 'تعذر تحميل ملف الحساب. أعد المحاولة، أو سجّل الخروج ثم أعد الدخول.'), 'error');
+    if (!views.loading.classList.contains('hidden')) {
+      $('loadingSpinner').classList.add('hidden');
+      $('loadingText').textContent = 'تعذر تحميل ملف حسابك.';
+      $('loadingError').classList.remove('hidden');
+      message(safeError(e, 'تعذر تحميل ملف الحساب. أعد المحاولة، أو سجّل الخروج ثم أعد الدخول.'), 'error');
+    }
   } finally {
     routing = false;
     if (queued !== undefined) { const next = queued; queued = undefined; if ((next && next.uid) !== (auth.currentUser && auth.currentUser.uid)) runRouting(next); }
