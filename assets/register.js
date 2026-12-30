@@ -738,7 +738,7 @@ async function draftPhotoGet(id) {
 async function clearDrafts() {
   if (!currentUser) return;
   clearUploadCache(currentUser.uid);
-    try {
+  try {
     ['driver','trader'].forEach(r => localStorage.removeItem(draftKey(r)));
     const dbi = await draftDb();
     const keys = await new Promise((res, rej) => {
