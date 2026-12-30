@@ -915,6 +915,7 @@ async function loadTrucks() {
   }
 }
 $('trucksRetryBtn').addEventListener('click', loadTrucks);
+function truckOnTrip(t) { return !!(t && (t.is_on_trip || t.on_trip || t.current_trip_id || t.active_trip_id || t.trip_id || t.status === 'on_trip' || t.status === 'in_trip' || t.trip_status === 'active' || t.trip_status === 'on_trip')); }
 function renderTrucks() {
   $('trucksList').innerHTML = trucksCache.map(t => {
     const st = t.status === 'verified' ? ['موثّقة', 'verified'] : t.status === 'rejected' ? ['مرفوضة', 'rejected'] : ['قيد المراجعة', 'pending'];
@@ -925,7 +926,7 @@ function renderTrucks() {
       (t.status === 'rejected' && t.rejection_reason ? '<p>سبب الرفض: ' + esc(t.rejection_reason) + '</p>' : '') +
       '<div class="actions"><button class="btn btn-outline" type="button" data-truck-act="rename" data-truck-id="' + esc(t.id) + '">تغيير الاسم</button>' +
       (st[1] !== 'verified' ? '<button class="btn btn-outline" type="button" data-truck-act="edit" data-truck-id="' + esc(t.id) + '">تعديل وإعادة تقديم</button>' : '') +
-      '<button class="btn btn-outline" type="button" data-truck-act="delete" data-truck-id="' + esc(t.id) + '">حذف الشاحنة</button></div></div>';
+      ((t.status !== 'verified' && trucksCache.length > 1 && !truckOnTrip(t)) ? '<button class="btn btn-outline" type="button" data-truck-act="delete" data-truck-id="' + esc(t.id) + '">حذف الشاحنة</button>' : '') + '</div></div>';
   }).join('');
 }
 $('trucksList').addEventListener('click', async e => {
@@ -941,12 +942,18 @@ $('trucksList').addEventListener('click', async e => {
         await loadTrucks();
       }
     } else if (btn.dataset.truckAct === 'delete') {
+        if (t.status === 'verified') throw new Error('لا يمكن حذف شاحنة موثقة من الموقع. تواصل مع الإدارة.');
+        if (trucksCache.length <= 1) throw new Error('لا يمكن حذف شاحنتك الوحيدة.');
+        if (truckOnTrip(t)) throw new Error('لا يمكن حذف شاحنة في رحلة.');
       if (!window.confirm('حذف هذه الشاحنة؟ يمكنك إضافتها من جديد بعد الحذف.')) return;
       const batch = db.batch();
       batch.delete(db.collection('trucks').doc(t.id));
-      if (t.plate_number) batch.delete(db.collection('plate_numbers').doc(t.plate_number));
+      let plateOwned = false; if (t.plate_number) { const ps = await db.collection('plate_numbers').doc(t.plate_number).get(); const p = ps.exists ? ps.data() || {} : {}; plateOwned = ps.exists && p.driver_id === currentUser.uid && (!p.truck_id || p.truck_id === t.id); }
+        const nextTruck = trucksCache.find(x => x.id !== t.id); if (currentData && currentData.active_truck_id === t.id) batch.update(db.collection('users').doc(currentUser.uid), { active_truck_id: nextTruck ? nextTruck.id : null, updated_at: firebase.firestore.FieldValue.serverTimestamp() });
+        if (plateOwned) batch.delete(db.collection('plate_numbers').doc(t.plate_number));
       await batch.commit();
-      message('حُذفت الشاحنة.', 'success');
+      if (currentData && currentData.active_truck_id === t.id) currentData = { ...currentData, active_truck_id: nextTruck ? nextTruck.id : null };
+        message('حُذفت الشاحنة.', 'success');
       await loadTrucks();
     } else if (btn.dataset.truckAct === 'edit') {
       editingTruckId = t.id;
