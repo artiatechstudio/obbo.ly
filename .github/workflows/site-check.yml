@@ -13,4 +13,5 @@ jobs:
       - name: Static site checks (links and basic tags)
         run: node tests/site-check.mjs
       - name: Syntax-check shared script
-        run: node --check assets/site-common.js
+        run: |
+                  for f in assets/*.js tests/site-check.mjs; do node --check "$f"; done
