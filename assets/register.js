@@ -1041,7 +1041,7 @@ $('addTruckForm').addEventListener('submit', async e => {
       ownership_confirmed: true, status: 'pending', rejection_reason: null,
       created_at: old && old.created_at ? old.created_at : firebase.firestore.FieldValue.serverTimestamp(),
       updated_at: firebase.firestore.FieldValue.serverTimestamp()
-    });
+    };
     batch.set(ref, truckData, { merge: true }); batch.set(db.collection('plate_numbers').doc(plate), { driver_id: currentUser.uid, truck_id: ref.id, created_at: plateSnap.exists && plateSnap.data().created_at ? plateSnap.data().created_at : firebase.firestore.FieldValue.serverTimestamp(), updated_at: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
     if (oldPlateOwned) batch.delete(db.collection('plate_numbers').doc(old.plate_number));
   });
