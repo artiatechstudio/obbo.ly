@@ -339,6 +339,154 @@ function renderAccount() {
   if (isDriver) loadTrucks();
 }
 
+/* ---------- تعديل بيانات المكتمل (نفس قيود تحديث الملف في التطبيق) ---------- */
+let editMode = false;
+function storedDate(v) {
+  if (!v) return null;
+  if (typeof v.toDate === 'function') return v.toDate();
+  if (typeof v === 'number') return new Date(Math.abs(v) < 1e12 ? v * 1000 : v);
+  const d = new Date(v);
+  return isNaN(d.getTime()) ? null : d;
+}
+function sameStored(a, b) {
+  const da = storedDate(a), dbv = storedDate(b);
+  if (da && dbv && (typeof a === 'object' || typeof b === 'object')) return da.getTime() === dbv.getTime();
+  return a === b || (a == null && b == null);
+}
+async function updateProfileGuarded(keys, data) {
+  const ref = db.collection('users').doc(currentUser.uid);
+  const stored = currentData || {};
+  const result = await withTimeout(db.runTransaction(async tx => {
+    const fresh = (await tx.get(ref)).data();
+    if (!fresh) return 'تغيّرت بيانات حسابك أثناء الحفظ، أعد فتح الصفحة وحاول مرة أخرى.';
+    for (const k of keys) if (!sameStored(fresh[k], stored[k])) return 'تغيّرت بيانات حسابك أثناء الحفظ، أعد فتح الصفحة وحاول مرة أخرى.';
+    tx.update(ref, data);
+    return null;
+  }), 30000, 'انتهت مهلة حفظ التعديلات. راجع الإنترنت ثم أعد المحاولة.');
+  if (result) throw new Error(result);
+}
+const differs = (v, stored) => v != null && String(v).trim() !== String(stored ?? '').trim();
+function enterEdit() {
+  const d = currentData || {};
+  if (d.is_complete !== true || !d.user_type) return;
+  editMode = true;
+  selectedRole = d.user_type;
+  message('');
+  draftStatus('');
+  const verified = d.status === 'verified';
+  if (d.user_type === 'driver') {
+    $('driverTitle').textContent = 'تعديل بياناتي';
+    $('saveDriver').textContent = 'حفظ التعديلات';
+    $('cancelDriverEdit').classList.remove('hidden');
+    $('driverTruckPart').classList.add('hidden');
+    $('driverName').value = d.full_name || '';
+    $('driverName').readOnly = verified;
+    const birth = storedDate(d.birth_date);
+    $('birthDate').value = birth ? birth.toISOString().slice(0, 10) : '';
+    $('birthDate').readOnly = verified;
+    $('driverPhone').value = d.phone || '';
+    setCapturedFace(null);
+    if (d.photo_url) { $('facePreview').src = d.photo_url; $('facePreview').classList.remove('hidden'); }
+    $('licenseFile').value = '';
+    if (d.id_document_url) { $('licensePreview').src = d.id_document_url; $('licensePreview').classList.remove('hidden'); }
+    show('driver', 'form');
+  } else {
+    $('traderTitle').textContent = 'تعديل بياناتي';
+    $('saveTrader').textContent = 'حفظ التعديلات';
+    $('cancelTraderEdit').classList.remove('hidden');
+    $('traderName').value = d.full_name || '';
+    $('traderName').readOnly = verified;
+    $('businessName').value = d.business_name || '';
+    $('businessType').value = d.business_type || '';
+    $('businessLocation').value = d.business_location || '';
+    $('latitude').value = d.business_latitude ?? '';
+    $('longitude').value = d.business_longitude ?? '';
+    $('businessPage').value = d.business_page_url || '';
+    $('traderPhone').value = d.phone || '';
+    $('traderLicense').value = '';
+    if (d.id_document_url) { $('traderLicensePreview').src = d.id_document_url; $('traderLicensePreview').classList.remove('hidden'); }
+    show('trader', 'form');
+    initMapSoon();
+  }
+  if (verified) message('حسابك موثّق: الاسم لا يتغير، وتعديل بيانات النشاط أو الوثائق يعيد حسابك إلى المراجعة.', 'info');
+}
+function cancelEdit() {
+  editMode = false;
+  message('');
+  renderAccount();
+}
+$('editProfileBtn').addEventListener('click', enterEdit);
+$('cancelDriverEdit').addEventListener('click', cancelEdit);
+$('cancelTraderEdit').addEventListener('click', cancelEdit);
+async function saveDriverEdit(btn) {
+  const d = currentData || {};
+  if (liveness && liveness.isBusy()) throw new Error('أكمل تحدي الحيوية واقبل صورة وجهك أو ألغِ التحدي أولًا.');
+  const name = validName($('driverName').value);
+  let birth = validBirth($('birthDate').value);
+  const storedBirth = storedDate(d.birth_date);
+  if (storedBirth && $('birthDate').value === storedBirth.toISOString().slice(0, 10)) birth = storedBirth;
+  const phone = validPhone($('driverPhone').value);
+  if (d.status === 'verified') {
+    if (name !== String(d.full_name || '').trim()) throw new Error('لا يمكن تغيير الاسم بعد التوثيق.');
+    const oldBirth = storedDate(d.birth_date);
+    if (oldBirth && birth.getTime() !== oldBirth.getTime()) throw new Error('لا يمكن تغيير تاريخ الميلاد بعد التوثيق.');
+  }
+  const license = fileOf('licenseFile', false, 'صورة رخصة القيادة');
+  btn.textContent = 'جارٍ حفظ التعديلات…';
+  const photoUrl = capturedFaceFile ? await uploadImage(capturedFaceFile, 'driver_face') : null;
+  const idUrl = license ? await uploadImage(license, 'driver_license') : null;
+  if (!photoUrl && !d.photo_url) throw new Error('صورة الوجه مطلوبة. أكمل تحدي الحيوية.');
+  if (!idUrl && !d.id_document_url) throw new Error('صورة رخصة القيادة مطلوبة.');
+  const data = { full_name: name, phone, birth_date: firebase.firestore.Timestamp.fromDate(birth) };
+  if (photoUrl) { data.photo_url = photoUrl; if (differs(photoUrl, d.photo_url)) data.photo_upload_id = firebase.firestore.FieldValue.delete(); }
+  if (idUrl) { data.id_document_url = idUrl; if (differs(idUrl, d.id_document_url)) data.id_document_upload_id = firebase.firestore.FieldValue.delete(); }
+  const oldBirth = storedDate(d.birth_date);
+  const documentsChanged = differs(photoUrl, d.photo_url) || differs(idUrl, d.id_document_url) || (oldBirth && birth.getTime() !== oldBirth.getTime());
+  if (d.status === 'verified' && documentsChanged) data.status = 'pending';
+  await updateProfileGuarded(['user_type','status','deletion_status','full_name','birth_date','photo_url','photo_upload_id','id_document_url','id_document_upload_id'], data);
+  editMode = false;
+  await refreshData();
+  renderAccount();
+  message(data.status === 'pending' ? 'حُفظت تعديلاتك ورجع حسابك إلى المراجعة لتغيّر وثائقك.' : 'حُفظت تعديلاتك.', 'success');
+}
+async function saveTraderEdit(btn) {
+  const d = currentData || {};
+  const name = validName($('traderName').value);
+  const phone = validPhone($('traderPhone').value);
+  const businessName = $('businessName').value.trim().replace(/\s+/g, ' ');
+  const businessType = $('businessType').value.trim().replace(/\s+/g, ' ');
+  const location = $('businessLocation').value.trim().replace(/\s+/g, ' ');
+  if (businessName.length < 2 || businessName.length > 100) throw new Error('اكتب اسم النشاط، من حرفين إلى 100 حرف.');
+  if (businessType.length < 2 || businessType.length > 60) throw new Error('اكتب نوع النشاط، من حرفين إلى 60 حرفًا.');
+  if (location.length < 2 || location.length > 120) throw new Error('اكتب مكان النشاط نصًا واضحًا.');
+  const lat = Number($('latitude').value), lon = Number($('longitude').value);
+  if ($('latitude').value === '' || $('longitude').value === '' || !isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180 || (lat === 0 && lon === 0))
+    throw new Error('حدد إحداثيات مكان النشاط بزر «استعمال موقعي الحالي» أو اكتبها يدويًا.');
+  const inLibya = lat >= 19 && lat <= 33.6 && lon >= 9 && lon <= 25.6;
+  if (!inLibya && !window.confirm('الإحداثيات خارج حدود ليبيا التقريبية. إن كان نشاطك خارج ليبيا فعلًا فتابع، وإلا صححها. هل تتابع؟'))
+    throw new Error('أُلغي الحفظ لمراجعة إحداثيات النشاط.');
+  if (d.status === 'verified' && name !== String(d.full_name || '').trim()) throw new Error('لا يمكن تغيير الاسم بعد التوثيق.');
+  const page = validBusinessPage($('businessPage').value) || '';
+  const license = fileOf('traderLicense', false, 'السجل التجاري');
+  btn.textContent = 'جارٍ حفظ التعديلات…';
+  const idUrl = license ? await uploadImage(license, 'trader_license') : null;
+  const data = {
+    full_name: name, phone, business_name: businessName, business_type: businessType,
+    business_location: location, business_latitude: Math.round(lat * 1e6) / 1e6,
+    business_longitude: Math.round(lon * 1e6) / 1e6, business_page_url: page
+  };
+  if (idUrl) { data.id_document_url = idUrl; if (differs(idUrl, d.id_document_url)) data.id_document_upload_id = firebase.firestore.FieldValue.delete(); }
+  const businessChanged = differs(businessName, d.business_name) || differs(businessType, d.business_type) ||
+    differs(location, d.business_location) || differs(page, d.business_page_url) || differs(idUrl, d.id_document_url) ||
+    data.business_latitude !== Math.round((d.business_latitude ?? NaN) * 1e6) / 1e6 || data.business_longitude !== Math.round((d.business_longitude ?? NaN) * 1e6) / 1e6;
+  if (d.status === 'verified' && businessChanged) data.status = 'pending';
+  await updateProfileGuarded(['user_type','status','deletion_status','full_name','business_name','business_type','business_location','business_page_url','business_latitude','business_longitude','id_document_url','id_document_upload_id'], data);
+  editMode = false;
+  await refreshData();
+  renderAccount();
+  message(data.status === 'pending' ? 'حُفظت تعديلاتك ورجع حسابك إلى المراجعة لتغيّر بيانات النشاط.' : 'حُفظت تعديلاتك.', 'success');
+}
+
 function markRole() {
   document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('selected', b.dataset.role === selectedRole));
 }
@@ -400,6 +548,7 @@ $('driverForm').addEventListener('submit', async e => {
   const btn = $('saveDriver'), original = btn.textContent;
   btn.disabled = true;
   try {
+    if (editMode) { await saveDriverEdit(btn); return; }
     if (liveness && liveness.isBusy()) throw new Error('أكمل تحدي الحيوية واقبل صورة وجهك أو ألغِ التحدي أولًا.');
     const name = validName($('driverName').value);
     const birth = validBirth($('birthDate').value);
@@ -470,6 +619,7 @@ $('traderForm').addEventListener('submit', async e => {
   const btn = $('saveTrader'), original = btn.textContent;
   btn.disabled = true;
   try {
+    if (editMode) { await saveTraderEdit(btn); return; }
     const name = validName($('traderName').value);
     const phone = validPhone($('traderPhone').value);
     const businessName = $('businessName').value.trim().replace(/\s+/g, ' ');
@@ -514,6 +664,15 @@ async function refreshData() {
 
 /* ---------- دخول النموذج: مسودة + خريطة/أنواع ---------- */
 function enterForm(role) {
+  editMode = false;
+  $('driverTitle').textContent = 'إكمال بيانات السائق والشاحنة';
+  $('traderTitle').textContent = 'إكمال بيانات التاجر والنشاط';
+  $('saveDriver').textContent = 'إرسال البيانات للمراجعة';
+  $('saveTrader').textContent = 'إرسال البيانات للمراجعة';
+  $('cancelDriverEdit').classList.add('hidden');
+  $('cancelTraderEdit').classList.add('hidden');
+  $('driverTruckPart').classList.remove('hidden');
+  $('driverName').readOnly = false; $('birthDate').readOnly = false; $('traderName').readOnly = false;
   show(role === 'driver' ? 'driver' : 'trader', 'form');
   restoreDraft(role);
   if (role === 'driver') loadTruckTypes();
@@ -536,6 +695,7 @@ function draftStatus(text) {
   el.classList.toggle('hidden', !text);
 }
 function saveDraft(role) {
+  if (editMode) return;
   const key = draftKey(role);
   if (!key) return;
   try {
@@ -631,7 +791,7 @@ async function restoreDraft(role) {
   form.addEventListener('change', e => {
     saveDraft(role);
     const id = e.target && e.target.id;
-    if (DRAFT_FILES[role].includes(id) && e.target.files && e.target.files[0])
+    if (!editMode && DRAFT_FILES[role].includes(id) && e.target.files && e.target.files[0])
       draftPhotoPut(id, e.target.files[0]).catch(() => draftStatus('تعذّر حفظ صورة في مسودة الجهاز؛ الصورة ظاهرة الآن لكنها قد تضيع إن أُغلقت الصفحة.'));
   });
 });

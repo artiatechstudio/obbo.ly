@@ -70,6 +70,11 @@ const checks = [
   ['privacy.html', 'وثائق التوثيق حتى الحذف', true],
   ['privacy.html', 'النسخ الاحتياطية ثلاثين يوماً', true],
   ['privacy.html', 'Artiatech Studio', false],
+  ['delete-account.html', 'id="deleteEmailForm"', true],
+  ['assets/delete-account.js', 'signInWithEmailAndPassword', true],
+  ['register.html', 'id="editProfileBtn"', true],
+  ['assets/register.js', 'saveDriverEdit', true],
+  ['assets/register.js', 'saveTraderEdit', true],
 ];
 for (const [page, needle, wanted] of checks) {
   const found = read(page).includes(needle);
