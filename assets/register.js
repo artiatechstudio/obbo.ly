@@ -90,12 +90,12 @@ async function apiCall(fn, body, timeoutMs) {
 const accountDeletion = (action, timeoutMs) => apiCall('accountDeletionRequest', { action, source: 'website' }, timeoutMs || 30000);
 const userAccess = (action, extra) => apiCall('userAccess', { action, ...(extra || {}) }, 30000); async function syncUserAccess() { try { const r = await userAccess('create_profile', { userType: currentData && currentData.user_type }); if (!r || r.success === false || (currentData && currentData.is_complete === true && r.is_complete === false)) throw new Error('sync-incomplete'); return true; } catch (e) { message('حُفظت بياناتك، لكن تعذرت مزامنة حالة الحساب مع الخادم. أعد فتح الصفحة أو حاول لاحقًا.', 'error'); return false; } }
 
-const uploadedImages = new Map(); function cleanUploadId(value) { if (typeof value !== 'string') return null; const clean = value.trim(); return /^[A-Za-z0-9_-]{8,128}$/.test(clean) ? clean : null; } function uploadIdFromResponse(data) { const direct = cleanUploadId(data && data.upload_id); if (direct) return direct; const publicId = data && typeof data.publicId === 'string' ? data.publicId : ''; return cleanUploadId(publicId.split('/').pop()); } function normalizeCity(value) { return String(value || '').replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim().replace(/\s+/g, ' ').slice(0, 160); }
+const uploadedImages = new Map(); function cleanUploadId(value) { if (typeof value !== 'string') return null; const clean = value.trim(); return /^[A-Za-z0-9._-]{1,256}$/.test(clean) ? clean : null; } function uploadIdFromResponse(data) { const direct = cleanUploadId(data && data.upload_id); if (direct) return direct; const publicId = data && typeof data.publicId === 'string' ? data.publicId : ''; return cleanUploadId(publicId.split('/').pop()); } function normalizeCity(value) { return String(value || '').replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim().replace(/\s+/g, ' '); }
 async function registerAccount(body) { const data = await apiCall('registerAccount', body, 60000); if (data.registered !== true && !data.already_registered) throw new Error('تعذّر إكمال التسجيل. أعد المحاولة.'); return data; }
 
 async function uploadImage(file, kind) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('الصورة يجب أن تكون بصيغة JPG أو PNG أو WebP.');
-  if (file.size > 20 * 1024 * 1024) throw new Error('حجم الصورة قبل الضغط يجب ألا يتجاوز 20 ميجابايت.'); const cacheKey = kind + '|' + file.name + '|' + file.size + '|' + file.lastModified; if (uploadedImages.has(cacheKey)) return uploadedImages.get(cacheKey);
+  if (file.size > 20 * 1024 * 1024) throw new Error('حجم الصورة قبل الضغط يجب ألا يتجاوز 20 ميجابايت.'); let cacheKey; try { const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer()); cacheKey = kind + '|' + [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join(''); } catch (_) { cacheKey = kind + '|' + file.name + '|' + file.size + '|' + file.lastModified + '|' + file.type; } if (uploadedImages.has(cacheKey)) return uploadedImages.get(cacheKey); try { const stored = JSON.parse(localStorage.getItem('obbo-upload-cache:' + auth.currentUser.uid) || '{}'); if (stored[cacheKey] && stored[cacheKey].url && stored[cacheKey].upload_id) { uploadedImages.set(cacheKey, stored[cacheKey]); return stored[cacheKey]; } } catch (_) {}
   const compressed = await compress(file); if (compressed.size > 4 * 1024 * 1024) throw new Error('حجم الصورة بعد الضغط يجب ألا يتجاوز 4 ميجابايت، اختر صورة أصغر.');
   const user = auth.currentUser;
   if (!user) throw new Error('انتهى تسجيل دخولك. سجّل الدخول من جديد ثم حاول مرة أخرى.');
@@ -116,7 +116,7 @@ async function uploadImage(file, kind) {
     if (res.status === 429) throw new Error('تكررت طلبات الرفع في وقت قصير. انتظر قليلاً ثم أعد المحاولة.');
     throw new Error(safeError(data && data.message ? new Error(data.message) : null, 'تعذر رفع الصورة. أعد المحاولة بعد قليل.'));
   }
-  const upload_id = uploadIdFromResponse(data); if (!upload_id) throw new Error('لم يصل معرّف رفع الصورة من الخادم، أعد رفع الصورة.'); const uploaded = { url: data.url, upload_id }; uploadedImages.set(cacheKey, uploaded); return uploaded;
+  const upload_id = uploadIdFromResponse(data); if (!upload_id) throw new Error('لم يصل معرّف رفع الصورة من الخادم، أعد رفع الصورة.'); const uploaded = { url: data.url, upload_id }; uploadedImages.set(cacheKey, uploaded); try { const key = 'obbo-upload-cache:' + user.uid; const stored = JSON.parse(localStorage.getItem(key) || '{}'); stored[cacheKey] = uploaded; localStorage.setItem(key, JSON.stringify(stored)); } catch (_) {} return uploaded;
 }
 async function compress(file) {
   try {
