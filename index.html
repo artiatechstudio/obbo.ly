@@ -207,7 +207,7 @@
       return withTimeout(fetch(REFRESH,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),8000)
         .then(read).then(show).catch(function(){show(fields)});
     }).catch(function(){
-      note.textContent='تعذر تحميل الأرقام الآن. سجّل مسبقًا وكن من أوائل المنضمين.';
+      return withTimeout(fetch(REFRESH,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}),8000).then(read).then(show).catch(function(){note.textContent='تعذر تحميل الأرقام الآن. سجّل مسبقًا وكن من أوائل المنضمين.';});
     });
   }
   if('IntersectionObserver' in window){
