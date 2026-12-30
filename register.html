@@ -44,7 +44,7 @@
 
       <!-- التحميل -->
       <section id="viewLoading">
-        <div class="spinner" aria-hidden="true"></div>
+        <div class="spinner" id="loadingSpinner" aria-hidden="true"></div>
         <p class="center" id="loadingText">جارٍ تجهيز صفحة التسجيل…</p>
         <div id="loadingError" class="hidden">
           <div class="status-box"><b>طال التحميل أكثر من المعتاد.</b><p>قد تكون المشكلة في الاتصال أو في خدمة تسجيل الدخول، لا في حسابك. أعد المحاولة، أو سجّل الخروج ثم ادخل من جديد.</p></div>
@@ -56,6 +56,21 @@
         </div>
         <noscript><p class="message error">صفحة التسجيل تحتاج إلى تفعيل الجافاسكربت في المتصفح.</p></noscript>
       </section>
+      <script>
+      // حارس إقلاع مستقل: يعمل حتى لو علّقت سكربتات Firebase قبل بدء register.js
+      (function () {
+        var retry = document.getElementById('retryBtn');
+        if (retry) retry.addEventListener('click', function () { location.reload(); });
+        setTimeout(function () {
+          var view = document.getElementById('viewLoading');
+          if (!window.__obboReady && view && !view.classList.contains('hidden')) {
+            document.getElementById('loadingSpinner').classList.add('hidden');
+            document.getElementById('loadingText').textContent = 'تعذر تحميل صفحة التسجيل.';
+            document.getElementById('loadingError').classList.remove('hidden');
+          }
+        }, 12000);
+      })();
+      </script>
 
       <!-- الموافقة -->
       <section id="viewConsent" class="hidden">
