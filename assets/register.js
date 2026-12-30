@@ -805,7 +805,7 @@ if (window.ObboLiveness) {
   liveness = window.ObboLiveness.mount($('livenessMount'), {
     onAccept(file) {
       setCapturedFace(file);
-      draftPhotoPut('livenessFace', file).catch(() => {});
+      if (!editMode) draftPhotoPut('livenessFace', file).catch(() => {});
     }
   });
 }
@@ -818,7 +818,7 @@ $('faceRemoveBtn').addEventListener('click', async () => {
   try {
     const dbi = await draftDb();
     const tx = dbi.transaction('photos', 'readwrite');
-    tx.objectStore('photos').delete(currentUser.uid + ':livenessFace');
+    if (!editMode) tx.objectStore('photos').delete(currentUser.uid + ':livenessFace');
   } catch (_) {}
 });
 /* ---------- خريطة موقع النشاط (Leaflet + OpenStreetMap) ---------- */
