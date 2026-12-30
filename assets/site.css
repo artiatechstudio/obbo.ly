@@ -129,3 +129,80 @@ footer a:hover{color:#fff;text-decoration:underline}
 .truck-badge.verified{background:#E6F4EA;color:var(--ok)}
 .truck-badge.pending{background:#FFF3E0;color:var(--orange-dark)}
 .truck-badge.rejected{background:#FDECEA;color:var(--err)}
+
+/* ===== mobile-first consistency (phones) ===== */
+.nav-toggle{display:none;background:none;border:0;cursor:pointer;padding:10px;flex-direction:column;gap:5px}
+.nav-toggle span{display:block;width:24px;height:3px;border-radius:2px;background:#fff}
+@media(max-width:760px){
+  html,body{overflow-x:hidden}
+  body{font-size:16px;line-height:1.75}
+  .wrap{padding:0 14px}
+  /* compact sticky header: brand + burger only, nav drops down */
+  .header-inner{flex-wrap:nowrap;padding:8px 14px;gap:10px;position:relative}
+  .brand{font-size:16px;gap:8px;min-width:0}
+  .brand img{width:34px;height:34px;border-radius:8px}
+  .brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-toggle{display:flex;margin-inline-start:auto;min-width:44px;min-height:44px;align-items:center;justify-content:center}
+  .main-nav{display:none;position:absolute;top:100%;inset-inline:0;background:var(--navy);flex-direction:column;align-items:stretch;gap:0;padding:8px 14px 14px;box-shadow:0 14px 24px rgba(11,31,58,.35)}
+  .main-nav.open{display:flex}
+  .main-nav a{padding:13px 6px;min-height:48px;display:flex;align-items:center;border-bottom:1px solid rgba(255,255,255,.12)}
+  .main-nav a.btn-login{justify-content:center;border-bottom:0;margin-top:10px;min-height:50px}
+  /* hero: explains itself without filling the phone screen */
+  .hero-inner{padding:30px 18px 34px}
+  .hero h1{font-size:27px;line-height:1.55}
+  .hero p.lead{font-size:16px;margin-top:10px}
+  .hero-ctas{flex-direction:column;gap:10px;margin-top:20px}
+  .hero-ctas .btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center}
+  .hero-note{font-size:14px;margin-top:12px;text-align:center}
+  /* sections + cards */
+  section.block{padding:38px 0}
+  h2.title{font-size:24px}
+  .sub{margin-bottom:20px}
+  .grid{gap:14px}
+  .card{padding:18px}
+  .card h3{font-size:18px}
+  .split{gap:20px}
+  .split img{width:100%;aspect-ratio:16/10;object-fit:cover}
+  .split .btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center}
+  /* stats: three compact columns, animated numbers */
+  .stats{grid-template-columns:repeat(3,1fr);gap:10px}
+  .stat{padding:16px 4px;border-radius:14px}
+  .stat b{font-size:25px}
+  .stat span{font-size:13px;line-height:1.5;display:block}
+  details.faq{padding:6px 16px}
+  details.faq summary{padding:12px 0;min-height:48px}
+  /* footer */
+  footer{padding:34px 0 22px}
+  .footer-grid{gap:22px}
+  footer a{padding:7px 0;min-height:40px;display:flex;align-items:center;overflow-wrap:anywhere}
+  footer .brand{margin-bottom:4px}
+  /* register / legal / delete / 404 */
+  .page-main{padding:20px 0 44px}
+  .panel,.legal{padding:22px 16px;border-radius:16px}
+  .panel h1{font-size:24px}
+  .panel h2{font-size:20px}
+  .legal h1{font-size:25px;line-height:1.5}
+  .legal h2{font-size:20px;margin:22px 0 6px}
+  .legal p,.legal li{overflow-wrap:anywhere}
+  .steps-bar{gap:6px;margin:14px 0 20px}
+  .steps-bar span{min-width:0;font-size:12.5px;padding-top:7px}
+  .field input,.field select,.field textarea{min-height:50px;font-size:16px;padding:12px}
+  .actions{flex-direction:column;gap:10px}
+  .actions .btn{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center}
+  .btn{min-height:48px}
+  .role-pick{gap:12px}
+  .role-btn{padding:18px;min-height:56px}
+  .accept input{width:24px;height:24px;flex:0 0 auto}
+  .preview{max-width:100%}
+  .liveness-box{padding:14px}
+  .liveness-box video{max-height:58vh}
+  .liveness-instruction{font-size:19px}
+  #businessMap{height:260px}
+  .truck-card{padding:14px}
+  .message{padding:12px 14px;overflow-wrap:anywhere}
+  .link-btn{min-height:44px;padding:8px 4px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .spinner{animation-duration:2.4s}
+}
