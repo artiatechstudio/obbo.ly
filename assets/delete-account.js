@@ -23,9 +23,9 @@ async function call(action){
 }
 let pending=false;
 async function refresh(user){
-  show('deleteLoginBtn',!user); show('deleteLogoutBtn',!!user);
+  show('deleteLoginBtn',!user); show('deleteEmailForm',!user); show('deleteDivider',!user); show('deleteLogoutBtn',!!user);
   show('deleteRequestBtn',false); show('deleteCancelBtn',false);
-  if(!user){$('deleteStatus').textContent='سجّل الدخول بحساب Google المرتبط بحسابك في عبو لطلب الحذف أو إلغائه.';return;}
+  if(!user){$('deleteStatus').textContent='سجّل الدخول بحسابك في عبو، بجوجل أو بالبريد الإلكتروني وكلمة السر، لطلب الحذف أو إلغائه.';return;}
   $('deleteStatus').textContent='جارٍ التحقق من حالة حسابك…';
   try{
     const check=await call('check');
@@ -44,6 +44,32 @@ $('deleteLoginBtn').addEventListener('click',async()=>{
   catch(e){msg('تعذر بدء تسجيل الدخول. أعد المحاولة.','error');}
 });
 auth.getRedirectResult().catch(()=>{});
+const DELETE_AUTH_ERRORS={
+ 'auth/invalid-credential':'البريد أو كلمة السر غير صحيحة. راجع البيانات ثم أعد المحاولة.',
+ 'auth/wrong-password':'البريد أو كلمة السر غير صحيحة. راجع البيانات ثم أعد المحاولة.',
+ 'auth/user-not-found':'لا يوجد حساب بهذا البريد. راجع البريد أو ادخل بجوجل إن كان حسابك به.',
+ 'auth/invalid-email':'اكتب بريدًا إلكترونيًا صحيحًا.',
+ 'auth/user-disabled':'هذا الحساب موقوف. تواصل مع إدارة عبو.',
+ 'auth/too-many-requests':'تكررت المحاولات في وقت قصير. انتظر قليلاً ثم أعد المحاولة.',
+ 'auth/network-request-failed':'تعذر الاتصال بخدمة تسجيل الدخول. راجع الإنترنت ثم أعد المحاولة.',
+ 'auth/operation-not-allowed':'الدخول بالبريد غير متاح حاليًا. جرّب جوجل أو راسل إدارة عبو.'
+};
+$('deleteEmailForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=$('deleteEmail').value.trim().toLowerCase();
+  const password=$('deletePassword').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg('اكتب بريدًا إلكترونيًا صحيحًا.','error');$('deleteEmail').focus();return;}
+  if(!password){msg('اكتب كلمة السر.','error');$('deletePassword').focus();return;}
+  const btn=$('deleteEmailBtn'),original=btn.textContent;
+  btn.disabled=true;btn.textContent='جارٍ الدخول…';
+  try{
+    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    await auth.signInWithEmailAndPassword(email,password);
+    $('deletePassword').value='';
+    msg('');
+  }catch(err){msg(DELETE_AUTH_ERRORS[err&&err.code]||'تعذر تسجيل الدخول. راجع البيانات والاتصال ثم أعد المحاولة.','error');}
+  finally{btn.disabled=false;btn.textContent=original;}
+});
 $('deleteRequestBtn').addEventListener('click',async()=>{
   if(!window.confirm('تأكيد طلب حذف حسابك؟ ستبدأ مهلة انتظار 15 يومًا، وبعدها يُحذف الحساب نهائيًا ما لم تُلغِ الطلب بإعادة تسجيل الدخول.'))return;
   $('deleteRequestBtn').disabled=true;
