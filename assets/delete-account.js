@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 function msg(t,type){const m=$('deleteMessage');m.textContent=t||'';m.className='message'+(t?' '+(type||'error'):' hidden');}
 function show(id,on){$(id).classList.toggle('hidden',!on);}
 if(typeof firebase==='undefined'){$('deleteStatus').textContent='تعذر تحميل خدمة تسجيل الدخول. راجع الاتصال ثم أعد تحميل الصفحة.';throw new Error('firebase-unavailable');}
-firebase.initializeApp(firebaseConfig);
+firebase.initializeApp(firebaseConfig); let appCheck=null; try { if (firebase.appCheck) { appCheck=firebase.appCheck(); appCheck.activate('6LenTlQuAAAAAJz8XFSIaNCLpCQpATXsEVRy8lgy', true); } } catch (_) { appCheck=null; } async function appCheckHeader(){ try { if (!appCheck) return {}; const r=await appCheck.getToken(false); return r&&r.token ? {'X-Firebase-AppCheck':r.token} : {}; } catch(_){ return {}; } }
 const auth=firebase.auth();
 const provider=new firebase.auth.GoogleAuthProvider();
 provider.setCustomParameters({prompt:'select_account'});
@@ -14,7 +14,7 @@ async function call(action){
   const token=await user.getIdToken();
   const ctrl=new AbortController(); const timer=setTimeout(()=>ctrl.abort(),30000);
   let res;
-  try{res=await fetch(API,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:action,source:'website'}),signal:ctrl.signal});}
+  try{res=await fetch(API,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(await appCheckHeader())},body:JSON.stringify({action:action,source:'website'}),signal:ctrl.signal});}
   catch(_){throw new Error('تعذّر الاتصال بالخادم. تحقق من الإنترنت ثم حاول مرة أخرى.');}
   finally{clearTimeout(timer);}
   let data=null; try{data=await res.json();}catch(_){}
@@ -85,3 +85,4 @@ $('deleteCancelBtn').addEventListener('click',async()=>{
 });
 $('deleteLogoutBtn').addEventListener('click',async()=>{try{await auth.signOut();}catch(_){}location.reload();});
 auth.onAuthStateChanged(refresh);
+$('deleteResetBtn').addEventListener('click', async () => { const email = $('deleteEmail').value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg('أدخل بريدك الإلكتروني أولاً لإرسال رابط إعادة تعيين كلمة السر.', 'error'); return; } try { await auth.sendPasswordResetEmail(email); msg('أرسلنا رابط إعادة تعيين كلمة السر إلى بريدك إن كان مسجلاً لدينا.', 'ok'); } catch (_) { msg('تعذّر إرسال رابط إعادة تعيين كلمة السر، حاول مرة أخرى.', 'error'); } });
