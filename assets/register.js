@@ -246,8 +246,8 @@ $('emailForm').addEventListener('submit', async e => {
   btn.disabled = true; btn.textContent = creating ? 'جارٍ إنشاء الحساب…' : 'جارٍ الدخول…';
   try {
     await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-    if (creating) await auth.createUserWithEmailAndPassword(email, password); freshSignIn = true;
-    else await auth.signInWithEmailAndPassword(email, password); freshSignIn = true; if (auth.currentUser) runRouting(auth.currentUser);
+    if (creating) { await auth.createUserWithEmailAndPassword(email, password); }
+    else { await auth.signInWithEmailAndPassword(email, password); } freshSignIn = true; if (auth.currentUser) runRouting(auth.currentUser);
     $('authPassword').value = ''; $('authPasswordConfirm').value = '';
   } catch (err) { message(authError(err), 'error'); }
   finally { authBusy = false; btn.disabled = false; btn.textContent = original; }
