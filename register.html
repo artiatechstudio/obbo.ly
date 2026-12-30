@@ -104,16 +104,9 @@
             <div class="field"><label for="birthDate">تاريخ الميلاد (18 عامًا فأكثر)</label><input id="birthDate" type="date" dir="ltr"></div>
             <div class="field"><label for="driverPhone">رقم الهاتف</label><input id="driverPhone" type="tel" inputmode="tel" dir="ltr" placeholder="09xxxxxxxx"><small>ليبي محلي أو دولي بمفتاح الدولة.</small></div>
             <div class="field full"><label>صورة الوجه — تحدي حيوية بالكاميرا</label>
-              <p><small>نستخدم صورة وجهك لمطابقة هويتك مع رخصة القيادة عند التوثيق. الأصل أن تُلتقط بتحدي حيوية بالكاميرا الأمامية دون نظارة شمسية أو قبعة.</small></p>
               <img id="facePreview" class="preview hidden" alt="معاينة صورة الوجه">
-              <p id="faceNote" class="hidden"><small></small></p>
               <div class="actions" style="margin-top:8px"><button class="btn btn-navy" type="button" id="faceStartBtn">بدء تحدي الحيوية بالكاميرا</button><button class="btn btn-outline hidden" type="button" id="faceRemoveBtn">حذف الصورة الملتقطة</button></div>
               <div id="livenessMount" class="hidden"></div>
-              <div id="faceFallback" class="hidden">
-                <label for="faceFile">رفع صورة وجه كبديل عن الكاميرا</label>
-                <input id="faceFile" type="file" accept="image/jpeg,image/png,image/webp">
-                <small>بديل موثّق عند تعذر الكاميرا فقط: الصورة المرفوعة لا تثبت الحيوية، وقد يطلب فريق التوثيق إعادة التحقق بالكاميرا قبل توثيقك.</small>
-              </div>
             </div>
             <div class="field"><label for="licenseFile">صورة رخصة القيادة</label><input id="licenseFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="licensePreview" class="preview hidden" alt="معاينة رخصة القيادة"><small>الوجه الأمامي كاملًا وواضحًا.</small></div>
           </div>
