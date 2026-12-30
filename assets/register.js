@@ -90,28 +90,18 @@ async function apiCall(fn, body, timeoutMs) {
 const accountDeletion = (action, timeoutMs) => apiCall('accountDeletionRequest', { action, source: 'website' }, timeoutMs || 30000);
 const userAccess = (action, extra) => apiCall('userAccess', { action, ...(extra || {}) }, 30000);
 
-let idemKey = null, idemBody = '';
-async function registerAccount(body) {
-  const text = JSON.stringify(body);
-  if (text !== idemBody || !idemKey) {
-    idemBody = text;
-    idemKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('site-' + Date.now() + '-' + Math.random().toString(36).slice(2));
-  }
-  const data = await apiCall('registerAccount', { ...body, idempotency_key: idemKey }, 60000);
-  if (data.registered !== true && !data.already_registered) throw new Error('تعذّر إكمال التسجيل. أعد المحاولة بعد قليل؛ إعادة الإرسال آمنة ولن يتكرر حسابك.');
-  return data;
-}
+const uploadedImages = new Map(); function cleanUploadId(value) { if (typeof value !== 'string') return null; const clean = value.trim(); return /^[A-Za-z0-9_-]{8,128}$/.test(clean) ? clean : null; } function uploadIdFromResponse(data) { const direct = cleanUploadId(data && data.upload_id); if (direct) return direct; const publicId = data && typeof data.publicId === 'string' ? data.publicId : ''; return cleanUploadId(publicId.split('/').pop()); } function normalizeCity(value) { return String(value || '').replace(/[\u064B-\u0652]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim().replace(/\s+/g, ' ').slice(0, 160); }
+async function registerAccount(body) { const data = await apiCall('registerAccount', body, 60000); if (data.registered !== true && !data.already_registered) throw new Error('تعذّر إكمال التسجيل. أعد المحاولة.'); return data; }
 
 async function uploadImage(file, kind) {
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) throw new Error('الصورة يجب أن تكون بصيغة JPG أو PNG أو WebP.');
-  if (file.size > 10 * 1024 * 1024) throw new Error('حجم الصورة يجب ألا يتجاوز 10 ميجابايت.');
-  const compressed = await compress(file);
+  if (file.size > 20 * 1024 * 1024) throw new Error('حجم الصورة قبل الضغط يجب ألا يتجاوز 20 ميجابايت.'); const cacheKey = kind + '|' + file.name + '|' + file.size + '|' + file.lastModified; if (uploadedImages.has(cacheKey)) return uploadedImages.get(cacheKey);
+  const compressed = await compress(file); if (compressed.size > 4 * 1024 * 1024) throw new Error('حجم الصورة بعد الضغط يجب ألا يتجاوز 4 ميجابايت، اختر صورة أصغر.');
   const user = auth.currentUser;
   if (!user) throw new Error('انتهى تسجيل دخولك. سجّل الدخول من جديد ثم حاول مرة أخرى.');
   const token = await withTimeout(user.getIdToken(), 15000);
   const form = new FormData();
-  form.append('file', compressed, 'image.jpg');
-  form.append('kind', kind);
+  form.append('kind', kind); form.append('file', compressed, kind + '.jpg');
   const acHeader = await appCheckHeader();
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 90000);
@@ -126,7 +116,7 @@ async function uploadImage(file, kind) {
     if (res.status === 429) throw new Error('تكررت طلبات الرفع في وقت قصير. انتظر قليلاً ثم أعد المحاولة.');
     throw new Error(safeError(data && data.message ? new Error(data.message) : null, 'تعذر رفع الصورة. أعد المحاولة بعد قليل.'));
   }
-  return data.url;
+  const upload_id = uploadIdFromResponse(data); if (!upload_id) throw new Error('لم يصل معرّف رفع الصورة من الخادم، أعد رفع الصورة.'); const uploaded = { url: data.url, upload_id }; uploadedImages.set(cacheKey, uploaded); return uploaded;
 }
 async function compress(file) {
   try {
@@ -147,12 +137,12 @@ async function compress(file) {
 function validName(v) {
   const name = String(v || '').trim().replace(/\s+/g, ' ');
   const parts = name.split(' ').filter(Boolean);
-  if (name.length > 80 || parts.length < 3 || parts.some(p => p.length < 2 || !/^[\u0621-\u064A\u066E-\u06D3A-Za-z'’-]+$/.test(p)))
+  if (name.length > 120 || parts.length < 3 || parts.some(p => p.length < 2 || !/^[\u0621-\u064A\u066E-\u06D3A-Za-z'’-]+$/.test(p)))
     throw new Error('اكتب الاسم الثلاثي (ثلاث كلمات على الأقل) بحروف فقط، وكل كلمة حرفان على الأقل، كما في مستندك الرسمي.');
   return name;
 }
 function validPhone(v) {
-  let p = String(v || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s().-]/g, '');
+  let p = String(v || '').replace(/[٠-٩۰-۹]/g, d => '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10).replace(/[\s().-]/g, '');
   if (p.startsWith('00')) p = '+' + p.slice(2);
   else if (/^09\d{8}$/.test(p)) p = '+218' + p.slice(1);
   else if (/^9\d{8}$/.test(p)) p = '+218' + p;
@@ -166,15 +156,15 @@ function validBirth(v) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || ''));
   if (!m) throw new Error('أدخل تاريخ ميلاد صحيحًا، ويجب أن يكون العمر 18 عامًا فأكثر.');
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const date = new Date(Date.UTC(y, mo - 1, d, 12));
+  const date = new Date(y, mo - 1, d);
   const now = new Date();
   const latest = new Date(now.getFullYear() - 18, now.getMonth(), now.getDate());
-  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d || new Date(y, mo - 1, d) > latest || y < 1940)
+  if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d || new Date(y, mo - 1, d) > latest || y < 1940)
     throw new Error('يجب أن يكون العمر 18 عامًا فأكثر، وأدخل تاريخ ميلاد صحيحًا.');
   return date;
 }
 function validPlate(v) {
-  const plate = String(v || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim().replace(/[\s-]/g, '').toUpperCase();
+  const plate = String(v || '').replace(/[٠-٩۰-۹]/g, d => '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(d) % 10).trim().replace(/[\s-]/g, '').toUpperCase();
   if (!/^[A-Z0-9\u0600-\u06FF]{3,12}$/.test(plate) || !/[0-9]/.test(plate))
     throw new Error('رقم اللوحة غير صحيح: حروف وأرقام فقط، من 3 إلى 12 رمزًا، وفيه رقم واحد على الأقل.');
   return plate;
@@ -433,15 +423,15 @@ async function saveDriverEdit(btn) {
   }
   const license = fileOf('licenseFile', false, 'صورة رخصة القيادة');
   btn.textContent = 'جارٍ حفظ التعديلات…';
-  const photoUrl = capturedFaceFile ? await uploadImage(capturedFaceFile, 'driver_face') : null;
-  const idUrl = license ? await uploadImage(license, 'driver_license') : null;
-  if (!photoUrl && !d.photo_url) throw new Error('صورة الوجه مطلوبة. أكمل تحدي الحيوية.');
-  if (!idUrl && !d.id_document_url) throw new Error('صورة رخصة القيادة مطلوبة.');
+  const photo = capturedFaceFile ? await uploadImage(capturedFaceFile, 'driver_face') : null;
+  const idDoc = license ? await uploadImage(license, 'driver_license') : null;
+  if (!photo && !d.photo_url) throw new Error('صورة الوجه مطلوبة. أكمل تحدي الحيوية.');
+  if (!idDoc && !d.id_document_url) throw new Error('صورة رخصة القيادة مطلوبة.');
   const data = { full_name: name, phone, birth_date: firebase.firestore.Timestamp.fromDate(birth) };
-  if (photoUrl) { data.photo_url = photoUrl; if (differs(photoUrl, d.photo_url)) data.photo_upload_id = firebase.firestore.FieldValue.delete(); }
-  if (idUrl) { data.id_document_url = idUrl; if (differs(idUrl, d.id_document_url)) data.id_document_upload_id = firebase.firestore.FieldValue.delete(); }
+  if (photo) { data.photo_url = photo.url; data.photo_upload_id = photo.upload_id; }
+  if (idDoc) { data.id_document_url = idDoc.url; data.id_document_upload_id = idDoc.upload_id; }
   const oldBirth = storedDate(d.birth_date);
-  const documentsChanged = differs(photoUrl, d.photo_url) || differs(idUrl, d.id_document_url) || (oldBirth && birth.getTime() !== oldBirth.getTime());
+  const documentsChanged = differs(photo && photo.url, d.photo_url) || differs(idDoc && idDoc.url, d.id_document_url) || (oldBirth && birth.getTime() !== oldBirth.getTime());
   if (d.status === 'verified' && documentsChanged) data.status = 'pending';
   await updateProfileGuarded(['user_type','status','deletion_status','full_name','birth_date','photo_url','photo_upload_id','id_document_url','id_document_upload_id'], data);
   editMode = false;
@@ -458,7 +448,7 @@ async function saveTraderEdit(btn) {
   const location = $('businessLocation').value.trim().replace(/\s+/g, ' ');
   if (businessName.length < 2 || businessName.length > 100) throw new Error('اكتب اسم النشاط، من حرفين إلى 100 حرف.');
   if (businessType.length < 2 || businessType.length > 60) throw new Error('اكتب نوع النشاط، من حرفين إلى 60 حرفًا.');
-  if (location.length < 2 || location.length > 120) throw new Error('اكتب مكان النشاط نصًا واضحًا.');
+  if (location.length < 2 || location.length > 160) throw new Error('اكتب مكان النشاط نصًا واضحًا.');
   const lat = Number($('latitude').value), lon = Number($('longitude').value);
   if ($('latitude').value === '' || $('longitude').value === '' || !isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180 || (lat === 0 && lon === 0))
     throw new Error('حدد إحداثيات مكان النشاط بزر «استعمال موقعي الحالي» أو اكتبها يدويًا.');
@@ -469,15 +459,15 @@ async function saveTraderEdit(btn) {
   const page = validBusinessPage($('businessPage').value) || '';
   const license = fileOf('traderLicense', false, 'السجل التجاري');
   btn.textContent = 'جارٍ حفظ التعديلات…';
-  const idUrl = license ? await uploadImage(license, 'trader_license') : null;
+  const idDoc = license ? await uploadImage(license, 'trader_license') : null;
   const data = {
     full_name: name, phone, business_name: businessName, business_type: businessType,
-    business_location: location, business_latitude: Math.round(lat * 1e6) / 1e6,
+    business_location: normalizeCity(location), business_latitude: Math.round(lat * 1e6) / 1e6,
     business_longitude: Math.round(lon * 1e6) / 1e6, business_page_url: page
   };
-  if (idUrl) { data.id_document_url = idUrl; if (differs(idUrl, d.id_document_url)) data.id_document_upload_id = firebase.firestore.FieldValue.delete(); }
+  if (idDoc) { data.id_document_url = idDoc.url; data.id_document_upload_id = idDoc.upload_id; }
   const businessChanged = differs(businessName, d.business_name) || differs(businessType, d.business_type) ||
-    differs(location, d.business_location) || differs(page, d.business_page_url) || differs(idUrl, d.id_document_url) ||
+    differs(location, d.business_location) || differs(page, d.business_page_url) || differs(idDoc && idDoc.url, d.id_document_url) ||
     data.business_latitude !== Math.round((d.business_latitude ?? NaN) * 1e6) / 1e6 || data.business_longitude !== Math.round((d.business_longitude ?? NaN) * 1e6) / 1e6;
   if (d.status === 'verified' && businessChanged) data.status = 'pending';
   await updateProfileGuarded(['user_type','status','deletion_status','full_name','business_name','business_type','business_location','business_page_url','business_latitude','business_longitude','id_document_url','id_document_upload_id'], data);
@@ -571,23 +561,23 @@ $('driverForm').addEventListener('submit', async e => {
     const trailerPhoto = fileOf('trailerFile', true, 'صورة المقطورة');
 
     btn.textContent = 'جارٍ رفع صورة الوجه…';
-    const photoUrl = face ? await uploadImage(face, 'driver_face') : currentData.photo_url;
+    const photo = face ? await uploadImage(face, 'driver_face') : { url: currentData.photo_url, upload_id: cleanUploadId(currentData.photo_upload_id) };
     btn.textContent = 'جارٍ رفع صورة الرخصة…';
-    const idUrl = license ? await uploadImage(license, 'driver_license') : currentData.id_document_url;
+    const idDoc = license ? await uploadImage(license, 'driver_license') : { url: currentData.id_document_url, upload_id: cleanUploadId(currentData.id_document_upload_id) };
     btn.textContent = 'جارٍ رفع صور الشاحنة…';
-    const bookletUrl = await uploadImage(booklet, 'truck_booklet');
-    const truckUrl = await uploadImage(truckPhoto, 'truck_photo');
-    const trailerUrl = await uploadImage(trailerPhoto, 'trailer_photo');
+    const bookletImg = await uploadImage(booklet, 'truck_booklet');
+    const truckImg = await uploadImage(truckPhoto, 'truck_photo');
+    const trailerImg = await uploadImage(trailerPhoto, 'trailer_photo');
     btn.textContent = 'جارٍ إكمال التسجيل…';
     const result = await registerAccount({
       user_type: 'driver', full_name: name, birth_date_ms: birth.getTime(), phone,
-      photo_url: photoUrl, id_document_url: idUrl,
+      photo_url: photo.url, ...(photo.upload_id ? { photo_upload_id: photo.upload_id } : {}), id_document_url: idDoc.url, ...(idDoc.upload_id ? { id_document_upload_id: idDoc.upload_id } : {}),
       truck: {
         name: truckName, trailer_type_id: type,
-        trailer_type_name: type === 'other' ? null : ($('trailerType').selectedOptions[0]?.textContent || null),
-        trailer_type_other: type === 'other' ? other : null,
+        ...(type !== 'other' && $('trailerType').selectedOptions[0]?.textContent ? { trailer_type_name: $('trailerType').selectedOptions[0].textContent } : {}),
+        ...(type === 'other' && other ? { trailer_type_other: other } : {}),
         plate_number: plate, max_payload_kg: Math.round(payload * 1000),
-        booklet_photo_url: bookletUrl, truck_photo_url: truckUrl, trailer_photo_url: trailerUrl,
+        booklet_photo_url: bookletImg.url, ...(bookletImg.upload_id ? { booklet_photo_upload_id: bookletImg.upload_id } : {}), truck_photo_url: truckImg.url, ...(truckImg.upload_id ? { truck_photo_upload_id: truckImg.upload_id } : {}), trailer_photo_url: trailerImg.url, ...(trailerImg.upload_id ? { trailer_photo_upload_id: trailerImg.upload_id } : {}),
         ownership_confirmed: true
       }
     });
@@ -627,7 +617,7 @@ $('traderForm').addEventListener('submit', async e => {
     const location = $('businessLocation').value.trim().replace(/\s+/g, ' ');
     if (businessName.length < 2 || businessName.length > 100) throw new Error('اكتب اسم النشاط، من حرفين إلى 100 حرف.');
     if (businessType.length < 2 || businessType.length > 60) throw new Error('اكتب نوع النشاط، من حرفين إلى 60 حرفًا.');
-    if (location.length < 2 || location.length > 120) throw new Error('اكتب مكان النشاط نصًا واضحًا.');
+    if (location.length < 2 || location.length > 160) throw new Error('اكتب مكان النشاط نصًا واضحًا.');
     const lat = Number($('latitude').value), lon = Number($('longitude').value);
     if ($('latitude').value === '' || $('longitude').value === '' || !isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180 || (lat === 0 && lon === 0))
       throw new Error('حدد إحداثيات مكان النشاط بزر «استعمال موقعي الحالي» أو اكتبها يدويًا.');
@@ -636,14 +626,14 @@ $('traderForm').addEventListener('submit', async e => {
       throw new Error('أُلغي الإرسال لمراجعة إحداثيات النشاط.');
     const page = validBusinessPage($('businessPage').value);
     const license = fileOf('traderLicense', false, 'السجل التجاري');
-    let idUrl = (currentData && currentData.id_document_url) || null;
-    if (license) { btn.textContent = 'جارٍ رفع السجل التجاري…'; idUrl = await uploadImage(license, 'trader_license'); }
+    let idDoc = { url: (currentData && currentData.id_document_url) || null, upload_id: cleanUploadId(currentData && currentData.id_document_upload_id) };
+    if (license) { btn.textContent = 'جارٍ رفع السجل التجاري…'; idDoc = await uploadImage(license, 'trader_license'); }
     btn.textContent = 'جارٍ إكمال التسجيل…';
     const result = await registerAccount({
       user_type: 'trader', full_name: name, phone,
-      business_name: businessName, business_type: businessType, business_location: location,
+      business_name: businessName, business_type: businessType, business_location: normalizeCity(location),
       business_latitude: Math.round(lat * 1e6) / 1e6, business_longitude: Math.round(lon * 1e6) / 1e6,
-      business_page_url: page, id_document_url: idUrl
+      ...(page ? { business_page_url: page } : {}), ...(idDoc.url ? { id_document_url: idDoc.url, ...(idDoc.upload_id ? { id_document_upload_id: idDoc.upload_id } : {}) } : {})
     });
     await clearDrafts();
     await refreshData();
@@ -1022,9 +1012,9 @@ $('addTruckForm').addEventListener('submit', async e => {
     const truckPhoto = fileOf('aTruckFile', !old, 'صورة الشاحنة');
     const trailerPhoto = fileOf('aTrailerFile', !old, 'صورة المقطورة');
     btn.textContent = 'جارٍ رفع صور الشاحنة…';
-    const bookletUrl = booklet ? await uploadImage(booklet, 'truck_booklet') : old.booklet_photo_url;
-    const truckUrl = truckPhoto ? await uploadImage(truckPhoto, 'truck_photo') : old.truck_photo_url;
-    const trailerUrl = trailerPhoto ? await uploadImage(trailerPhoto, 'trailer_photo') : old.trailer_photo_url;
+    const bookletImg = booklet ? await uploadImage(booklet, 'truck_booklet') : { url: old.booklet_photo_url, upload_id: cleanUploadId(old.booklet_photo_upload_id) };
+    const truckImg = truckPhoto ? await uploadImage(truckPhoto, 'truck_photo') : { url: old.truck_photo_url, upload_id: cleanUploadId(old.truck_photo_upload_id) };
+    const trailerImg = trailerPhoto ? await uploadImage(trailerPhoto, 'trailer_photo') : { url: old.trailer_photo_url, upload_id: cleanUploadId(old.trailer_photo_upload_id) };
     btn.textContent = 'جارٍ حفظ الشاحنة…';
     const ref = editingTruckId ? db.collection('trucks').doc(editingTruckId) : db.collection('trucks').doc();
     const batch = db.batch();
@@ -1033,7 +1023,7 @@ $('addTruckForm').addEventListener('submit', async e => {
       trailer_type_name: type === 'other' ? null : ($('aTrailerType').selectedOptions[0]?.textContent || null),
       trailer_type_other: type === 'other' ? other : null,
       plate_number: plate, max_payload_kg: Math.round(payload * 1000),
-      booklet_photo_url: bookletUrl, truck_photo_url: truckUrl, trailer_photo_url: trailerUrl,
+      booklet_photo_url: bookletImg.url, booklet_photo_upload_id: bookletImg.upload_id, truck_photo_url: truckImg.url, truck_photo_upload_id: truckImg.upload_id, trailer_photo_url: trailerImg.url, trailer_photo_upload_id: trailerImg.upload_id,
       ownership_confirmed: true, status: 'pending', rejection_reason: null,
       created_at: old && old.created_at ? old.created_at : firebase.firestore.FieldValue.serverTimestamp(),
       updated_at: firebase.firestore.FieldValue.serverTimestamp()
