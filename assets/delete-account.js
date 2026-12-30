@@ -22,7 +22,7 @@ async function call(action){
   return data||{};
 }
 let pending=false;let freshSignIn=false;sessionStorage.removeItem('obbo-delete-fresh-signin');let justRequested=false;
-function deletionDetails(c){if(!c)return '';const parts=[];const date=c.deletion_date||c.scheduled_at||c.delete_at||c.deletion_at||c.scheduled_deletion_at||c.expires_at;if(date)parts.push('موعد الحذف: '+date);const bal=c.balance!==undefined&&c.balance!==null?c.balance:(c.wallet_balance!==undefined&&c.wallet_balance!==null?c.wallet_balance:c.pending_balance);if(bal!==undefined&&bal!==null)parts.push('الرصيد المعلّق: '+bal);if(c.banned===true||c.is_banned===true)parts.push('الحساب محظور'+(c.ban_reason?': '+c.ban_reason:''));return parts.length?' '+parts.join('، ')+'.':'';}
+function deletionDetails(c){if(!c)return '';const parts=[];const date=window.ObboCommon?ObboCommon.deletionDateText(ObboCommon.deletionScheduledAt(c)):null;if(date)parts.push('موعد الحذف: '+date);const bal=(typeof c.balance==='number'&&isFinite(c.balance))?c.balance:null;if(bal!==undefined&&bal!==null)parts.push('الرصيد المعلّق: '+bal.toLocaleString('ar-LY',{style:'currency',currency:'LYD'}));if(c.banned===true)parts.push('الحساب محظور'+(c.ban_reason?': '+c.ban_reason:''));return parts.length?' '+parts.join('، ')+'.':'';}
 async function refresh(user){
   show('deleteLoginBtn',!user); show('deleteEmailForm',!user); show('deleteDivider',!user); show('deleteLogoutBtn',!!user);
   show('deleteRequestBtn',false); show('deleteCancelBtn',false);
@@ -33,7 +33,7 @@ async function refresh(user){
     pending=window.ObboCommon?ObboCommon.deletionPending(check):(check.pending===true||check.deletion_pending===true);const interactive=window.ObboCommon?ObboCommon.requiresInteractiveSignIn(check):check.requires_interactive_sign_in===true;
     if(pending){
       let statusText='لديك طلب حذف معلّق. سيُحذف حسابك نهائيًا بعد انقضاء مهلة الانتظار ما لم تُلغِ الطلب.'+deletionDetails(check);
-      if(freshSignIn&&!justRequested&&!interactive){try{const r=await call('cancel');if(r&&r.cancelled===true){pending=false;freshSignIn=false;$('deleteStatus').textContent='أُلغي طلب حذف حسابك المعلّق لأنك سجلت الدخول مجددًا.'+deletionDetails(check);show('deleteRequestBtn',true);show('deleteCancelBtn',false);return;}statusText='طلب حذف حسابك ما زال معلّقًا ولم يُلغَ.'+deletionDetails(check);msg('لم يُلغَ طلب الحذف المعلّق. يمكنك إلغاؤه بالزر أدناه.','error');}catch(e){statusText='طلب حذف حسابك ما زال معلّقًا، وتعذر إلغاؤه تلقائيًا.'+deletionDetails(check);msg('تعذر إلغاء طلب الحذف المعلّق تلقائيًا. يمكنك إلغاؤه بالزر أدناه.','error');}}
+      if(freshSignIn&&!justRequested&&!interactive){try{const r=await call('cancel');if(r&&r.cancelled===true){pending=false;freshSignIn=false;$('deleteStatus').textContent='أُلغي طلب حذف حسابك المعلّق لأنك سجلت الدخول مجددًا.';show('deleteRequestBtn',true);show('deleteCancelBtn',false);return;}statusText='طلب حذف حسابك ما زال معلّقًا ولم يُلغَ.'+deletionDetails(check);msg('لم يُلغَ طلب الحذف المعلّق. يمكنك إلغاؤه بالزر أدناه.','error');}catch(e){statusText='طلب حذف حسابك ما زال معلّقًا، وتعذر إلغاؤه تلقائيًا.'+deletionDetails(check);msg('تعذر إلغاء طلب الحذف المعلّق تلقائيًا. يمكنك إلغاؤه بالزر أدناه.','error');}}
       $('deleteStatus').textContent=statusText;
       freshSignIn=false;show('deleteCancelBtn',true);
     }else{
