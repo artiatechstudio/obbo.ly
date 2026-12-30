@@ -949,7 +949,7 @@ $('trucksList').addEventListener('click', async e => {
       const batch = db.batch();
       batch.delete(db.collection('trucks').doc(t.id));
       let plateOwned = false; if (t.plate_number) { const ps = await db.collection('plate_numbers').doc(t.plate_number).get(); const p = ps.exists ? ps.data() || {} : {}; plateOwned = ps.exists && p.driver_id === currentUser.uid && (!p.truck_id || p.truck_id === t.id); }
-        const nextTruck = trucksCache.find(x => x.id !== t.id); if (currentData && currentData.active_truck_id === t.id) batch.update(db.collection('users').doc(currentUser.uid), { active_truck_id: nextTruck ? nextTruck.id : null, updated_at: firebase.firestore.FieldValue.serverTimestamp() });
+        const nextTruck = trucksCache.find(x => x.id !== t.id && x.status === 'verified'); if (currentData && currentData.active_truck_id === t.id) batch.update(db.collection('users').doc(currentUser.uid), { active_truck_id: nextTruck ? nextTruck.id : null, updated_at: firebase.firestore.FieldValue.serverTimestamp() });
         if (plateOwned) batch.delete(db.collection('plate_numbers').doc(t.plate_number));
       await batch.commit();
       if (currentData && currentData.active_truck_id === t.id) currentData = { ...currentData, active_truck_id: nextTruck ? nextTruck.id : null };
@@ -1028,12 +1028,11 @@ $('addTruckForm').addEventListener('submit', async e => {
     const trailerImg = trailerPhoto ? await uploadImage(trailerPhoto, 'trailer_photo') : { url: old.trailer_photo_url, upload_id: cleanUploadId(old.trailer_photo_upload_id) };
     btn.textContent = 'جارٍ حفظ الشاحنة…';
     const ref = editingTruckId ? db.collection('trucks').doc(editingTruckId) : db.collection('trucks').doc();
-    const plateSnap = await db.collection('plate_numbers').doc(plate).get();
-    if (plateSnap.exists) { const p = plateSnap.data() || {}; if (p.driver_id !== currentUser.uid || (p.truck_id && p.truck_id !== ref.id)) throw new Error('رقم اللوحة محجوز لشاحنة أخرى. تحقق من الرقم أو تواصل مع الإدارة.'); }
-    let oldPlateOwned = false;
-    if (old && old.plate_number && old.plate_number !== plate) { const os = await db.collection('plate_numbers').doc(old.plate_number).get(); const op = os.exists ? os.data() || {} : {}; oldPlateOwned = os.exists && op.driver_id === currentUser.uid && (!op.truck_id || op.truck_id === ref.id); }
-    const batch = db.batch();
-    batch.set(ref, { ...(old || {}),
+    await db.runTransaction(async tx => { const plateSnap = await tx.get(db.collection('plate_numbers').doc(plate));
+    if (plateSnap.exists) { const p = plateSnap.data() || {}; if (p.driver_id !== currentUser.uid) throw new Error('رقم اللوحة محجوز لشاحنة أخرى. تحقق من الرقم أو تواصل مع الإدارة.'); }
+    if (plateSnap.exists) { const p2 = plateSnap.data() || {}; if (p2.driver_id === currentUser.uid && p2.truck_id && p2.truck_id !== ref.id) { const otherSnap = await tx.get(db.collection('trucks').doc(p2.truck_id)); const od = otherSnap.exists ? otherSnap.data() || {} : null; if (od && od.driver_id === currentUser.uid && od.plate_number === plate) throw new Error('plate-reserved-other-truck'); } } let oldPlateOwned = false;
+    if (old && old.plate_number && old.plate_number !== plate) { const os = await tx.get(db.collection('plate_numbers').doc(old.plate_number)); const op = os.exists ? os.data() || {} : {}; oldPlateOwned = os.exists && op.driver_id === currentUser.uid && (!op.truck_id || op.truck_id === ref.id); }
+    const batch = tx; const truckData = {
       driver_id: currentUser.uid, name, trailer_type_id: type,
       trailer_type_name: type === 'other' ? null : ($('aTrailerType').selectedOptions[0]?.textContent || null),
       trailer_type_other: type === 'other' ? other : null,
@@ -1043,10 +1042,9 @@ $('addTruckForm').addEventListener('submit', async e => {
       created_at: old && old.created_at ? old.created_at : firebase.firestore.FieldValue.serverTimestamp(),
       updated_at: firebase.firestore.FieldValue.serverTimestamp()
     });
-    batch.set(db.collection('plate_numbers').doc(plate), { ...(plateSnap.exists ? plateSnap.data() : {}), driver_id: currentUser.uid, truck_id: ref.id, created_at: plateSnap.exists && plateSnap.data().created_at ? plateSnap.data().created_at : firebase.firestore.FieldValue.serverTimestamp(), updated_at: firebase.firestore.FieldValue.serverTimestamp() });
+    batch.set(ref, truckData, { merge: true }); batch.set(db.collection('plate_numbers').doc(plate), { driver_id: currentUser.uid, truck_id: ref.id, created_at: plateSnap.exists && plateSnap.data().created_at ? plateSnap.data().created_at : firebase.firestore.FieldValue.serverTimestamp(), updated_at: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
     if (oldPlateOwned) batch.delete(db.collection('plate_numbers').doc(old.plate_number));
-    try { await batch.commit(); }
-    catch (_) { throw new Error('تعذر حفظ الشاحنة. تحقق من رقم اللوحة ومن اتصالك ثم أعد المحاولة؛ وإن كان الرقم محجوزًا لشاحنة أخرى فصححه أو تواصل مع الإدارة.'); }
+  });
     editingTruckId = null;
     $('addTruckForm').classList.add('hidden');
     message('حُفظت الشاحنة وأُرسلت للمراجعة.', 'success');
