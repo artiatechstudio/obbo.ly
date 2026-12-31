@@ -165,7 +165,7 @@
 <script>
 (function(){
   var DOC='https://firestore.googleapis.com/v1/projects/obbo-6679c/databases/(default)/documents/config/public_stats';
-  var REFRESH='https://artiatech-obbo-api.netlify.app https://api.obbo.ly/.netlify/functions/publicStats';
+  var REFRESH='https://artiatech-obbo-api.netlify.app/.netlify/functions/publicStats';
   var note=document.getElementById('statsNote');
   function withTimeout(p,ms){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'))},ms)})])}
   function read(){
